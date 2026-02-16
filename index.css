@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f1f5f9; /* Slate 100 */
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* GLOBAL DARK MODE OVERRIDES */
+.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+.dark .bg-white, .dark .glass-panel {
+  background-color: #1e293b !important; /* Slate 800 */
+  border-color: #334155 !important; /* Slate 700 */
+  color: #f8fafc !important;
+}
+
+.dark .bg-slate-50, .dark .bg-gray-50, .dark .bg-slate-100, .dark .bg-gray-100 {
+  background-color: #0f172a !important; /* Slate 900 */
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-800, .dark .text-gray-800, .dark .text-gray-900, .dark .text-slate-900, .dark .text-slate-700, .dark .text-gray-700, .dark .text-indigo-900, .dark .text-blue-900, .dark .text-slate-950 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-600, .dark .text-gray-600, .dark .text-slate-500, .dark .text-gray-500, .dark .text-slate-400, .dark .text-gray-400, .dark .text-indigo-700, .dark .text-blue-700 {
+  color: #94a3b8 !important;
+}
+
+.dark .bg-indigo-50, .dark .bg-blue-50, .dark .bg-slate-50, .dark .bg-gray-50 {
+  background-color: #334155 !important; /* Slate 700 for highlighting in dark mode */
+  color: #f8fafc !important;
+}
+
+.dark .border-slate-100, .dark .border-gray-100, .dark .border-slate-200, .dark .border-gray-200, .dark .border-slate-300, .dark .border-gray-300 {
+  border-color: #334155 !important;
+}
+
+.dark input, .dark select, .dark textarea {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+
+.dark input::placeholder {
+  color: #64748b !important;
+}
+
+/* Table Adjustments for Dark Mode */
+.dark table {
+  color: #e2e8f0 !important;
+}
+.dark thead, .dark thead tr, .dark thead th {
+  background-color: #1e293b !important; 
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+.dark tbody tr {
+  border-color: #334155 !important;
+}
+.dark tbody tr:hover {
+  background-color: #334155 !important;
+}
+.dark td {
+  color: #cbd5e1 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+/* Premium Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1; 
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8; 
+}
+
+/* Floating Label Support */
+.floating-input {
+  transition: all 0.2s ease-out;
+}
+.floating-input:focus ~ label,
+.floating-input:not(:placeholder-shown) ~ label {
+  transform: translateY(-1rem) scale(0.85);
+  color: #3b82f6;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.dark .glass-panel {
+  background: rgba(30, 41, 59, 0.75);
+  border-color: rgba(51, 65, 85, 0.5);
+}
+
+/* Excel Grid Inputs */
+.excel-input:focus {
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+  z-index: 10;
+}
+.dark .excel-input:focus {
+  background-color: #1e293b;
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0px); }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* PRINT STYLES */
+@media print {
+  @page { margin: 8mm; size: auto; }
+  body { 
+    background: white !important; 
+    color: black !important;
+    -webkit-print-color-adjust: exact !important; 
+    print-color-adjust: exact !important; 
+  }
+  
+  /* HIDE UI ELEMENTS */
+  .no-print, header, nav, .fixed, .sticky, button, .scrollbar-hide::-webkit-scrollbar { 
+    display: none !important; 
+  }
+  
+  /* Force Light Mode in Print */
+  .dark .bg-white { background-color: white !important; border-color: #e2e8f0 !important; color: black !important; }
+  .dark body { background-color: white !important; color: black !important; }
+  
+  /* LAYOUT RESETS */
+  #root, .app-container, main { 
+    width: 100% !important; 
+    margin: 0 !important; 
+    padding: 0 !important; 
+    height: auto !important; 
+    overflow: visible !important;
+  }
+
+  /* INVOICE & REPORT SPECIFICS */
+  .print-only { display: block !important; }
+  .print-hide { display: none !important; }
+  
+  /* Inputs as Text */
+  input, select, textarea, .excel-input {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    color: black !important;
+    font-weight: 600 !important;
+    resize: none !important;
+  }
+  
+  /* Remove placeholders */
+  ::placeholder { color: transparent !important; }
+  
+  /* TABLE STYLING */
+  table { border-collapse: collapse !important; width: 100% !important; }
+  th, td { 
+    border: 1px solid #e2e8f0 !important; 
+    padding: 6px 8px !important;
+    color: black !important;
+    font-size: 11px !important;
+  }
+  thead th { background-color: #f8fafc !important; color: black !important; font-weight: 800 !important; }
+  
+  /* REMOVE SHADOWS/BORDERS */
+  .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm, .glass-panel, .border, .rounded-xl, .rounded-2xl {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  
+  /* SPECIFIC FIXES */
+  .bg-slate-50, .bg-white, .bg-blue-50, .bg-emerald-50, .bg-rose-50 { background-color: white !important; }
+  
+  /* Fix text alignment and size for print */
+  .text-xs { font-size: 10px !important; }
+  .text-sm { font-size: 11px !important; }
+  .text-lg, .text-xl, .text-2xl, .text-3xl { color: black !important; }
+}
+
+.print-only { display: none; }
