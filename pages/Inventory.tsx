@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { Package, Search, Plus, Save, ArrowLeft, Filter, MoreHorizontal, Settings, FileText, Calculator, X, Printer, Tag, RefreshCw, Edit2, Layers, DollarSign, Trash2, ChevronDown, AlertTriangle, Upload, Download } from 'lucide-react';
 import { getProducts, createProduct, updateProduct, getCompanyProfile, getBrands, createBrand, deleteBrand, getPartners, deleteProduct } from '../services/erpService';
 import { Product, Brand } from '../types';
@@ -229,6 +231,47 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
   const totalCostValue = filtered.reduce((acc, p) => acc + (p.stockQuantity * p.purchasePrice), 0);
   const totalSalesValue = filtered.reduce((acc, p) => acc + (p.stockQuantity * p.salesPrice), 0);
 
+  const handleDownloadPDF = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const company = getCompanyProfile();
+    
+    // Header
+    doc.setFontSize(22);
+    doc.setTextColor(40);
+    doc.text(company.name, 20, 20);
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text("Inventory Status Report / Stock Valuation", 20, 27);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - 20, 20, { align: 'right' });
+
+    // Summary
+    doc.setFontSize(10);
+    doc.setTextColor(50);
+    doc.text(`Total Items: ${filtered.length}`, 20, 35);
+    doc.text(`Total Value (Cost): Rs. ${totalCostValue.toLocaleString()}`, 20, 40);
+    doc.text(`Total Value (Retail): Rs. ${totalSalesValue.toLocaleString()}`, 20, 45);
+
+    const tableData = filtered.map(item => [
+      item.sku,
+      item.name,
+      item.brand,
+      item.purchasePrice.toLocaleString(),
+      item.salesPrice.toLocaleString(),
+      item.stockQuantity.toString(),
+      (item.stockQuantity * item.purchasePrice).toLocaleString()
+    ]);
+
+    autoTable(doc, {
+      startY: 55,
+      head: [['Code', 'Item Name', 'Brand', 'Cost', 'Sale', 'Stock', 'Value']],
+      body: tableData,
+      headStyles: { fillColor: [145, 70, 255] }
+    });
+
+    doc.save(`${company.name.replace(/\s+/g, '_')}_Inventory_Report.pdf`);
+  };
+
   return (
     <div className="flex flex-col h-full bg-slate-50/50">
 
@@ -291,9 +334,20 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
             )}
           </div>
 
-          <button onClick={() => window.print()} className="bg-[#7c3aed] text-white px-5 py-2 rounded-full text-sm font-extrabold shadow-lg hover:bg-[#6d28d9] flex items-center transition-all transform hover:-translate-y-0.5 active:scale-95">
-            <Printer size={16} className="mr-2" /> Print Report
-          </button>
+          <div className="flex gap-2">
+            <button 
+              onClick={handleDownloadPDF} 
+              className="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 h-10 px-4 rounded-full text-sm font-bold shadow-sm flex items-center transition-all active:scale-95 border border-emerald-200"
+            >
+              <Download size={16} className="mr-2" /> Save PDF
+            </button>
+            <button 
+              onClick={() => window.print()} 
+              className="bg-purple-100 hover:bg-purple-200 text-[#9146ff] h-10 px-4 rounded-full text-sm font-bold shadow-sm flex items-center transition-all active:scale-95 border border-purple-200"
+            >
+              <Printer size={16} className="mr-2" /> Print Report
+            </button>
+          </div>
         </div>
       </div>
 

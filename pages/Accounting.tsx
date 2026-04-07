@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { getAccounts, getLedgerEntries, createJournalTransaction, createAccount, deleteAccount, updateAccount, getSessionUser } from '../services/erpService';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { getAccounts, getLedgerEntries, createJournalTransaction, createAccount, deleteAccount, updateAccount, getSessionUser, getCompanyProfile } from '../services/erpService';
 import { useNotification } from '../contexts/NotificationContext';
-import { Calculator, FileText, Search, Save, ChevronDown, List, ArrowRight, RefreshCw, ToggleLeft, ToggleRight, Sparkles, Plus, Trash2, Folder, X, Briefcase, TrendingUp, TrendingDown, Wallet, Landmark, Check, Edit2 } from 'lucide-react';
+import { Calculator, FileText, Search, Save, ChevronDown, List, ArrowRight, RefreshCw, ToggleLeft, ToggleRight, Sparkles, Plus, Trash2, Folder, X, Briefcase, TrendingUp, TrendingDown, Wallet, Landmark, Check, Edit2, Printer, Download } from 'lucide-react';
 import { AccountType, Account } from '../types';
 
 const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 'LEDGER' | 'JOURNAL', initialEntityId?: string, setIsDirty: (d: boolean) => void }) => {
@@ -532,6 +534,39 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
     setAccounts([...getAccounts()]);
   };
 
+  const handleDownloadPDF = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const company = getCompanyProfile();
+    const account = accounts.find(a => a.id === selectedAccountId);
+    
+    // Header
+    doc.setFontSize(22);
+    doc.setTextColor(40);
+    doc.text(company.name, 20, 20);
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text(`Account Ledger: ${account?.name} (${account?.code})`, 20, 27);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - 20, 20, { align: 'right' });
+
+    const tableData = filteredEntries.map(entry => [
+      entry.date,
+      entry.description,
+      entry.debit > 0 ? entry.debit.toLocaleString() : '-',
+      entry.credit > 0 ? entry.credit.toLocaleString() : '-',
+      Math.abs(entry.balance).toLocaleString() + (entry.balance >= 0 ? ' Dr' : ' Cr')
+    ]);
+
+    autoTable(doc, {
+      startY: 40,
+      head: [['Date', 'Particulars', 'Debit', 'Credit', 'Balance']],
+      body: tableData,
+      headStyles: { fillColor: [145, 70, 255] }
+    });
+
+    doc.save(`${company.name.replace(/\s+/g, '_')}_Ledger_${account?.name.replace(/\s+/g, '_')}.pdf`);
+  };
+
   const handleDeleteAccount = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent selection
     if (!window.confirm("Are you sure you want to delete this account? This action cannot be undone.")) return;
@@ -631,15 +666,26 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
             </p>
           </div>
 
-          <div className="relative w-full md:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <input
-              type="text"
-              placeholder="Search ledger..."
-              className="erp-input pl-10 pr-4 py-2 text-sm"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="text"
+                placeholder="Search ledger..."
+                className="erp-input pl-10 pr-4 py-2 text-sm w-full"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            
+            <div className="flex gap-1.5 no-print">
+               <button onClick={handleDownloadPDF} className="h-10 px-4 flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-xl border border-emerald-200 transition-all active:scale-95 shadow-sm gap-2" title="Save PDF">
+                  <Download size={18} />
+               </button>
+               <button onClick={() => window.print()} className="h-10 px-4 flex items-center justify-center bg-purple-100 hover:bg-purple-200 text-[#9146ff] rounded-xl border border-purple-200 transition-all active:scale-95 shadow-sm gap-2" title="Print Ledger">
+                  <Printer size={18} />
+               </button>
+            </div>
           </div>
 
           <div className="text-right hidden md:block">

@@ -32,20 +32,22 @@ const KPICard = ({ title, amount, trendValue, onClick, icon: Icon, colorClass, b
         <div className={`p-2.5 md:p-3.5 rounded-2xl ${bgClass} ${colorClass} shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}>
           <Icon className="w-5 h-5 md:w-6 md:h-6" strokeWidth={2.5} />
         </div>
-        <div className={`flex items-center text-[9px] md:text-xs font-bold px-2 py-1 md:px-2.5 md:py-1 rounded-xl border ${trend === 'up' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-            trend === 'down' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-slate-50 text-slate-600 border-slate-100'
-          }`}>
+        <div className={`flex items-center text-[9px] md:text-xs font-bold px-2 py-1 md:px-2.5 md:py-1 rounded-xl border ${
+          trend === 'up' ? 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800' :
+          trend === 'down' ? 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-800' :
+          'bg-slate-100 text-black border-slate-200 dark:bg-slate-800 dark:text-white dark:border-slate-700'
+        }`}>
           {trend === 'up' ? <ArrowUpRight size={12} className="mr-0.5" /> :
             trend === 'down' ? <ArrowDownRight size={12} className="mr-0.5" /> : null}
           {trendValue === 0 ? '0%' : `${isUp ? '+' : ''}${trendValue.toFixed(1)}%`}
         </div>
       </div>
       <div className="relative z-10 mt-auto">
-        <p className="text-slate-500 dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
-        <h3 className="text-xl md:text-3xl font-heading font-extrabold text-slate-800 dark:text-white tracking-tight group-hover:text-primary transition-colors truncate">
+        <p className="text-black dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
+        <h3 className="text-xl md:text-3xl font-heading font-extrabold text-black dark:text-white tracking-tight group-hover:text-primary transition-colors truncate">
           PKR {amount > 1000000 ? (amount / 1000000).toFixed(1) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
         </h3>
-        {subtitle && <p className="text-[9px] md:text-xs text-slate-400 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}
+        {subtitle && <p className="text-[9px] md:text-xs text-black/70 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}
       </div>
     </div>
   );
@@ -296,11 +298,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         />
         <KPICard
           title="Net Profit" amount={stats.profit} trendValue={stats.trends.profit} onClick={() => onNavigate('REPORTS')}
-          icon={DollarSign} colorClass="text-white" bgClass="bg-[#9146ff] text-white" subtitle={`After COGS (${activeFilter})`}
+          icon={DollarSign} colorClass="text-black" bgClass="bg-purple-100" subtitle={`After COGS (${activeFilter})`}
         />
         <KPICard
           title="Owner Capital" amount={stats.capital} trendValue={0} onClick={() => onNavigate('ACCOUNTING')}
-          icon={Briefcase} colorClass="text-white" bgClass="bg-[#9146ff] text-white" subtitle="Total Equity"
+          icon={Briefcase} colorClass="text-black" bgClass="bg-indigo-100" subtitle="Total Equity"
         />
       </div>
 

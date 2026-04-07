@@ -33,105 +33,107 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-       {/* Background Image with Blur */}
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden py-4">
+       {/* ERP Wallpaper Background */}
        <div className="absolute inset-0 z-0">
-         <div className="absolute inset-0 bg-slate-900 active:bg-slate-950 transition-colors duration-1000"></div>
-         <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-slate-900/90 to-slate-900 mix-blend-multiply transition-all duration-1000 animate-pulse opacity-80"></div>
-         {/* Animated background shapes */}
-         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-blob"></div>
-         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
+         <img
+           src="/ERP_WALLPAPER.jpg"
+           alt="Background"
+           className="w-full h-full object-cover object-center"
+         />
+         {/* Dark overlay for readability */}
+         <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
+         <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-transparent to-indigo-900/30"></div>
        </div>
 
-       <div className="relative z-10 w-full max-w-md mx-4">
-         {/* Main Card */}
-         <div className="erp-card bg-white/95 backdrop-blur-3xl p-10 md:p-12 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border-white relative overflow-hidden max-w-[450px] w-full">
+       <div className="relative z-10 w-full max-w-[360px] sm:max-w-[420px] mx-4">
+         {/* Main Card — compact on mobile, premium on desktop */}
+         <div className="erp-card bg-white/96 backdrop-blur-3xl p-5 sm:p-7 md:p-10 rounded-2xl sm:rounded-3xl md:rounded-[2.5rem] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] border border-white/60 relative overflow-hidden w-full">
            
            {/* Decorative Top Accent */}
            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-primary/20"></div>
  
-           <div className="text-center mb-10 pt-2">
-             <div className="flex justify-center mb-8">
-               {/* Logo Area */}
-               <div className="relative group">
-                 <div className="bg-primary/10 p-6 rounded-[2rem] shadow-premium group-hover:scale-110 transition-all duration-500 ring-4 ring-white">
-                   <LayoutDashboard className="w-12 h-12 text-primary shrink-0" strokeWidth={2.5} />
+           {/* Header — compact row on mobile, centered stack on desktop */}
+           <div className="mb-5 md:mb-10 pt-1 md:pt-2">
+             <div className="flex items-center gap-3 md:flex-col md:items-center md:gap-0">
+               {/* Logo */}
+               <div className="relative group shrink-0 md:mb-5">
+                 <div className="bg-primary/10 p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-md md:shadow-premium group-hover:scale-105 transition-all duration-500 ring-2 md:ring-4 ring-white">
+                   <LayoutDashboard className="w-7 h-7 md:w-12 md:h-12 text-primary shrink-0" strokeWidth={2.5} />
                  </div>
-                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center animate-bounce">
-                    <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                 <div className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 w-5 h-5 md:w-8 md:h-8 bg-emerald-500 rounded-full border-2 md:border-4 border-white shadow-lg flex items-center justify-center animate-bounce">
+                    <div className="w-1.5 h-1.5 md:w-2.5 md:h-2.5 bg-white rounded-full"></div>
                  </div>
                </div>
+               <div className="min-w-0 md:text-center">
+                 <h1 className="text-xl md:text-4xl font-black text-slate-900 tracking-tight md:tracking-tighter uppercase leading-none truncate">{company.name}</h1>
+                 <p className="text-slate-400 mt-0.5 md:mt-2 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] md:tracking-[0.3em]">Intelligence System v4</p>
+               </div>
              </div>
-             <h1 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">{company.name}</h1>
-             <p className="text-slate-400 mt-2 text-[10px] font-black uppercase tracking-[0.3em] ml-1">Legacy Intelligence System v4</p>
            </div>
  
-           <form onSubmit={handleLogin} className="space-y-6">
-             <div className="space-y-2">
-               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Operator Profile</label>
+           <form onSubmit={handleLogin} className="space-y-3 md:space-y-5">
+             <div className="space-y-1">
+               <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Username</label>
                <div className="relative group flex items-center">
-                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                   <User className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
+                 <div className="absolute inset-y-0 left-0 pl-3 md:pl-4 flex items-center pointer-events-none z-10">
+                   <User className="h-4 w-4 md:h-5 md:w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
                  </div>
                  <input
                    type="text"
                    value={username}
                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername((e.target as any).value)}
-                   className="erp-input !pl-12 h-14 rounded-full text-sm font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner"
-                   placeholder="Station ID"
+                   className="erp-input !pl-9 md:!pl-12 h-10 md:h-14 rounded-xl md:rounded-full text-sm font-bold md:font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner w-full"
+                   placeholder="Enter username"
                    required
                  />
                </div>
              </div>
- 
-             <div className="space-y-2">
-               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Access Credentials</label>
+
+             <div className="space-y-1">
+               <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Password</label>
                <div className="relative group flex items-center">
-                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                   <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
+                 <div className="absolute inset-y-0 left-0 pl-3 md:pl-4 flex items-center pointer-events-none z-10">
+                   <Lock className="h-4 w-4 md:h-5 md:w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
                  </div>
                  <input
                    type="password"
                    value={password}
                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword((e.target as any).value)}
-                   className="erp-input !pl-12 h-14 rounded-full text-sm font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner"
-                   placeholder="Security Key"
+                   className="erp-input !pl-9 md:!pl-12 h-10 md:h-14 rounded-xl md:rounded-full text-sm font-bold md:font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner w-full"
+                   placeholder="Enter password"
                    required
                  />
                </div>
              </div>
  
-             <div className="flex items-center justify-between mt-4 px-1">
-               <label className="flex items-center group cursor-pointer">
+             <div className="flex items-center justify-between pt-1 px-0.5">
+               <label className="flex items-center group cursor-pointer gap-2">
                  <div className="relative flex items-center">
-                   <input
-                     type="checkbox"
-                     className="peer hidden"
-                     name="remember"
-                   />
-                   <div className="w-5 h-5 border-2 border-slate-200 rounded-lg bg-white peer-checked:bg-primary peer-checked:border-primary transition-all duration-300"></div>
-                   <svg className="absolute w-3.5 h-3.5 text-white left-[3px] top-[4px] opacity-0 peer-checked:opacity-100 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                   <input type="checkbox" className="peer hidden" name="remember" />
+                   <div className="w-4 h-4 md:w-5 md:h-5 border-2 border-slate-200 rounded-md bg-white peer-checked:bg-primary peer-checked:border-primary transition-all duration-300"></div>
+                   <svg className="absolute w-2.5 h-2.5 md:w-3 md:h-3 text-white left-[3px] top-[3px] opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
                    </svg>
                  </div>
-                 <span className="ml-3 text-[10px] font-black text-slate-400 group-hover:text-slate-600 transition-colors uppercase tracking-widest">Encrypt Identity</span>
+                 <span className="text-[9px] md:text-[10px] font-black text-slate-400 group-hover:text-slate-600 uppercase tracking-wider">Remember me</span>
                </label>
-               <button type="button" className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline decoration-primary/30 underline-offset-4">Reset Code?</button>
+               <button type="button" className="text-[9px] md:text-[10px] font-black text-primary uppercase tracking-widest hover:underline underline-offset-4">Reset?</button>
              </div>
  
              {error && (
-               <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 text-[10px] font-black uppercase tracking-widest rounded-2xl text-center animate-bounce flex items-center justify-center mt-6">
-                 <XCircle className="mr-3" size={16} /> {error}
+               <div className="p-3 bg-rose-50 border border-rose-100 text-rose-600 text-[9px] md:text-[10px] font-black uppercase tracking-widest rounded-xl text-center flex items-center justify-center gap-2">
+                 <XCircle size={13} className="shrink-0" /> {error}
                </div>
              )}
- 
+
              <button
                type="submit"
-               className="erp-button erp-button-primary w-full h-[60px] mt-8 rounded-full shadow-[0_16px_32px_rgba(145, 70, 255, 0.4)] active:scale-95 text-xs font-black tracking-[0.2em] uppercase transition-all duration-500 overflow-hidden group"
+               className="erp-button erp-button-primary w-full h-10 md:h-[60px] mt-2 md:mt-4 rounded-xl md:rounded-full shadow-[0_8px_24px_rgba(145,70,255,0.35)] active:scale-95 text-[10px] font-black tracking-[0.15em] md:tracking-[0.2em] uppercase transition-all duration-300 overflow-hidden group"
              >
-               <span className="relative z-10 flex items-center justify-center">
-                Initialize System Access
-                <ArrowRight className="ml-3 h-4 w-4 shrink-0 group-hover:translate-x-1.5 transition-transform" strokeWidth={3} />
+               <span className="relative z-10 flex items-center justify-center gap-2">
+                Sign In
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={3} />
                </span>
                <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/70 opacity-0 group-hover:opacity-100 transition-opacity"></div>
              </button>

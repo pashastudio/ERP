@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, Bot, User, WifiOff, Loader2, Sparkles } from 'lucide-react';
+import { X, Send, User, WifiOff, Loader2 } from 'lucide-react';
 import { chatWithGemini } from '../services/aiService';
 
 interface Message {
@@ -106,8 +106,8 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
         {/* Header */}
         <div className="p-4 bg-[#9146ff] flex items-center justify-between text-white shadow-md shrink-0">
           <div className="flex items-center gap-2">
-            <div className="bg-black/10 p-1.5 rounded-lg backdrop-blur-sm group">
-                <Sparkles size={18} className="text-white group-hover:animate-pulse" />
+            <div className="bg-white/15 p-1 rounded-lg backdrop-blur-sm">
+                <img src="/BOT.png" alt="AI Bot" className="w-8 h-8 object-contain" style={{filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.25))'}} />
             </div>
             <div>
                 <h3 className="font-extrabold text-sm uppercase tracking-tight">Pasha AI Assistant</h3>
@@ -141,10 +141,12 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
 
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                         msg.role === 'assistant' 
-                          ? 'bg-[#9146ff] text-white shadow-lg' 
+                          ? 'bg-white shadow-lg border border-[#9146ff]/20' 
                           : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                       }`}>
-                        {msg.role === 'assistant' ? <Bot size={16} /> : <User size={16} />}
+                        {msg.role === 'assistant' 
+                          ? <img src="/BOT.png" alt="Bot" className="w-5 h-5 object-contain" />
+                          : <User size={16} />}
                       </div>
 
                       
@@ -190,7 +192,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                     <div className="pt-2 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-300">
 
                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-1 flex items-center gap-2">
-                         <Sparkles size={10} className="text-[#9146ff]" />
+                         <span className="text-[#9146ff] font-black text-xs">✦</span>
                          Suggested Questions
                        </p>
 
@@ -228,8 +230,8 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
 
         
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#9146ff] text-white flex items-center justify-center shadow-lg">
-                <Bot size={16} />
+              <div className="w-8 h-8 rounded-full bg-white border border-[#9146ff]/20 flex items-center justify-center shadow-lg">
+                <img src="/BOT.png" alt="Bot" className="w-5 h-5 object-contain" />
               </div>
               <div className="bg-white dark:bg-slate-800 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm border border-slate-100 dark:border-slate-700">
                 <div className="flex gap-1">

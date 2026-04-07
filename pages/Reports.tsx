@@ -17,8 +17,11 @@ import {
    Sparkles,
    CheckCircle,
    XCircle,
-   Database
+   Database,
+   Download
 } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { useNotification } from '../contexts/NotificationContext';
 
 const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }) => {
@@ -143,6 +146,68 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
    const totalOperatingExpense = operatingExpenses.reduce((s, l) => s + l.amount, 0);
    const netProfit = grossProfit - totalOperatingExpense;
 
+   const handleDownloadPDF = () => {
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const company = getCompanyProfile();
+      const reportTitle = activeTab === 'BS' ? 'Balance Sheet' : 'Profit & Loss Statement';
+      
+      doc.setFontSize(22);
+      doc.setTextColor(40);
+      doc.text(company.name, 20, 20);
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(reportTitle, 20, 27);
+      doc.text(`Generated on: ${new Date().toLocaleDateString()}`, pageWidth - 20, 20, { align: 'right' });
+
+      if (activeTab === 'BS') {
+          if (!balanceSheet) return;
+          const tableData = [
+              ['ASSETS', '', ''],
+              ...balanceSheet.assets.map((a: any) => [a.name, a.code, a.amount.toLocaleString()]),
+              ['Total Assets', '', balanceSheet.totalAssets.toLocaleString()],
+              ['', '', ''],
+              ['LIABILITIES', '', ''],
+              ...balanceSheet.liabilities.map((a: any) => [a.name, a.code, a.amount.toLocaleString()]),
+              ['Total Liabilities', '', balanceSheet.totalLiabilities.toLocaleString()],
+              ['', '', ''],
+              ['EQUITY', '', ''],
+              ...balanceSheet.equity.map((a: any) => [a.name, a.code, a.amount.toLocaleString()]),
+              ['Total Equity', '', balanceSheet.totalEquity.toLocaleString()],
+          ];
+          autoTable(doc, { 
+              startY: 40, 
+              head: [['Account Name', 'Code', 'Amount (PKR)']], 
+              body: tableData,
+              headStyles: { fillColor: [145, 70, 255] }
+          });
+      } else {
+          const tableData = [
+              ['OPERATING INCOME', '', ''],
+              ...incomeLines.map(l => [l.name, l.code, l.amount.toLocaleString()]),
+              ['Total Revenue', '', totalRevenue.toLocaleString()],
+              ['', '', ''],
+              ['COST OF GOODS SOLD', '', ''],
+              ['Cost of Sales', '5000', totalCOGS.toLocaleString()],
+              ['GROSS PROFIT', '', grossProfit.toLocaleString()],
+              ['', '', ''],
+              ['OPERATING EXPENSES', '', ''],
+              ...operatingExpenses.map(l => [l.name, l.code, l.amount.toLocaleString()]),
+              ['Total Expenses', '', totalOperatingExpense.toLocaleString()],
+              ['', '', ''],
+              ['NET RESULT', '', netProfit.toLocaleString()],
+          ];
+          autoTable(doc, { 
+              startY: 40, 
+              head: [['Account Name', 'Code', 'Amount (PKR)']], 
+              body: tableData,
+              headStyles: { fillColor: [40, 80, 200] }
+          });
+      }
+      
+      doc.save(`${company.name.replace(/\s+/g, '_')}_${reportTitle.replace(/\s+/g, '_')}.pdf`);
+   };
+
    return (
       <div className="space-y-8 animate-in fade-in duration-500 min-h-screen pb-12">
 
@@ -160,45 +225,58 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-14">Standard accounting statements & Reconciliation</p>
             </div>
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-4 lg:space-y-0 lg:space-x-4 mt-6 lg:mt-0 w-full lg:w-auto">
-               <div className="flex bg-slate-100 p-1 rounded-full border border-slate-200 overflow-x-auto no-scrollbar shrink-0">
-                  <div className="flex min-w-max">
+               <div className="flex bg-slate-100/80 p-0.5 md:p-1 rounded-full border border-slate-200 shrink-0 mx-auto lg:mx-0">
+                  <div className="flex items-center gap-0.5 md:gap-1">
                      <button
                         onClick={() => setActiveTab('BS')}
-                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'BS'
-                           ? 'bg-primary text-white shadow-md'
-                           : 'text-slate-500 hover:text-black'
+                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'BS'
+                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
+                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
                            }`}
                      >
-                        <Scale size={14} className="mr-1.5 md:mr-2" /> Balance Sheet
+                        <Scale size={14} className="shrink-0" />
+                        <span>Balance Sheet</span>
                      </button>
                      <button
                         onClick={() => setActiveTab('PL')}
-                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'PL'
-                           ? 'bg-primary text-white shadow-md'
-                           : 'text-slate-500 hover:text-black'
+                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'PL'
+                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
+                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
                            }`}
                      >
-                        <TrendingUp size={14} className="mr-1.5 md:mr-2" /> Profit & Loss
+                        <TrendingUp size={14} className="shrink-0" />
+                        <span>Profit & Loss</span>
                      </button>
                      <button
                         onClick={() => setActiveTab('RECONCILIATION')}
-                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'RECONCILIATION'
-                           ? 'bg-primary text-white shadow-md'
-                           : 'text-slate-500 hover:text-black'
+                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'RECONCILIATION'
+                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
+                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
                            }`}
                      >
-                        <ArrowLeftRight size={14} className="mr-1.5 md:mr-2" /> Reconciliation
+                        <ArrowLeftRight size={14} className="shrink-0" />
+                        <span>Reconciliation</span>
                      </button>
                   </div>
                </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                    {activeTab !== 'RECONCILIATION' && (
-                      <button
-                         onClick={() => window.print()}
-                         className="h-9 w-9 flex items-center justify-center erp-button erp-button-outline p-0 shadow-sm"
-                      >
-                         <Printer size={16} />
-                      </button>
+                      <>
+                         <button
+                            onClick={handleDownloadPDF}
+                            className="h-10 px-4 flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-full border border-emerald-200 transition-all active:scale-95 shadow-sm gap-2"
+                            title="Save PDF"
+                         >
+                            <Download size={18} />
+                         </button>
+                         <button
+                            onClick={() => window.print()}
+                            className="h-10 px-4 flex items-center justify-center bg-purple-100 hover:bg-purple-200 text-[#9146ff] rounded-full border border-purple-200 transition-all active:scale-95 shadow-sm gap-2"
+                            title="Print Statement"
+                         >
+                            <Printer size={18} />
+                         </button>
+                      </>
                    )}
                    {activeTab === 'BS' && (
                       <button
@@ -299,7 +377,7 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                   />
                   <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white uppercase tracking-widest">{company.name}</h1>
                   <h2 className="text-sm md:text-xl font-bold text-slate-700 dark:text-slate-300 uppercase mt-2 tracking-wide border-2 border-slate-800 dark:border-slate-600 inline-block px-3 py-1 md:px-4 md:py-1">
-                     {activeTab === 'BS' ? 'Financial Position' : 'Income Statement'}
+                     {activeTab === 'BS' ? 'Balance Sheet' : activeTab === 'PL' ? 'Profit & Loss Statement' : 'Reconciliation Report'}
                   </h2>
                   <p className="text-slate-500 dark:text-slate-400 text-[10px] md:text-sm mt-3 font-medium">As of {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                </div>
