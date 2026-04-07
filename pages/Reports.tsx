@@ -147,84 +147,87 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
       <div className="space-y-8 animate-in fade-in duration-500 min-h-screen pb-12">
 
          {/* Header Control Panel */}
-         <div className="flex flex-col md:flex-row justify-between items-center bg-white p-5 rounded-lg shadow-sm border border-slate-200 no-print">
+         <div className="flex flex-col md:flex-row justify-between items-center erp-card p-5 no-print gap-4">
             <div>
-               <h2 className="text-xl font-bold text-slate-800 tracking-tight flex items-center">
-                  <PieChart className="mr-3 text-slate-600" size={24} />
-                  Financial Reporting
-               </h2>
-               <p className="text-slate-500 text-xs mt-1 font-medium ml-9">Standard accounting statements & Reconciliation</p>
+               <div className="flex items-center space-x-3 mb-1">
+                  <div className="bg-primary/10 p-2.5 rounded-xl text-primary shrink-0 shadow-sm">
+                     <PieChart size={24} />
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">
+                     Financial Reporting
+                  </h2>
+               </div>
+               <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-14">Standard accounting statements & Reconciliation</p>
             </div>
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-4 lg:space-y-0 lg:space-x-4 mt-6 lg:mt-0 w-full lg:w-auto">
-               <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto custom-scrollbar-hide">
+               <div className="flex bg-slate-100 p-1 rounded-full border border-slate-200 overflow-x-auto no-scrollbar shrink-0">
                   <div className="flex min-w-max">
                      <button
                         onClick={() => setActiveTab('BS')}
-                        className={`px-4 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'BS'
-                           ? 'bg-white text-slate-800 shadow-md ring-1 ring-slate-200'
-                           : 'text-slate-500 hover:text-slate-700'
+                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'BS'
+                           ? 'bg-primary text-white shadow-md'
+                           : 'text-slate-500 hover:text-black'
                            }`}
                      >
-                        <Scale size={16} className="mr-2" /> Balance Sheet
+                        <Scale size={14} className="mr-1.5 md:mr-2" /> Balance Sheet
                      </button>
                      <button
                         onClick={() => setActiveTab('PL')}
-                        className={`px-4 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'PL'
-                           ? 'bg-white text-slate-800 shadow-md ring-1 ring-slate-200'
-                           : 'text-slate-500 hover:text-slate-700'
+                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'PL'
+                           ? 'bg-primary text-white shadow-md'
+                           : 'text-slate-500 hover:text-black'
                            }`}
                      >
-                        <TrendingUp size={16} className="mr-2" /> Profit & Loss
+                        <TrendingUp size={14} className="mr-1.5 md:mr-2" /> Profit & Loss
                      </button>
                      <button
                         onClick={() => setActiveTab('RECONCILIATION')}
-                        className={`px-4 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'RECONCILIATION'
-                           ? 'bg-white text-indigo-800 shadow-md ring-1 ring-slate-200'
-                           : 'text-slate-500 hover:text-slate-700'
+                        className={`px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all duration-200 flex items-center whitespace-nowrap ${activeTab === 'RECONCILIATION'
+                           ? 'bg-primary text-white shadow-md'
+                           : 'text-slate-500 hover:text-black'
                            }`}
                      >
-                        <ArrowLeftRight size={16} className="mr-2" /> Reconciliation
+                        <ArrowLeftRight size={14} className="mr-1.5 md:mr-2" /> Reconciliation
                      </button>
                   </div>
                </div>
-               <div className="flex space-x-2">
-                  {activeTab !== 'RECONCILIATION' && (
-                     <button
-                        onClick={() => window.print()}
-                        className="flex-1 lg:flex-none px-6 py-2.5 bg-slate-800 text-white rounded-xl flex items-center justify-center text-sm font-bold hover:bg-slate-900 shadow-lg transition-all"
-                     >
-                        <Printer size={18} className="mr-2" /> Print
-                     </button>
-                  )}
-                  {activeTab === 'BS' && (
-                     <button
-                        onClick={async () => {
-                           // ... existing logic
-                           if (!window.confirm("Start Full System Maintenance?")) return;
-                           setIsFixing(true);
-                           try {
-                              const fixRes = await autoFixAccountingErrors();
-                              await reconcileInventory();
-                              const syncRes = await forceSyncDataToSQL();
-                              let details = fixRes.fixed > 0 ? [...fixRes.details] : ["No internal ledger errors found"];
-                              details.push(`Database Synced: ${syncRes.ledger} Ledger Entries`);
-                              setFixResults({ fixed: fixRes.fixed, details: details });
-                              showNotification("System Fully Repaired & Balanced!", "SUCCESS");
-                           } catch (e: any) {
-                              showNotification("Maintenance Failed: " + e.message, "ERROR");
-                           } finally {
-                              setIsFixing(false);
-                           }
-                        }}
-                        disabled={isFixing}
-                        className="flex-1 lg:flex-none px-6 py-2.5 bg-indigo-600 text-white rounded-xl flex items-center justify-center text-sm font-bold hover:bg-indigo-700 shadow-lg transition-all disabled:opacity-50"
-                        title="Run Full System Maintenance"
-                     >
-                        <Sparkles size={18} className={`mr-2 ${isFixing ? 'animate-spin' : ''}`} />
-                        {isFixing ? 'Fixing...' : 'Smart Repair'}
-                     </button>
-                  )}
-               </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                   {activeTab !== 'RECONCILIATION' && (
+                      <button
+                         onClick={() => window.print()}
+                         className="h-9 w-9 flex items-center justify-center erp-button erp-button-outline p-0 shadow-sm"
+                      >
+                         <Printer size={16} />
+                      </button>
+                   )}
+                   {activeTab === 'BS' && (
+                      <button
+                         onClick={async () => {
+                            if (!window.confirm("Start Full System Maintenance?")) return;
+                            setIsFixing(true);
+                            try {
+                               const fixRes = await autoFixAccountingErrors();
+                               await reconcileInventory();
+                               const syncRes = await forceSyncDataToSQL();
+                               let details = fixRes.fixed > 0 ? [...fixRes.details] : ["No internal ledger errors found"];
+                               details.push(`Database Synced: ${syncRes.ledger} Ledger Entries`);
+                               setFixResults({ fixed: fixRes.fixed, details: details });
+                               showNotification("System Fully Repaired & Balanced!", "SUCCESS");
+                            } catch (e: any) {
+                               showNotification("Maintenance Failed: " + e.message, "ERROR");
+                            } finally {
+                               setIsFixing(false);
+                            }
+                         }}
+                         disabled={isFixing}
+                         className="erp-button erp-button-primary h-9 px-3 md:px-5 text-[9px] md:text-sm font-black uppercase active:scale-95 shadow-md shadow-primary/20 shrink-0 flex items-center justify-center gap-1.5"
+                         title="Run Full System Maintenance"
+                      >
+                         <Sparkles size={16} className={`${isFixing ? 'animate-spin' : ''}`} />
+                         <span>{isFixing ? 'WAIT' : 'REPAIR'}</span>
+                      </button>
+                   )}
+                </div>
             </div>
          </div>
 
@@ -270,9 +273,9 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                            setFixResults(null);
                            window.location.reload();
                         }}
-                        className="w-full mt-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-lg"
+                        className="w-full mt-6 py-3 bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white font-extrabold rounded-full hover:shadow-[0_4px_20px_rgba(145,70,255,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95"
                      >
-                        Close & Refresh Balance Sheet
+                        Close & Refresh Statement
                      </button>
                   </div>
                </div>
@@ -285,28 +288,28 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
             </div>
          ) : (
             /* Main Report Area */
-            <div className="max-w-5xl mx-auto bg-white min-h-[800px] shadow-lg border border-slate-200 print:shadow-none print:border-none print:w-full">
+            <div className="max-w-5xl mx-auto bg-white dark:bg-[#1a1a1a] min-h-[800px] shadow-lg border border-slate-200 dark:border-slate-800 print:shadow-none print:border-none print:w-full">
                {/* Formal Report Header */}
-               <div className="text-center pt-8 md:pt-12 pb-6 md:pb-8 border-b-2 border-slate-800 mx-4 md:mx-12 mb-6 md:mb-8">
+               <div className="text-center pt-8 md:pt-12 pb-6 md:pb-8 border-b-2 border-slate-800 dark:border-slate-700 mx-4 md:mx-12 mb-6 md:mb-8">
                   <img
                      src={company.logoUrl || "/logo.png"}
                      alt="Logo"
                      className="h-12 md:h-16 w-auto mx-auto mb-4 object-contain grayscale"
                      onError={(e) => { (e.currentTarget as any).style.display = 'none' }}
                   />
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 uppercase tracking-widest">{company.name}</h1>
-                  <h2 className="text-sm md:text-xl font-bold text-slate-700 uppercase mt-2 tracking-wide border-2 border-slate-800 inline-block px-3 py-1 md:px-4 md:py-1">
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white uppercase tracking-widest">{company.name}</h1>
+                  <h2 className="text-sm md:text-xl font-bold text-slate-700 dark:text-slate-300 uppercase mt-2 tracking-wide border-2 border-slate-800 dark:border-slate-600 inline-block px-3 py-1 md:px-4 md:py-1">
                      {activeTab === 'BS' ? 'Financial Position' : 'Income Statement'}
                   </h2>
-                  <p className="text-slate-500 text-[10px] md:text-sm mt-3 font-medium">As of {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-[10px] md:text-sm mt-3 font-medium">As of {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                </div>
 
                <div className="px-4 md:px-12 pb-12">
                   {activeTab === 'BS' ? (
                      loading || !balanceSheet ? (
-                        <div className="flex flex-col items-center justify-center h-64 text-slate-400">
-                           <RefreshCw className="animate-spin mb-4" size={32} />
-                           <p>Generating Financial Statement...</p>
+                        <div className="min-h-screen flex items-center justify-center relative overflow-hidden login-container">
+                           <RefreshCw className="animate-spin mb-4 text-slate-400" size={32} />
+                           <p className="text-slate-500 dark:text-slate-400">Generating Financial Statement...</p>
                         </div>
                      ) : (
                         <ProfessionalBalanceSheet data={balanceSheet} />
@@ -349,29 +352,29 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
    return (
       <div className="flex flex-col space-y-8 print:space-y-4">
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 print:grid-cols-2 print:gap-x-16 border-t-4 border-slate-900 pt-8 print:pt-4">
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 print:grid-cols-2 print:gap-x-16 border-t-4 border-slate-900 dark:border-slate-700 pt-8 print:pt-4">
 
             {/* LEFT COLUMN: ASSETS */}
             <div className="flex flex-col h-full space-y-6 print:space-y-4">
-               <div className="border-b-2 border-slate-800 pb-2 flex justify-between items-end">
-                  <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Assets</h3>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Debit (Dr)</span>
+               <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
+                  <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Assets</h3>
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Debit (Dr)</span>
                </div>
 
                <div className="space-y-6 flex-1">
                   {/* Cash Section */}
                   {data.cashAccounts && data.cashAccounts.length > 0 && (
                      <div className="animate-in fade-in slide-in-from-left-2 duration-300">
-                        <h4 className="text-[11px] font-extrabold text-emerald-700 uppercase mb-2 tracking-widest flex items-center">
+                        <h4 className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase mb-2 tracking-widest flex items-center">
                            <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
                            Current Assets: Cash
                         </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-emerald-50">
+                        <div className="pl-4 space-y-1.5 border-l-2 border-emerald-50 dark:border-emerald-900">
                            {data.cashAccounts.map((item: any, i: number) => (
                               <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 tabular-nums">
+                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
+                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
+                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                                     {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                  </span>
                               </div>
@@ -383,16 +386,16 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                   {/* Bank Section */}
                   {data.bankAccounts && data.bankAccounts.length > 0 && (
                      <div className="animate-in fade-in slide-in-from-left-2 duration-500">
-                        <h4 className="text-[11px] font-extrabold text-blue-700 uppercase mb-2 tracking-widest flex items-center">
+                        <h4 className="text-[11px] font-extrabold text-blue-700 dark:text-blue-400 uppercase mb-2 tracking-widest flex items-center">
                            <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
                            Current Assets: Bank
                         </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-blue-50">
+                        <div className="pl-4 space-y-1.5 border-l-2 border-blue-50 dark:border-blue-900">
                            {data.bankAccounts.map((item: any, i: number) => (
                               <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 tabular-nums">
+                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
+                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
+                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                                     {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                  </span>
                               </div>
@@ -403,16 +406,16 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
                   {/* Other Assets */}
                   <div className="animate-in fade-in slide-in-from-left-2 duration-700">
-                     <h4 className="text-[11px] font-extrabold text-slate-500 uppercase mb-2 tracking-widest flex items-center">
-                        <div className="w-2 h-2 bg-slate-300 rounded-full mr-2"></div>
+                     <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase mb-2 tracking-widest flex items-center">
+                        <div className="w-2 h-2 bg-slate-300 dark:bg-slate-600 rounded-full mr-2"></div>
                         Fixed & Other Assets
                      </h4>
-                     <div className="pl-4 space-y-1.5 border-l-2 border-slate-100">
+                     <div className="pl-4 space-y-1.5 border-l-2 border-slate-100 dark:border-slate-800">
                         {data.assets.filter((a: any) => a.accountId !== 'ar_claim_main').map((item: any, i: number) => (
                            <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                              <span className="font-semibold text-slate-700">{item.accountName}</span>
-                              <div className="flex-1 border-b border-dotted border-slate-200 mx-2 mb-1.5"></div>
-                              <span className="font-mono font-bold text-slate-900 tabular-nums">
+                              <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
+                              <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
+                              <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                                  {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                               </span>
                            </div>
@@ -421,21 +424,21 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                   </div>
 
                   {/* Claim Receivables */}
-                  <div className="animate-in fade-in slide-in-from-left-2 duration-1000 mt-4 bg-blue-50/30 p-3 rounded-xl border border-blue-100/50 print:bg-transparent print:border-none print:p-0">
+                  <div className="animate-in fade-in slide-in-from-left-2 duration-1000 mt-4 bg-blue-50/30 dark:bg-blue-900/10 p-3 rounded-xl border border-blue-100/50 dark:border-blue-800/30 print:bg-transparent print:border-none print:p-0">
                      <div className="flex items-end justify-between text-sm py-1 mb-2">
-                        <span className="font-black text-blue-800 uppercase text-[11px] tracking-wider italic">
+                        <span className="font-black text-blue-800 dark:text-blue-300 uppercase text-[11px] tracking-wider italic">
                            Accounts Receivable (Claims)
                         </span>
-                        <span className="font-mono font-black text-blue-900 bg-white px-2 py-0.5 rounded shadow-sm border border-blue-100 print:shadow-none print:border-none">
+                        <span className="font-mono font-black text-blue-900 dark:text-blue-100 bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-blue-100 dark:border-blue-900 print:shadow-none print:border-none">
                            {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </span>
                      </div>
-                     <div className="pl-4 space-y-1 border-l border-blue-200">
+                     <div className="pl-4 space-y-1 border-l border-blue-200 dark:border-blue-800">
                         {data.claimReceivables && data.claimReceivables.length > 0 ? (
                            data.claimReceivables.map((item: any, i: number) => (
-                              <div key={i} className="flex items-end justify-between text-[11px] text-slate-600">
+                              <div key={i} className="flex items-end justify-between text-[11px] text-slate-600 dark:text-slate-400">
                                  <span className="font-medium">{item.accountName}</span>
-                                 <span className="font-mono font-bold text-blue-700">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                 <span className="font-mono font-bold text-blue-700 dark:text-blue-400">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                               </div>
                            ))
                         ) : (
@@ -445,14 +448,14 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                   </div>
                </div>
 
-               <div className="mt-auto pt-4 border-t-4 border-slate-900 flex justify-between items-center px-2">
-                  <span className="font-black text-slate-900 uppercase text-sm tracking-tighter italic">Total Assets</span>
+               <div className="mt-auto pt-4 border-t-4 border-slate-900 dark:border-white flex justify-between items-center px-2">
+                  <span className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tighter italic">Total Assets</span>
                   <div className="text-right">
-                     <span className="font-mono font-black text-slate-900 text-2xl tabular-nums leading-none">
+                     <span className="font-mono font-black text-slate-900 dark:text-white text-2xl tabular-nums leading-none">
                         Rs. {displayTotalAssets.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                      </span>
-                     <div className="h-1 w-full bg-slate-900 mt-1"></div>
-                     <div className="h-0.5 w-full bg-slate-900 mt-0.5"></div>
+                     <div className="h-1 w-full bg-slate-900 dark:bg-white mt-1"></div>
+                     <div className="h-0.5 w-full bg-slate-900 dark:bg-white mt-0.5"></div>
                   </div>
                </div>
             </div>
@@ -462,23 +465,23 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
                {/* LIABILITIES SECTION */}
                <div className="space-y-4">
-                  <div className="border-b-2 border-slate-800 pb-2 flex justify-between items-end">
-                     <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Liabilities</h3>
-                     <span className="text-[10px] font-bold text-slate-400 uppercase">Credit (Cr)</span>
+                  <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
+                     <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Liabilities</h3>
+                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Credit (Cr)</span>
                   </div>
 
                   <div className="space-y-6">
                      <div>
-                        <h4 className="text-[11px] font-extrabold text-slate-500 uppercase mb-2 tracking-widest flex items-center">
-                           <div className="w-2 h-2 bg-slate-300 rounded-full mr-2"></div>
+                        <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase mb-2 tracking-widest flex items-center">
+                           <div className="w-2 h-2 bg-slate-300 dark:bg-slate-600 rounded-full mr-2"></div>
                            Current & Long-Term Liabilities
                         </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-slate-100">
+                        <div className="pl-4 space-y-1.5 border-l-2 border-slate-100 dark:border-slate-800">
                            {data.liabilities.filter((l: any) => l.accountId !== 'ap_claim_main').map((item: any, i: number) => (
                               <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 tabular-nums">
+                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
+                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
+                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                                     {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                  </span>
                               </div>
@@ -487,31 +490,31 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                      </div>
 
                      {/* Claim Payables */}
-                     <div className="bg-rose-50/30 p-3 rounded-xl border border-rose-100/50 print:bg-transparent print:border-none print:p-0">
+                     <div className="bg-rose-50/30 dark:bg-rose-900/10 p-3 rounded-xl border border-rose-100/50 dark:border-rose-800/30 print:bg-transparent print:border-none print:p-0">
                         <div className="flex items-end justify-between text-sm py-1 mb-2">
-                           <span className="font-black text-rose-800 uppercase text-[11px] tracking-wider italic">
+                           <span className="font-black text-rose-800 dark:text-rose-300 uppercase text-[11px] tracking-wider italic">
                               Accounts Payable (Claims)
                            </span>
-                           <span className="font-mono font-black text-rose-900 bg-white px-2 py-0.5 rounded shadow-sm border border-rose-100 print:shadow-none print:border-none">
+                           <span className="font-mono font-black text-rose-900 dark:text-rose-100 bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-rose-100 dark:border-rose-900 print:shadow-none print:border-none">
                               {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                            </span>
                         </div>
-                        <div className="pl-4 space-y-1 border-l border-rose-200">
+                        <div className="pl-4 space-y-1 border-l border-rose-200 dark:border-rose-900">
                            {data.claimPayables && data.claimPayables.length > 0 ? (
                               data.claimPayables.map((item: any, i: number) => (
-                                 <div key={i} className="flex items-end justify-between text-[11px] text-slate-600">
+                                 <div key={i} className="flex items-end justify-between text-[11px] text-slate-600 dark:text-slate-400">
                                     <span className="font-medium">{item.accountName}</span>
-                                    <span className="font-mono font-bold text-rose-700">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                    <span className="font-mono font-bold text-rose-700 dark:text-rose-400">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                  </div>
                               ))
                            ) : (
-                              <div className="text-[10px] text-slate-400 italic">No active claim accounts</div>
+                              <div className="text-[10px] text-slate-400 dark:text-slate-500 italic">No active claim accounts</div>
                            )}
                         </div>
                      </div>
                   </div>
 
-                  <div className="flex justify-between items-center text-xs font-black text-slate-900 border-t-2 border-slate-300 pt-2 px-2 italic uppercase">
+                  <div className="flex justify-between items-center text-xs font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700 pt-2 px-2 italic uppercase">
                      <span>Total Liabilities</span>
                      <span className="font-mono font-extrabold">{displayTotalLiabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
@@ -519,38 +522,38 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
                {/* EQUITY SECTION */}
                <div className="flex-1 space-y-4">
-                  <div className="border-b-2 border-slate-800 pb-2 flex justify-between items-end">
-                     <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Equity</h3>
-                     <span className="text-[10px] font-bold text-slate-400 uppercase">Ownership Interest</span>
+                  <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
+                     <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Equity</h3>
+                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Ownership Interest</span>
                   </div>
 
-                  <div className="space-y-1.5 pl-4 border-l-2 border-purple-50">
+                  <div className="space-y-1.5 pl-4 border-l-2 border-purple-50 dark:border-purple-900">
                      {data.equity.map((item: any, i: number) => (
                         <div key={i} className="flex items-end justify-between text-sm py-0.5">
-                           <span className="font-semibold text-slate-700">{item.accountName}</span>
-                           <div className="flex-1 border-b border-dotted border-slate-200 mx-2 mb-1.5"></div>
-                           <span className={`font-mono font-bold tabular-nums ${item.amount < 0 ? 'text-rose-600' : 'text-slate-900'}`}>
+                           <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
+                           <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
+                           <span className={`font-mono font-bold tabular-nums ${item.amount < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
                               {item.amount < 0 ? `(${Math.abs(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })})` : item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                            </span>
                         </div>
                      ))}
                   </div>
 
-                  <div className="flex justify-between items-center text-xs font-black text-slate-900 border-t-2 border-slate-300 pt-2 px-2 italic uppercase">
+                  <div className="flex justify-between items-center text-xs font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700 pt-2 px-2 italic uppercase">
                      <span>Total Equity</span>
                      <span className="font-mono font-extrabold">{displayTotalEquity.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                </div>
 
                {/* GRAND TOTAL */}
-               <div className="pt-4 border-t-4 border-slate-900 flex justify-between items-center px-2">
-                  <span className="font-black text-slate-900 uppercase text-sm tracking-tighter italic">Total Liabilities & Equity</span>
+               <div className="pt-4 border-t-4 border-slate-900 dark:border-white flex justify-between items-center px-2">
+                  <span className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tighter italic">Total Liabilities & Equity</span>
                   <div className="text-right">
-                     <span className="font-mono font-black text-slate-900 text-2xl tabular-nums leading-none">
+                     <span className="font-mono font-black text-slate-900 dark:text-white text-2xl tabular-nums leading-none">
                         Rs. {(displayTotalLiabilities + displayTotalEquity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                      </span>
-                     <div className="h-1 w-full bg-slate-900 mt-1"></div>
-                     <div className="h-0.5 w-full bg-slate-900 mt-0.5"></div>
+                     <div className="h-1 w-full bg-slate-900 dark:bg-white mt-1"></div>
+                     <div className="h-0.5 w-full bg-slate-900 dark:bg-white mt-0.5"></div>
                   </div>
                </div>
 
@@ -559,19 +562,19 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
          {/* DIFFERENCE / SUSPENSE (Hidden if 0) */}
          {Math.abs(difference) >= 0.01 && (
-            <div className="mt-4 p-4 bg-amber-50 border-2 border-amber-200 rounded-2xl shadow-sm animate-pulse no-print">
+            <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 rounded-2xl shadow-sm animate-pulse no-print">
                <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center">
                      <div className="bg-amber-500 text-white p-1 rounded-lg mr-2">
                         <Scale size={16} />
                      </div>
-                     <span className="font-black text-amber-900 uppercase text-xs tracking-wider">Out of Balance Detected</span>
+                     <span className="font-black text-amber-900 dark:text-amber-100 uppercase text-xs tracking-wider">Out of Balance Detected</span>
                   </div>
-                  <span className="font-mono font-black text-amber-700 bg-white px-3 py-1 rounded-full border border-amber-200">
+                  <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-700">
                      Rs. {difference.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
                </div>
-               <p className="text-[11px] text-amber-700 font-medium leading-relaxed mb-3">
+               <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium leading-relaxed mb-3">
                   The accounting equation <span className="font-bold italic">Assets = Liabilities + Equity</span> is currently not balanced. This typically indicates unbalanced journal entries or missing opening adjustments.
                </p>
                <div className="flex gap-2">
@@ -600,7 +603,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                            alert("No specific unbalanced transactions found. The error might be in manual account initialization.");
                         }
                      }}
-                     className="text-[10px] font-black text-amber-800 bg-white border-2 border-amber-200 px-4 py-2 rounded-xl hover:bg-amber-100 transition-all active:scale-95 uppercase tracking-widest shadow-sm"
+                     className="erp-button erp-button-outline text-[10px] px-4 py-2"
                   >
                      Analyze Errors
                   </button>
@@ -611,7 +614,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                         alert(`Repair Complete: ${res.fixed} entries fixed.`);
                         window.location.reload();
                      }}
-                     className="text-[10px] font-black text-white bg-indigo-600 border-2 border-indigo-700 px-4 py-2 rounded-xl hover:bg-indigo-700 transition-all active:scale-95 uppercase tracking-widest shadow-md shadow-indigo-200"
+                     className="erp-button erp-button-primary text-[10px] px-4 py-2"
                   >
                      Smart Repair
                   </button>
@@ -634,56 +637,56 @@ const ProfitLossDesign = ({ incomeLines, cogsAmount, grossProfit, operatingExpen
 
          {/* REVENUE */}
          <div>
-            <h3 className="text-sm font-bold text-slate-500 uppercase mb-2">Revenue / Sales</h3>
+            <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Revenue / Sales</h3>
             <div className="space-y-2">
                {incomeLines.map((line: any, i: number) => (
                   <div key={i} className="flex justify-between items-center text-sm">
-                     <span className="text-slate-700">{line.name}</span>
-                     <span className="font-mono font-bold text-slate-900">{line.amount.toLocaleString()}</span>
+                     <span className="text-slate-700 dark:text-slate-300">{line.name}</span>
+                     <span className="font-mono font-bold text-slate-900 dark:text-white">{line.amount.toLocaleString()}</span>
                   </div>
                ))}
             </div>
-            <div className="mt-3 pt-2 border-t border-slate-300 flex justify-between items-center font-bold">
-               <span className="text-slate-800">Total Revenue</span>
-               <span className="font-mono text-lg">{totalRevenue.toLocaleString()}</span>
+            <div className="mt-3 pt-2 border-t border-slate-300 dark:border-slate-700 flex justify-between items-center font-bold">
+               <span className="text-slate-800 dark:text-slate-100">Total Revenue</span>
+               <span className="font-mono text-lg dark:text-white">{totalRevenue.toLocaleString()}</span>
             </div>
          </div>
 
          {/* COGS */}
          <div>
-            <div className="flex justify-between items-center text-sm text-slate-600 mb-1">
+            <div className="flex justify-between items-center text-sm text-slate-600 dark:text-slate-400 mb-1">
                <span>Less: Cost of Goods Sold (COGS)</span>
                <span className="font-mono">({cogsAmount.toLocaleString()})</span>
             </div>
-            <div className="pt-3 border-t-2 border-slate-800 flex justify-between items-center">
-               <span className="text-lg font-bold text-slate-800 uppercase">Gross Profit</span>
-               <span className="font-mono text-xl font-bold text-slate-900">{grossProfit.toLocaleString()}</span>
+            <div className="pt-3 border-t-2 border-slate-800 dark:border-slate-700 flex justify-between items-center">
+               <span className="text-lg font-bold text-slate-800 dark:text-slate-100 uppercase">Gross Profit</span>
+               <span className="font-mono text-xl font-bold text-slate-900 dark:text-white">{grossProfit.toLocaleString()}</span>
             </div>
          </div>
 
          {/* EXPENSES */}
          <div>
-            <h3 className="text-sm font-bold text-slate-500 uppercase mb-3">Operating Expenses</h3>
-            <div className="space-y-2 pl-4 border-l-2 border-slate-100">
-               {operatingExpenses.length === 0 && <div className="text-slate-400 italic text-sm">No expenses recorded.</div>}
+            <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase mb-3">Operating Expenses</h3>
+            <div className="space-y-2 pl-4 border-l-2 border-slate-100 dark:border-slate-800">
+               {operatingExpenses.length === 0 && <div className="text-slate-400 dark:text-slate-500 italic text-sm">No expenses recorded.</div>}
                {operatingExpenses.map((line: any, i: number) => (
                   <div key={i} className="flex justify-between items-center text-sm">
-                     <span className="text-slate-700">{line.name}</span>
-                     <span className="font-mono text-slate-600">{line.amount.toLocaleString()}</span>
+                     <span className="text-slate-700 dark:text-slate-300">{line.name}</span>
+                     <span className="font-mono text-slate-600 dark:text-slate-400">{line.amount.toLocaleString()}</span>
                   </div>
                ))}
             </div>
-            <div className="mt-3 pt-2 border-t border-slate-300 flex justify-between items-center font-bold text-slate-700">
+            <div className="mt-3 pt-2 border-t border-slate-300 dark:border-slate-700 flex justify-between items-center font-bold text-slate-700 dark:text-slate-200">
                <span>Total Operating Expenses</span>
                <span className="font-mono">({totalOperatingExpense.toLocaleString()})</span>
             </div>
          </div>
 
          {/* NET PROFIT */}
-         <div className="pt-4 border-t-4 border-slate-900">
+         <div className="pt-4 border-t-4 border-slate-900 dark:border-white">
             <div className="flex justify-between items-center">
-               <span className="text-xl font-extrabold text-slate-900 uppercase tracking-widest">Net Profit / (Loss)</span>
-               <span className={`font-mono text-2xl font-extrabold border-b-4 border-double border-slate-800 ${netProfit < 0 ? 'text-red-700' : 'text-slate-900'}`}>
+               <span className="text-xl font-extrabold text-slate-900 dark:text-white uppercase tracking-widest">Net Profit / (Loss)</span>
+               <span className={`font-mono text-2xl font-extrabold border-b-4 border-double border-slate-800 dark:border-white ${netProfit < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-white'}`}>
                   Rs. {netProfit.toLocaleString()}
                </span>
             </div>

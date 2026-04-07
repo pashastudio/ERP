@@ -16,37 +16,35 @@ const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header & Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-            <Calculator className="mr-3 text-indigo-600" />
-            Accounting & General Ledger
-          </h2>
-          <p className="text-gray-500 text-sm mt-1">
-            {activeTab === 'LEDGER'
-              ? 'Manage Chart of Accounts and view detailed ledgers.'
-              : 'Record manual journal entries (Adjustments, Opening Balances).'}
-          </p>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between bg-white border border-slate-200 rounded-3xl p-6 md:p-8 no-print gap-6 shadow-premium mb-8">
+        <div className="flex items-center space-x-5">
+          <div className="bg-slate-900 p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
+            <Calculator size={28} strokeWidth={2.5} />
+          </div>
+          <div>
+            <h2 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight leading-none uppercase">General Ledger</h2>
+            <p className="text-[10px] md:text-sm text-slate-400 font-bold uppercase tracking-[0.2em] mt-2 italic">Double-entry bookkeeping & digital archives</p>
+          </div>
         </div>
 
-        <div className="flex bg-white p-1 rounded-lg border border-gray-200 shadow-sm">
+        <div className="flex bg-slate-100/80 backdrop-blur-md p-1 rounded-[1.25rem] border border-slate-200 shadow-inner w-full lg:w-auto shrink-0 mt-2 lg:mt-0">
           <button
             onClick={() => { setActiveTab('LEDGER'); setIsDirty(false); }}
-            className={`px-4 py-2 rounded-md text-sm font-semibold transition-all ${activeTab === 'LEDGER'
-                ? 'bg-indigo-50 text-indigo-700 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+            className={`flex-1 lg:flex-none px-3 lg:px-8 py-2.5 rounded-full text-[9px] md:text-xs font-black uppercase tracking-widest transition-all duration-500 flex items-center justify-center active:scale-95 ${activeTab === 'LEDGER'
+                ? 'bg-[#9146ff] !text-white shadow-xl shadow-[#9146ff]/20'
+                : 'text-slate-400 hover:text-slate-900 hover:bg-white/40'
               }`}
           >
             Ledger View
           </button>
           <button
             onClick={() => { setActiveTab('JOURNAL'); setIsDirty(false); }}
-            className={`px-4 py-2 rounded-md text-sm font-semibold transition-all ${activeTab === 'JOURNAL'
-                ? 'bg-purple-50 text-purple-700 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+            className={`flex-1 lg:flex-none px-3 lg:px-8 py-2.5 rounded-full text-[9px] md:text-xs font-black uppercase tracking-widest transition-all duration-500 flex items-center justify-center active:scale-95 ${activeTab === 'JOURNAL'
+                ? 'bg-[#9146ff] !text-white shadow-xl shadow-[#9146ff]/20'
+                : 'text-slate-400 hover:text-slate-900 hover:bg-white/40'
               }`}
           >
-            Journal Entry (JV)
+            Journal Entry
           </button>
         </div>
       </div>
@@ -95,17 +93,20 @@ const SearchableSelect = ({
 
   return (
     <div className="w-full relative group" ref={wrapperRef}>
-      {label && <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 ml-0.5">{label}</label>}
+      {label && <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1 tracking-wide">{label}</label>}
       <div
-        className={`w-full border rounded-lg bg-white flex items-center transition-all duration-200 cursor-text relative z-0 ${isOpen ? 'ring-2 ring-blue-500/20 border-blue-500 shadow-sm' : 'border-gray-300 hover:border-gray-400'}`}
+        className={`erp-input w-full flex items-center transition-all duration-300 cursor-text relative z-0 h-[50px] p-0 ${isOpen
+            ? 'ring-2 ring-primary/30 border-primary'
+            : 'hover:border-primary/50'
+          }`}
         onClick={() => setIsOpen(true)}
       >
-        <div className="pl-3 text-gray-400">
-          {Icon ? <Icon size={16} /> : <Search size={16} />}
+        <div className={`pl-4 transition-colors duration-300 ${isOpen ? 'text-primary' : 'text-slate-400'}`}>
+          {Icon ? <Icon size={18} /> : <Search size={18} />}
         </div>
         <input
           type="text"
-          className="w-full py-2.5 px-3 outline-none bg-transparent text-sm text-gray-800 placeholder-gray-400 font-medium"
+          className="w-full h-full py-2 px-3 outline-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-bold"
           placeholder={!isOpen && selectedOption ? selectedOption.name : placeholder}
           value={isOpen ? search : (selectedOption?.name || '')}
           onChange={(e) => {
@@ -117,17 +118,17 @@ const SearchableSelect = ({
             setSearch('');
           }}
         />
-        <div className="pr-3 text-gray-400">
-          <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <div className="pr-4 text-slate-400">
+          <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-primary' : ''}`} />
         </div>
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1.5 w-full bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-100 z-50">
+        <div className="absolute left-0 top-full mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-100 z-50">
           {filtered.length > 0 ? filtered.map(opt => (
             <div
               key={opt.id}
-              className={`px-4 py-3 cursor-pointer text-sm flex justify-between items-center border-b border-gray-50 last:border-0 transition-colors ${selectedOption?.id === opt.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50'}`}
+              className={`px-4 py-3 cursor-pointer text-sm flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors ${selectedOption?.id === opt.id ? 'bg-primary/10 text-primary' : 'text-slate-700 hover:bg-slate-50'}`}
               onClick={() => {
                 onChange(opt.id);
                 setSearch('');
@@ -135,15 +136,15 @@ const SearchableSelect = ({
               }}
             >
               <div className="flex flex-col">
-                <span className="font-semibold">{opt.name}</span>
-                <span className="text-[10px] text-gray-400">{opt.id}</span>
+                <span className="font-extrabold">{opt.name}</span>
+                <span className="text-[10px] text-slate-400 font-mono">{opt.id}</span>
               </div>
-              <span className={`text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wide bg-gray-100 text-gray-600`}>
+              <span className={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-widest bg-slate-100 text-slate-500`}>
                 {opt.type}
               </span>
             </div>
           )) : (
-            <div className="p-4 text-sm text-gray-400 text-center italic">No matching accounts found</div>
+            <div className="p-4 text-sm text-slate-400 text-center italic">No matching accounts found</div>
           )}
         </div>
       )}
@@ -292,30 +293,31 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
 
         {/* Header */}
-        <div className="bg-purple-900 text-white px-8 py-5 flex justify-between items-center">
-          <div>
-            <h3 className="font-bold text-lg tracking-wide flex items-center">
-              General Journal
-              {mode === 'SINGLE' && <span className="ml-3 bg-purple-700 text-[10px] px-2 py-1 rounded-full uppercase tracking-wider">Single Entry Mode</span>}
-            </h3>
-            <p className="text-purple-200 text-xs mt-0.5">
-              {mode === 'SINGLE' ? 'Smart Opening Balance & Adjustment Wizard' : 'Professional Double Entry System'}
-            </p>
-          </div>
+        <div className="bg-slate-900 text-white px-6 py-5 flex justify-between items-center border-b border-slate-700 relative overflow-hidden">
+           <div className="absolute left-0 top-0 w-40 h-40 bg-primary/20 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl"></div>
+           <div className="relative z-10">
+             <h3 className="font-extrabold text-xl tracking-wide flex items-center">
+               General Journal
+               {mode === 'SINGLE' && <span className="ml-3 bg-primary/20 text-primary text-[10px] px-2 py-1 rounded-full uppercase tracking-wider font-black">Single Entry</span>}
+             </h3>
+             <p className="text-slate-400 text-xs mt-0.5 font-bold">
+               {mode === 'SINGLE' ? 'Smart Opening Balance & Adjustment Wizard' : 'Professional Double Entry System'}
+             </p>
+           </div>
+ 
+           <div className="flex items-center space-x-3 relative z-10">
+             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{mode === 'SINGLE' ? 'Simple' : 'Advanced'}</span>
+             <button
+               onClick={() => { setMode(mode === 'SINGLE' ? 'DOUBLE' : 'SINGLE'); setIsDirty(false); }}
+               className="p-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 transition-all text-slate-400 hover:text-primary"
+               title="Toggle Mode"
+             >
+               {mode === 'SINGLE' ? <ToggleLeft size={24} /> : <ToggleRight size={24} />}
+             </button>
+           </div>
+         </div>
 
-          <div className="flex items-center space-x-3">
-            <span className="text-xs font-bold text-purple-200 uppercase">{mode === 'SINGLE' ? 'Simple' : 'Advanced'}</span>
-            <button
-              onClick={() => { setMode(mode === 'SINGLE' ? 'DOUBLE' : 'SINGLE'); setIsDirty(false); }}
-              className="bg-purple-800 p-1.5 rounded-lg border border-purple-700 hover:bg-purple-700 transition-colors"
-              title="Toggle Mode"
-            >
-              {mode === 'SINGLE' ? <ToggleLeft size={24} /> : <ToggleRight size={24} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="p-8 bg-gray-50/50 space-y-8">
+        <div className="p-4 md:p-8 bg-gray-50/50 space-y-6 md:space-y-8">
 
           {/* SINGLE ENTRY MODE UI */}
           {mode === 'SINGLE' && (
@@ -333,12 +335,12 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Transaction Date</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Transaction Date</label>
                       <input
                         type="date"
                         value={singleForm.date}
                         onChange={e => updateSingle({ date: e.target.value })}
-                        className="w-full border border-gray-300 rounded-lg p-3 outline-none text-sm"
+                        className="erp-input p-3 text-sm font-bold"
                       />
                     </div>
                     <div>
@@ -354,38 +356,39 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                   </div>
 
                   <div className="mb-8">
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Opening Amount</label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-lg">Rs.</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={singleForm.amount}
-                        onChange={e => updateSingle({ amount: e.target.value })}
-                        className="w-full border-2 border-purple-100 rounded-xl py-4 pl-12 pr-6 text-xl font-bold text-gray-800 focus:border-purple-500 focus:ring-0 outline-none transition-colors shadow-sm"
-                        placeholder="0.00"
-                      />
-                    </div>
-// ... existing logic ...
+                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Opening Amount</label>
+                     <div className="relative group">
+                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                         <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-primary">Rs.</span>
+                       </div>
+                       <input
+                         type="number"
+                         min="0"
+                         value={singleForm.amount}
+                         onChange={e => updateSingle({ amount: e.target.value })}
+                         className="erp-input pl-14 pr-4 py-6 text-2xl font-black h-auto bg-white/50 backdrop-blur-sm"
+                         placeholder="0.00"
+                       />
+                     </div>
                   </div>
 
                   <div className="mb-6">
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Description (Optional)</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Description (Optional)</label>
                     <input
                       type="text"
                       value={singleForm.description}
                       onChange={e => updateSingle({ description: e.target.value })}
-                      className="w-full border border-gray-300 rounded-lg p-3 outline-none text-sm"
+                      className="erp-input p-3 text-sm font-bold"
                       placeholder="Initial cash from owner"
                     />
                   </div>
 
                   <button
                     onClick={handleSingleEntrySubmit}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex justify-center items-center"
+                    className="erp-button erp-button-primary w-full py-3 md:py-4 text-[10px] md:text-sm active:scale-95 shadow-lg shadow-primary-glow font-black uppercase tracking-widest"
                   >
-                    <Save size={20} className="mr-2" />
-                    ADD OPENING BALANCE
+                    <Save size={18} className="mr-2" />
+                    Commit Record
                   </button>
                 </div>
               </div>
@@ -396,27 +399,27 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
           {mode === 'DOUBLE' && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               {/* Header Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Transaction Date</label>
-                  <input
-                    type="date"
-                    value={doubleForm.date}
-                    onChange={e => updateDouble({ date: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none text-sm font-medium"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Narration / Description</label>
-                  <input
-                    type="text"
-                    placeholder="Opening Balance for Cash"
-                    value={doubleForm.description}
-                    onChange={e => updateDouble({ description: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 outline-none text-sm"
-                  />
-                </div>
-              </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                 <div>
+                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Transaction Date</label>
+                   <input
+                     type="date"
+                     value={doubleForm.date}
+                     onChange={e => updateDouble({ date: e.target.value })}
+                     className="erp-input p-3 text-sm font-bold shadow-sm"
+                   />
+                 </div>
+                 <div>
+                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Narration / Description</label>
+                   <input
+                     type="text"
+                     placeholder="General adjustment..."
+                     value={doubleForm.description}
+                     onChange={e => updateDouble({ description: e.target.value })}
+                     className="erp-input p-3 text-sm font-bold shadow-sm"
+                   />
+                 </div>
+               </div>
 
               {/* Double Entry Section */}
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm relative mb-8">
@@ -424,63 +427,65 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                   Double Entry
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-                  {/* DEBIT SIDE */}
-                  <div className="space-y-4">
-                    <div className="flex items-center text-emerald-700 font-bold text-sm mb-2 border-b border-emerald-100 pb-2">
-                      <span className="bg-emerald-100 px-2 py-0.5 rounded mr-2">DR</span> Debit Account
-                    </div>
-                    <SearchableSelect
-                      options={accountOptions}
-                      value={doubleForm.debitAccountId}
-                      onChange={(val) => updateDouble({ debitAccountId: val })}
-                      placeholder="Select Account to Debit..."
-                      icon={List}
-                    />
-                  </div>
-
-                  {/* CREDIT SIDE */}
-                  <div className="space-y-4">
-                    <div className="flex items-center text-rose-700 font-bold text-sm mb-2 border-b border-rose-100 pb-2">
-                      <span className="bg-rose-100 px-2 py-0.5 rounded mr-2">CR</span> Credit Account
-                    </div>
-                    <SearchableSelect
-                      options={accountOptions}
-                      value={doubleForm.creditAccountId}
-                      onChange={(val) => updateDouble({ creditAccountId: val })}
-                      placeholder="Select Account to Credit..."
-                      icon={List}
-                    />
-                  </div>
-                </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start relative z-10">
+                   {/* DEBIT SIDE */}
+                   <div className="space-y-4">
+                     <div className="flex items-center text-emerald-700 font-black text-[10px] uppercase tracking-widest mb-2 border-b border-emerald-100 pb-2">
+                       <span className="bg-emerald-100 px-2 py-0.5 rounded shadow-sm mr-2 text-emerald-600">DR</span> Debit Side
+                     </div>
+                     <SearchableSelect
+                       options={accountOptions}
+                       value={doubleForm.debitAccountId}
+                       onChange={(val) => updateDouble({ debitAccountId: val })}
+                       placeholder="Select Account to Debit..."
+                       icon={List}
+                     />
+                   </div>
+ 
+                   {/* CREDIT SIDE */}
+                   <div className="space-y-4">
+                     <div className="flex items-center text-rose-700 font-black text-[10px] uppercase tracking-widest mb-2 border-b border-rose-100 pb-2">
+                       <span className="bg-rose-100 px-2 py-0.5 rounded shadow-sm mr-2 text-rose-600">CR</span> Credit Side
+                     </div>
+                     <SearchableSelect
+                       options={accountOptions}
+                       value={doubleForm.creditAccountId}
+                       onChange={(val) => updateDouble({ creditAccountId: val })}
+                       placeholder="Select Account to Credit..."
+                       icon={List}
+                     />
+                   </div>
+                 </div>
 
                 {/* Amount - Centered */}
-                <div className="mt-8 pt-6 border-t border-gray-100 flex justify-center">
-                  <div className="w-full max-w-sm">
-                    <label className="block text-center text-xs font-bold text-gray-400 uppercase mb-2">Transaction Amount</label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-lg">Rs.</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={doubleForm.amount}
-                        onChange={e => updateDouble({ amount: e.target.value })}
-                        className="w-full border-2 border-purple-100 rounded-full py-3 pl-12 pr-6 text-center text-xl font-bold text-gray-800 focus:border-purple-500 focus:ring-0 outline-none transition-colors"
-                        placeholder="0.00"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+                 <div className="mt-8 pt-8 border-t border-slate-100 flex justify-center relative z-10">
+                   <div className="w-full max-w-sm">
+                     <label className="block text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Transaction Total</label>
+                     <div className="relative group">
+                       <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                         <span className="text-slate-400 font-bold text-2xl transition-colors group-focus-within:text-primary">Rs.</span>
+                       </div>
+                       <input
+                         type="number"
+                         min="0"
+                         value={doubleForm.amount}
+                         onChange={e => updateDouble({ amount: e.target.value })}
+                         className="erp-input pl-16 pr-6 py-4 text-center text-2xl font-black h-auto bg-slate-50/50 backdrop-blur-sm shadow-inner"
+                         placeholder="0.00"
+                       />
+                     </div>
+                   </div>
+                 </div>
+             </div>
 
-              <button
-                onClick={handleDoubleEntrySubmit}
-                className="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex justify-center items-center"
-              >
-                <Save size={20} className="mr-2" />
-                POST JOURNAL ENTRY
-              </button>
-            </div>
+               <button
+                 onClick={handleDoubleEntrySubmit}
+                 className="erp-button erp-button-primary w-full py-4 text-xs md:text-sm active:scale-95 shadow-lg shadow-primary/20 mt-4 h-[55px]"
+               >
+                 <Save size={20} className="mr-2" />
+                 POST JOURNAL VOUCHER
+               </button>
+        </div>
           )}
 
         </div>
@@ -544,25 +549,25 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Account Selector Sidebar */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 h-[400px] lg:h-[calc(100vh-220px)] flex flex-col">
-        <div className="p-4 bg-white border-b flex justify-between items-center bg-gray-50/50">
-          <h3 className="font-bold text-gray-700 text-sm flex items-center">
-            <Folder size={16} className="mr-2 text-indigo-500" /> Chart of Accounts
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-1 h-[400px] lg:h-[calc(100vh-220px)] flex flex-col">
+        <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
+          <h3 className="font-black text-slate-800 text-xs flex items-center uppercase tracking-widest">
+            <Folder size={16} className="mr-2 text-primary" /> Chart of Accounts
           </h3>
           {isAdmin && (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md shadow-sm transition-all"
+              className="p-1.5 bg-primary text-white rounded-lg shadow-md hover:bg-primary/90 transition-all active:scale-95"
               title="Create New Account"
             >
               <Plus size={16} />
             </button>
           )}
         </div>
-        <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
+        <div className="flex-1 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
           {accounts.map(acc => {
             // Color coding based on type
-            let badgeColor = 'bg-gray-100 text-gray-600';
+            let badgeColor = 'bg-slate-100 text-slate-600';
             if (acc.type === AccountType.ASSET) badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-100';
             if (acc.type === AccountType.LIABILITY) badgeColor = 'bg-orange-50 text-orange-700 border-orange-100';
             if (acc.type === AccountType.INCOME) badgeColor = 'bg-blue-50 text-blue-700 border-blue-100';
@@ -573,16 +578,16 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
               <div
                 key={acc.id}
                 onClick={() => { setSelectedAccountId(acc.id); setSearchTerm(''); }}
-                className={`w-full text-left px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between cursor-pointer group transition-colors ${selectedAccountId === acc.id ? 'bg-indigo-50 border-l-4 border-indigo-600' : 'border-l-4 border-transparent'}`}
+                className={`w-full text-left px-4 py-3 text-sm hover:bg-slate-50 flex items-center justify-between cursor-pointer group transition-colors ${selectedAccountId === acc.id ? 'bg-primary/5 border-l-4 border-primary' : 'border-l-4 border-transparent'}`}
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-gray-400">{acc.code}</span>
-                    <span className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border ${badgeColor}`}>
+                    <span className="font-mono text-xs font-bold text-slate-400">{acc.code}</span>
+                    <span className={`text-[10px] uppercase font-black px-1.5 py-0.5 rounded border ${badgeColor}`}>
                       {acc.type.substring(0, 3)}
                     </span>
                   </div>
-                  <div className={`font-semibold truncate ${selectedAccountId === acc.id ? 'text-indigo-900' : 'text-gray-700'}`}>
+                  <div className={`font-extrabold truncate ${selectedAccountId === acc.id ? 'text-primary' : 'text-slate-700'}`}>
                     {acc.name}
                   </div>
                 </div>
@@ -591,14 +596,14 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
                   <div className="flex items-center opacity-0 group-hover:opacity-100 transition-all">
                     <button
                       onClick={(e) => { e.stopPropagation(); setAccountToEdit(acc); }}
-                      className="p-1.5 text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 rounded mr-1"
+                      className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg mr-1"
                       title="Edit Account"
                     >
                       <Edit2 size={14} />
                     </button>
                     <button
                       onClick={(e) => handleDeleteAccount(acc.id, e)}
-                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded"
+                      className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg"
                       title="Delete Account"
                     >
                       <Trash2 size={14} />
@@ -612,37 +617,34 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
       </div>
 
       {/* Ledger Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 md:col-span-3 h-[calc(100vh-220px)] flex flex-col">
-        <div className="p-4 border-b flex justify-between items-center bg-white">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 md:col-span-3 h-[calc(100vh-220px)] flex flex-col overflow-hidden">
+        <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center bg-white gap-4">
           <div>
-            <h3 className="font-bold text-gray-800 text-lg flex items-center">
+            <h3 className="font-extrabold text-slate-800 text-lg flex items-center tracking-tight">
               {accounts.find(a => a.id === selectedAccountId)?.name}
-              <span className="ml-3 text-xs font-medium text-gray-400 bg-gray-100 px-2 py-1 rounded">
+              <span className="ml-3 text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-1 rounded-lg font-mono uppercase">
                 {accounts.find(a => a.id === selectedAccountId)?.code}
               </span>
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5 uppercase tracking-wide font-bold">
-              {accounts.find(a => a.id === selectedAccountId)?.type} Account
+            <p className="text-[10px] text-slate-500 mt-1 uppercase tracking-widest font-black">
+              {accounts.find(a => a.id === selectedAccountId)?.type} Category
             </p>
           </div>
 
-          {/* Search Bar */}
-          <div className="relative mr-4 flex-1 max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <div className="relative w-full md:max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input
               type="text"
-              placeholder="Search entries..."
-              className="pl-9 pr-4 py-2 text-sm border border-slate-200 bg-slate-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all w-full"
+              placeholder="Search ledger..."
+              className="erp-input pl-10 pr-4 py-2 text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          {/* Summary for the account */}
-          <div className="text-right">
-            <span className="text-xs text-gray-400 font-bold uppercase block">Current Balance</span>
-            <span className="text-xl font-mono font-bold text-indigo-600">
-              {/* Calculate pure balance for display */}
+          <div className="text-right hidden md:block">
+            <span className="text-[10px] text-slate-400 font-black uppercase block tracking-widest mb-1">Current Balance</span>
+            <span className="text-xl font-mono font-black text-primary">
               {(() => {
                 const acc = accounts.find(a => a.id === selectedAccountId);
                 const dr = ledgerEntries.reduce((s, e) => s + e.debit, 0);
@@ -654,45 +656,43 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
           </div>
         </div>
 
-        <div className="overflow-auto flex-1 bg-gray-50/30 custom-scrollbar">
-          <div className="min-w-[800px]">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-white sticky top-0 z-10 shadow-sm text-xs uppercase text-gray-500 font-bold">
-                <tr>
-                  <th className="px-6 py-3 border-b">Date</th>
-                  <th className="px-6 py-3 border-b">Particulars / Description</th>
-                  <th className="px-6 py-3 border-b text-right w-32 text-emerald-600">Debit</th>
-                  <th className="px-6 py-3 border-b text-right w-32 text-rose-600">Credit</th>
-                  <th className="px-6 py-3 border-b text-right w-32">Balance</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
-                {filteredEntries.length === 0 ? (
-                  <tr><td colSpan={5} className="p-12 text-center text-gray-400 italic">No transactions found for this search.</td></tr>
-                ) : (
-                  filteredEntries.map((entry) => {
-                    const balance = entry.balance;
-                    return (
-                      <tr key={entry.id} className="hover:bg-indigo-50/30 transition-colors">
-                        <td className="px-6 py-3 text-gray-500 font-mono text-xs">{entry.date}</td>
-                        <td className="px-6 py-3 text-gray-800 font-medium">{entry.description}</td>
-                        <td className="px-6 py-3 text-right font-mono text-gray-600">
-                          {entry.debit > 0 ? entry.debit.toLocaleString() : '-'}
-                        </td>
-                        <td className="px-6 py-3 text-right font-mono text-gray-600">
-                          {entry.credit > 0 ? entry.credit.toLocaleString() : '-'}
-                        </td>
-                        <td className="px-6 py-3 text-right font-mono font-bold text-gray-900">
-                          {Math.abs(balance).toLocaleString()} <span className="text-[10px] text-gray-400 font-normal">{balance >= 0 ? 'Dr' : 'Cr'}</span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+       <div className="erp-table-wrapper flex-1 custom-scrollbar">
+         <table className="erp-table">
+           <thead>
+             <tr>
+               <th className="w-32">Date</th>
+               <th>Particulars / Description</th>
+               <th className="text-right w-32 text-emerald-600">Debit</th>
+               <th className="text-right w-32 text-rose-600">Credit</th>
+               <th className="text-right w-36">Balance</th>
+             </tr>
+           </thead>
+           <tbody className="divide-y divide-slate-100">
+             {filteredEntries.length === 0 ? (
+               <tr><td colSpan={5} className="p-12 text-center text-slate-400 italic font-bold">No transactions found for this account.</td></tr>
+             ) : (
+               filteredEntries.map((entry) => {
+                 const balance = entry.balance;
+                 return (
+                   <tr key={entry.id} className="hover:bg-slate-50 transition-colors">
+                     <td className="text-slate-500 font-mono text-xs">{entry.date}</td>
+                     <td className="font-extrabold text-slate-800">{entry.description}</td>
+                     <td className="text-right font-mono font-bold text-emerald-700 bg-emerald-50/20">
+                       {entry.debit > 0 ? entry.debit.toLocaleString() : <span className="text-slate-300">-</span>}
+                     </td>
+                     <td className="text-right font-mono font-bold text-rose-700 bg-rose-50/20">
+                       {entry.credit > 0 ? entry.credit.toLocaleString() : <span className="text-slate-300">-</span>}
+                     </td>
+                     <td className="text-right font-mono font-black text-slate-900 bg-slate-50/50">
+                       {Math.abs(balance).toLocaleString()} <span className="text-[10px] text-slate-400 font-normal uppercase">{balance >= 0 ? 'Dr' : 'Cr'}</span>
+                     </td>
+                   </tr>
+                 );
+               })
+             )}
+           </tbody>
+         </table>
+       </div>
       </div>
 
       {/* Modal */}

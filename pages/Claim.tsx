@@ -99,7 +99,7 @@ const ItemSelect = ({ products, value, onChange, disabled }: { products: Product
          <input
             ref={inputRef}
             type="text"
-            className={`w-full h-10 px-3 bg-transparent outline-none font-medium text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
+            className={`erp-input w-full h-10 px-3 bg-transparent outline-none font-medium text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
             placeholder={disabled ? '' : "Select Item..."}
             value={isOpen ? searchTerm : (selectedProduct?.name || '')}
             onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
@@ -107,7 +107,7 @@ const ItemSelect = ({ products, value, onChange, disabled }: { products: Product
             onFocus={handleOpen}
             readOnly={disabled}
          />
-         {!isOpen && !value && !disabled && <ChevronDown className="absolute right-2 top-3 text-slate-300 pointer-events-none" size={14} />}
+         {!isOpen && !value && !disabled && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
          {isOpen && createPortal(
             <div ref={dropdownRef} className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}>
                <div className="sticky top-0 bg-slate-50 px-3 py-2 border-b border-slate-100 text-[10px] font-bold text-slate-500 flex justify-between uppercase tracking-wide">
@@ -183,7 +183,7 @@ const PartnerSelect = ({ partners, value, onChange, placeholder, icon: Icon, dis
             <input
                ref={inputRef}
                type="text"
-               className={`w-full h-10 ${Icon ? 'pl-9' : 'px-3'} pr-8 bg-white border border-slate-300 rounded-lg outline-none font-medium text-slate-700 placeholder-slate-400 text-sm focus:ring-2 focus:ring-blue-500 ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
+               className={`erp-input w-full h-10 ${Icon ? 'pl-10' : 'px-3'} pr-10 bg-white outline-none font-medium text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
                placeholder={placeholder || "Select Partner..."}
                value={isOpen ? searchTerm : (selectedPartner?.name || '')}
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
@@ -191,7 +191,7 @@ const PartnerSelect = ({ partners, value, onChange, placeholder, icon: Icon, dis
                onFocus={handleOpen}
                readOnly={disabled}
             />
-            {!isOpen && <ChevronDown className="absolute right-2 top-3 text-slate-300 pointer-events-none" size={14} />}
+            {!isOpen && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
          </div>
          {isOpen && createPortal(
             <div ref={dropdownRef} className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}>
@@ -249,23 +249,24 @@ const ClaimAccountManager = ({ onViewLedger, setIsDirty }: { onViewLedger: (id: 
    );
 
    return view === 'LIST' ? (
-      // ... List view JSX ...
       <div className="space-y-4">
-         <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
-            <div className="flex items-center space-x-3">
-               <div className="bg-purple-100 p-2.5 rounded-lg text-purple-600">
-                  <User size={24} />
+         <div className="flex flex-col md:flex-row md:items-center justify-between bg-white border border-slate-200 rounded-3xl p-6 md:p-8 no-print gap-6 shadow-premium">
+            <div className="flex items-center space-x-5">
+               <div className="bg-slate-900 p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
+                  <User size={28} strokeWidth={2.5} />
                </div>
                <div>
-                  <h2 className="text-xl font-bold text-slate-800">Claim Accounts</h2>
-                  <p className="text-xs text-slate-500 font-medium">Manage Claim Receivables & Payables</p>
+                  <h2 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight leading-none">Claim Entity Registry</h2>
+                  <p className="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Counterparty Lifecycle Management</p>
                </div>
             </div>
             <button
                onClick={() => { setEditingId(null); setView('FORM'); }}
-               className="flex items-center bg-slate-900 text-white px-5 py-2.5 rounded-lg hover:bg-slate-800 font-bold shadow-lg transition-transform active:scale-95"
+               className="h-12 px-8 bg-slate-900 text-white rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-slate-900/20 hover:shadow-slate-900/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-3 group overflow-hidden relative"
             >
-               <Plus size={18} className="mr-2" /> New Account
+               <Plus size={20} className="group-hover:rotate-90 transition-transform duration-500" /> 
+               <span>Establish New Account</span>
+               <div className="absolute inset-x-0 bottom-0 h-1 bg-primary/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
             </button>
          </div>
 
@@ -451,7 +452,7 @@ const ClaimAccountForm = ({ editId, onCancel, onSuccess, setIsDirty }: { editId:
          <div className="space-y-5">
             <div>
                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Claim Account Name <span className="text-red-500">*</span></label>
-               <input type="text" value={form.name} onChange={e => updateField({ name: (e.target as any).value })} className="w-full border border-slate-300 rounded-lg p-3 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none" placeholder="e.g. Account - 001" />
+               <input type="text" value={form.name} onChange={e => updateField({ name: (e.target as any).value })} className="erp-input p-3 font-bold text-sm" placeholder="e.g. Account - 001" />
             </div>
 
             <div>
@@ -459,7 +460,7 @@ const ClaimAccountForm = ({ editId, onCancel, onSuccess, setIsDirty }: { editId:
                <select
                   value={form.claimAccountType || ''}
                   onChange={e => updateField({ claimAccountType: (e.target as any).value })}
-                  className="w-full border border-slate-300 rounded-lg p-3 bg-white focus:ring-2 focus:ring-purple-500 outline-none font-medium"
+                  className="erp-input p-3 bg-white font-medium text-sm"
                   disabled={!!editId}
                >
                   <option value="">-- Select Type --</option>
@@ -471,23 +472,23 @@ const ClaimAccountForm = ({ editId, onCancel, onSuccess, setIsDirty }: { editId:
 
             <div>
                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Company Name</label>
-               <input type="text" value={form.companyName || ''} onChange={e => updateField({ companyName: (e.target as any).value })} className="w-full border border-slate-300 rounded-lg p-3 outline-none font-medium text-slate-700" placeholder="e.g. Atlas Battery Limited" />
+               <input type="text" value={form.companyName || ''} onChange={e => updateField({ companyName: (e.target as any).value })} className="erp-input p-3 font-medium text-sm" placeholder="e.g. Atlas Battery Limited" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Phone Number</label>
-                  <input type="text" value={form.phone} onChange={e => updateField({ phone: (e.target as any).value })} className="w-full border border-slate-300 rounded-lg p-3 outline-none" placeholder="0300-1234567" />
+                  <input type="text" value={form.phone} onChange={e => updateField({ phone: (e.target as any).value })} className="erp-input p-3 text-sm" placeholder="0300-1234567" />
                </div>
                <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">City</label>
-                  <input type="text" value={form.city} onChange={e => updateField({ city: (e.target as any).value })} className="w-full border border-slate-300 rounded-lg p-3 outline-none" placeholder="Lahore" />
+                  <input type="text" value={form.city} onChange={e => updateField({ city: (e.target as any).value })} className="erp-input p-3 text-sm" placeholder="Lahore" />
                </div>
             </div>
 
             <div>
                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Address</label>
-               <input type="text" value={form.address} onChange={e => updateField({ address: e.target.value })} className="w-full border border-slate-300 rounded-lg p-3 outline-none" placeholder="Full Address" />
+               <input type="text" value={form.address} onChange={e => updateField({ address: e.target.value })} className="erp-input p-3 text-sm" placeholder="Full Address" />
             </div>
 
             {(!editId || isAdmin) && (
@@ -514,8 +515,8 @@ const ClaimAccountForm = ({ editId, onCancel, onSuccess, setIsDirty }: { editId:
          </div>
 
          <div className="flex justify-end gap-3 mt-8">
-            <button onClick={() => { setIsDirty(false); onCancel(); }} className="px-5 py-2.5 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
-            <button onClick={handleSave} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg shadow-purple-600/20 transition-all">Save Account</button>
+            <button onClick={() => { setIsDirty(false); onCancel(); }} className="erp-button erp-button-secondary px-6 py-2.5">Cancel</button>
+            <button onClick={handleSave} className="erp-button erp-button-primary px-10 py-3 active:scale-95 shadow-lg shadow-primary/20">Save Account</button>
          </div>
       </div>
    );
@@ -567,32 +568,32 @@ const CustomerClaimList = ({ claims, onCreate, onEdit }: { claims: CustomerClaim
 
    return (
       <div className="space-y-4">
-         <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
+         <div className="flex flex-col md:flex-row md:items-center justify-between erp-card p-4 no-print gap-4">
             <div className="flex items-center space-x-3">
-               <div className="bg-orange-100 p-2.5 rounded-lg text-orange-600">
+               <div className="bg-orange-100 bg-opacity-20 p-2.5 rounded-xl text-orange-600 shrink-0 shadow-sm">
                   <Zap size={24} fill="currentColor" className="text-orange-500" />
                </div>
                <div>
-                  <h2 className="text-xl font-bold text-slate-800">Customer Claims</h2>
-                  <p className="text-xs text-slate-500 font-medium">Warranty Returns & Replacements</p>
+                  <h2 className="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">Customer Claims</h2>
+                  <p className="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Warranty Returns & Replacements</p>
                </div>
             </div>
             <button
                onClick={onCreate}
-               className="flex items-center bg-slate-900 text-white px-5 py-2.5 rounded-lg hover:bg-slate-800 font-bold shadow-lg transition-transform active:scale-95"
+               className="erp-button erp-button-primary w-full md:w-auto px-6 py-2.5 text-xs md:text-sm active:scale-95"
             >
                <Plus size={18} className="mr-2" /> New Claim
             </button>
          </div>
 
-         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
+         <div className="erp-card overflow-hidden flex-1 flex flex-col">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex items-center">
-               <div className="relative w-72">
+               <div className="relative w-full md:w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                   <input
                      type="text"
                      placeholder="Search Claim No, Customer..."
-                     className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-orange-500"
+                     className="erp-input w-full pl-10 pr-4 py-2 text-sm"
                      value={searchTerm}
                      onChange={e => setSearchTerm(e.target.value)}
                   />
@@ -636,34 +637,34 @@ const CustomerClaimList = ({ claims, onCreate, onEdit }: { claims: CustomerClaim
                </div>
 
                {/* Desktop Table View */}
-               <div className="hidden lg:block overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                     <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-xs sticky top-0 z-10">
+               <div className="erp-table-wrapper flex-1 custom-scrollbar">
+                  <table className="erp-table">
+                     <thead>
                         <tr>
-                           <th className="px-6 py-4">Trans No</th>
-                           <th className="px-6 py-4">Date</th>
-                           <th className="px-6 py-4">Customer</th>
-                           <th className="px-6 py-4">Type</th>
-                           <th className="px-6 py-4 text-center">Items</th>
-                           <th className="px-6 py-4 text-center">Status</th>
-                           <th className="px-6 py-4 text-right">Action</th>
+                           <th>Trans No</th>
+                           <th>Date</th>
+                           <th>Customer</th>
+                           <th>Type</th>
+                           <th className="text-center">Items</th>
+                           <th className="text-center">Status</th>
+                           <th className="text-right">Action</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-slate-100">
                         {filtered.length === 0 ? (
                            <tr><td colSpan={7} className="text-center py-12 text-slate-400 italic">No claims found.</td></tr>
                         ) : filtered.map(claim => (
-                           <tr key={claim.id} className="hover:bg-orange-50/30 transition-colors group cursor-pointer" onClick={() => onEdit(claim)}>
-                              <td className="px-6 py-4 font-mono font-bold text-orange-600">{claim.transactionNo}</td>
-                              <td className="px-6 py-4 text-slate-600">{claim.claimDate}</td>
-                              <td className="px-6 py-4 font-medium text-slate-800">{claim.customerName}</td>
-                              <td className="px-6 py-4 text-slate-600">
+                           <tr key={claim.id} className="hover:bg-orange-50/10 transition-colors group cursor-pointer" onClick={() => onEdit(claim)}>
+                              <td className="font-mono font-bold text-primary">{claim.transactionNo}</td>
+                              <td>{claim.claimDate}</td>
+                              <td className="font-bold">{claim.customerName}</td>
+                              <td>
                                  <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${claim.claimType === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
                                     {claim.claimType}
                                  </span>
                               </td>
-                              <td className="px-6 py-4 text-center font-bold text-slate-700">{claim.items.length}</td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="text-center font-bold text-slate-700">{claim.items.length}</td>
+                              <td className="text-center">
                                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border ${claim.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
                                     claim.status === 'Rejected' ? 'bg-red-100 text-red-700 border-red-200' :
                                        'bg-slate-100 text-slate-600 border-slate-200'
@@ -671,8 +672,8 @@ const CustomerClaimList = ({ claims, onCreate, onEdit }: { claims: CustomerClaim
                                     {claim.status}
                                  </span>
                               </td>
-                              <td className="px-6 py-4 text-right">
-                                 <button className="text-slate-400 hover:text-orange-600 p-2 rounded-lg hover:bg-orange-50 transition-all">
+                              <td className="text-right">
+                                 <button className="text-slate-400 hover:text-primary p-2 rounded-lg hover:bg-primary/10 transition-all">
                                     <FileText size={16} />
                                  </button>
                               </td>
@@ -769,17 +770,38 @@ const ClaimForm = ({ initialData, onBack, onSuccess, setIsDirty }: { initialData
 
    return (
       <div className="flex flex-col h-full bg-slate-50">
-         <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm no-print sticky top-0 z-20">
-            <div className="flex items-center">
-               <button onClick={onBack} className="mr-4 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors"><ArrowLeft size={20} /></button>
+         <div className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 px-6 py-5 flex justify-between items-center shadow-sm no-print sticky top-0 z-30">
+            <div className="flex items-center gap-5">
+               <button 
+                  onClick={onBack} 
+                  className="w-10 h-10 flex items-center justify-center rounded-2xl bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all active:scale-90 border border-slate-200/50"
+               >
+                  <ArrowLeft size={20} strokeWidth={2.5} />
+               </button>
                <div>
-                  <h2 className="text-xl font-bold text-slate-800 flex items-center">{initialData ? 'Edit Claim' : 'New Customer Claim'}</h2>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">Warranty & Service Department</p>
+                  <h2 className="text-xl md:text-2xl font-black text-slate-900 flex items-center tracking-tighter leading-none">
+                     {initialData ? 'Document Correction' : 'Standard Claim Protocol'} 
+                     <span className="hidden md:ml-3 md:inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] tracking-widest uppercase">v4.0</span>
+                  </h2>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-1.5">Warranty Assets & Intelligence Matrix</p>
                </div>
             </div>
-            <div className="flex space-x-3">
-               <button onClick={() => window.print()} className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg border border-gray-200"><Printer size={20} /></button>
-               <button onClick={handleSave} className="flex items-center px-6 py-2 bg-orange-600 text-white font-bold rounded-lg hover:bg-orange-700 shadow-md transform active:scale-95 transition-all"><Save size={18} className="mr-2" /> Save Record</button>
+            <div className="flex items-center gap-3">
+               <button 
+                  onClick={() => window.print()} 
+                  className="h-11 w-11 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-500 hover:text-slate-900 hover:border-slate-900/20 hover:shadow-lg transition-all active:scale-90 shadow-sm group"
+               >
+                  <Printer size={20} className="group-hover:scale-110 transition-transform" />
+               </button>
+               <button 
+                  onClick={handleSave} 
+                  className="h-11 px-8 bg-slate-900 text-white rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-slate-900/20 hover:shadow-slate-900/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2 group overflow-hidden relative"
+               >
+                  <Save size={18} strokeWidth={2.5} className="relative z-10" /> 
+                  <span className="relative z-10 hidden sm:inline">Finalize Declaration</span>
+                  <span className="relative z-10 sm:hidden">Save</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+               </button>
             </div>
          </div>
 
@@ -1041,9 +1063,9 @@ const ClaimForm = ({ initialData, onBack, onSuccess, setIsDirty }: { initialData
                      </tbody>
                   </table>
                </div>
-               <div className="p-3 border-t border-slate-200 bg-slate-50 no-print flex justify-between items-center shrink-0">
-                  <button onClick={addItem} className="flex items-center text-xs font-bold text-orange-600 hover:text-orange-700 bg-white border border-orange-200 px-3 py-2 rounded-lg hover:shadow-sm transition-all"><Plus size={14} className="mr-1" /> Add Row</button>
-                  <div className="text-xs text-slate-400 font-medium">Total Items: <span className="font-bold text-slate-700">{items.length}</span></div>
+               <div className="p-2 md:p-3 border-t border-slate-200 bg-slate-50 no-print flex justify-between items-center shrink-0">
+                  <button onClick={addItem} className="flex items-center text-[10px] md:text-xs font-extrabold text-white bg-[#9146ff] hover:bg-[#7c3ae2] px-3 md:px-5 py-2 md:py-2.5 rounded-full shadow-[0_4px_15px_rgba(145, 70, 255, 0.3)] transition-all active:scale-95"><Plus size={14} className="mr-1" /> Add Row</button>
+                  <div className="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap">Items: <span className="font-bold text-slate-700">{items.length}</span></div>
                </div>
             </div>
          </div>
@@ -1075,7 +1097,7 @@ const CompanyReceivedList = ({ records, onCreate, onEdit }: { records: CompanyRe
                <div className="bg-emerald-100 p-2.5 rounded-lg text-emerald-600"><Download size={24} /></div>
                <div><h2 className="text-xl font-bold text-slate-800">Company Received</h2><p className="text-xs text-slate-500 font-medium">Items Returned from Supplier</p></div>
             </div>
-            <button onClick={onCreate} className="flex items-center bg-slate-900 text-white px-5 py-2.5 rounded-lg hover:bg-slate-800 font-bold shadow-lg transition-transform active:scale-95"><Plus size={18} className="mr-2" /> New Entry</button>
+            <button onClick={onCreate} className="flex items-center bg-[#9146ff] text-white px-6 py-2.5 rounded-full hover:bg-[#7c3ae2] font-extrabold shadow-[0_4px_20px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95"><Plus size={18} className="mr-2" /> New Entry</button>
          </div>
          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
             <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex items-center">
@@ -1153,8 +1175,8 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                <div><h2 className="text-xl font-bold text-slate-800 flex items-center">{initialData ? 'Edit Received Record' : 'New Received Entry'}</h2><p className="text-xs text-slate-500 font-medium mt-0.5">Supplier Return Receiving</p></div>
             </div>
             <div className="flex space-x-3">
-               <button onClick={() => window.print()} className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg border border-gray-200"><Printer size={20} /></button>
-               <button onClick={handleSave} className="flex items-center px-6 py-2 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 shadow-md transform active:scale-95 transition-all"><Save size={18} className="mr-2" /> Save Record</button>
+               <button onClick={() => window.print()} className="p-2.5 text-slate-500 hover:text-[#7c3aed] hover:bg-violet-50 rounded-full border border-slate-200 transition-all shadow-sm"><Printer size={20} /></button>
+               <button onClick={handleSave} className="flex items-center px-8 py-2.5 bg-[#9146ff] text-white font-extrabold rounded-full hover:bg-[#7c3ae2] shadow-[0_4px_25px_rgba(145, 70, 255, 0.4)] transform hover:-translate-y-0.5 active:scale-95 transition-all"><Save size={18} className="mr-2" /> Save Record</button>
             </div>
          </div>
          <div className="flex-1 flex flex-col p-4 md:p-6 overflow-hidden">
@@ -1197,7 +1219,7 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                         <tr>
                            <th className="px-4 py-3 w-10 text-center border-r border-slate-200">#</th>
                            <th className="px-4 py-3 min-w-[200px] border-r border-slate-200">Item Name</th>
-                           <th className="px-4 py-3 w-40 border-r border-slate-200">Claim Account</th> {/* ADDED */}
+                           <th className="px-4 py-3 w-40 border-r border-slate-200">Claim Account</th>
                            <th className="px-4 py-3 w-32 border-r border-slate-200">Receive Date</th>
                            <th className="px-4 py-3 w-24 text-center border-r border-slate-200 bg-emerald-50 text-emerald-700">Rec. Qty</th>
                            <th className="px-4 py-3 w-24 text-right border-r border-slate-200">Unit Price</th>
@@ -1214,7 +1236,7 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                            <tr key={item.id} className="hover:bg-emerald-50/10 group transition-colors">
                               <td className="px-4 py-2 text-center text-slate-400 border-r border-slate-100">{idx + 1}</td>
                               <td className="p-0 border-r border-slate-100"><ItemSelect products={products} value={item.itemId} onChange={(val) => updateItem(idx, 'itemId', val)} /></td>
-                              <td className="p-0 border-r border-slate-100"> {/* ADDED CLAIM ACCOUNT SELECT */}
+                              <td className="p-0 border-r border-slate-100">
                                  <select
                                     value={item.claimAccountId || ''}
                                     onChange={e => updateItem(idx, 'claimAccountId', e.target.value)}
@@ -1243,7 +1265,7 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                   </table>
                </div>
                <div className="p-3 border-t border-slate-200 bg-slate-50 no-print flex justify-between items-center shrink-0">
-                  <button onClick={addItem} className="flex items-center text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-white border border-emerald-200 px-3 py-2 rounded-lg hover:shadow-sm transition-all"><Plus size={14} className="mr-1" /> Add Row</button>
+                  <button onClick={addItem} className="flex items-center text-xs font-extrabold !text-white bg-[#9146ff] hover:bg-[#7c3ae2] px-5 py-2.5 rounded-full shadow-[0_4px_15px_rgba(201,176,240,0.3)] transition-all active:scale-95"><Plus size={14} className="mr-1" /> Add Row</button>
                   <div className="text-xs text-slate-400 font-medium">Total Items: <span className="font-bold text-slate-700">{items.length}</span></div>
                </div>
             </div>
@@ -1355,7 +1377,7 @@ const ClaimReport = () => {
                   <div className="flex gap-2">
                      <button
                         onClick={handleGenerate}
-                        className="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 flex items-center justify-center rounded-lg shadow-md transition-all active:scale-95"
+                        className="bg-[#9146ff] hover:bg-[#7c3ae2] text-white w-10 h-10 flex items-center justify-center rounded-full shadow-[0_4px_15px_rgba(145, 70, 255, 0.4)] transition-all active:scale-95"
                         title="Generate Report"
                      >
                         <Search size={20} />
@@ -1363,7 +1385,7 @@ const ClaimReport = () => {
                      {generated && (
                         <button
                            onClick={() => window.print()}
-                           className="bg-slate-800 hover:bg-slate-900 text-white w-10 h-10 flex items-center justify-center rounded-lg shadow-md transition-all active:scale-95"
+                           className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white w-10 h-10 flex items-center justify-center rounded-full shadow-[0_4px_15px_rgba(124,58,237,0.4)] transition-all active:scale-95"
                            title="Print Report"
                         >
                            <Printer size={20} />

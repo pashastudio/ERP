@@ -421,256 +421,285 @@ const LedgerReconciliation = () => {
    return (
       <div className="flex flex-col h-full space-y-6">
 
-         {/* Header */}
-         <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <div>
-               <h2 className="text-xl font-bold text-slate-800 flex items-center">
-                  <ArrowLeftRight className="mr-3 text-indigo-600" />
-                  Ledger Reconciliation
-               </h2>
-               <p className="text-slate-500 text-sm mt-1">Compare internal records with external bank/supplier statements.</p>
-            </div>
-            <div className="flex items-center space-x-4">
-               {step > 1 && (
-                  <button onClick={() => setStep(1)} className="text-slate-500 hover:text-slate-700 font-bold text-sm">
-                     Reset
-                  </button>
-               )}
-            </div>
-         </div>
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+             <div className="flex items-center space-x-4">
+                <div className="p-3 bg-primary/10 rounded-2xl text-primary shadow-sm">
+                   <ArrowLeftRight size={28} />
+                </div>
+                <div>
+                   <h2 className="text-xl md:text-3xl font-black text-slate-800 uppercase tracking-tight">Ledger Reconciliation</h2>
+                   <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider">Sync internal records with external statements using smart matching.</p>
+                </div>
+             </div>
+             <div className="flex items-center space-x-4">
+                {step > 1 && (
+                   <button 
+                     onClick={() => setStep(1)} 
+                     className="erp-button erp-button-outline px-6 py-2 h-auto text-[10px] font-black uppercase tracking-widest border-slate-200 hover:bg-slate-50"
+                   >
+                      <RefreshCw size={14} className="mr-2" /> Reset Session
+                   </button>
+                )}
+             </div>
+          </div>
 
-         {/* STEP 1: CONFIGURATION */}
-         {step === 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-               <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                  <h3 className="font-bold text-lg text-slate-800 mb-6 flex items-center">
-                     <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mr-3 text-sm">1</span>
-                     Select Internal Ledger
-                  </h3>
+          {/* STEP 1: CONFIGURATION */}
+          {step === 1 && (
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="erp-card bg-white p-8 md:p-10 border-slate-200 relative overflow-hidden">
+                   <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary/30"></div>
+                   
+                   <h3 className="font-black text-lg text-slate-800 mb-8 flex items-center uppercase tracking-tight">
+                      <span className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center mr-4 text-xs font-black shadow-lg shadow-primary/20">01</span>
+                      Select Internal Ledger
+                   </h3>
+ 
+                   <div className="space-y-6">
+                      <div>
+                         <label className="block text-[10px] font-black text-slate-500 uppercase mb-3 ml-1 tracking-[0.2em]">Source Domain Type</label>
+                         <div className="flex bg-slate-100 p-1.5 rounded-2xl shadow-inner">
+                            {['BANK', 'SUPPLIER', 'CUSTOMER'].map(t => (
+                               <button
+                                  key={t}
+                                  onClick={() => { setAccountType(t as any); setSelectedEntityId(''); }}
+                                  className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${accountType === t
+                                     ? 'bg-white text-primary shadow-md scale-[1.02]'
+                                     : 'bg-transparent text-slate-500 hover:text-slate-700'
+                                     }`}
+                               >
+                                  {t}
+                               </button>
+                            ))}
+                         </div>
+                      </div>
+ 
+                      <div>
+                         <label className="block text-[10px] font-black text-slate-500 uppercase mb-3 ml-1 tracking-[0.2em]">Select Target Account</label>
+                         <select
+                            className="erp-input p-3.5 text-sm font-bold shadow-sm h-auto bg-slate-50/50"
+                            value={selectedEntityId}
+                            onChange={(e) => setSelectedEntityId(e.target.value)}
+                         >
+                            <option value="">-- Choose Data Stream --</option>
+                            {accountType === 'BANK' && bankAccounts.map(a => (
+                               <option key={a.id} value={a.id}>{a.name} ({a.code})</option>
+                            ))}
+                            {(accountType === 'SUPPLIER' || accountType === 'CUSTOMER') && partners.filter(p => accountType === 'SUPPLIER' ? p.type === 'SUPPLIER' : p.type === 'CUSTOMER').map(p => (
+                               <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                         </select>
+                      </div>
+ 
+                      <button
+                         onClick={handleFetchInternal}
+                         disabled={!selectedEntityId}
+                         className="erp-button erp-button-primary w-full py-4 mt-2 shadow-xl shadow-primary/20 active:scale-95 font-black uppercase text-[10px] tracking-widest h-[55px]"
+                      >
+                         <Database size={18} className="mr-2" strokeWidth={3} /> Synchronize Internal Database
+                      </button>
+ 
+                      {internalData.length > 0 && (
+                         <div className="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center text-emerald-700 text-[10px] font-black uppercase tracking-widest animate-pulse">
+                            <CheckCircle size={20} className="mr-3" strokeWidth={3} />
+                            Success: {internalData.length} records verified.
+                         </div>
+                      )}
+                   </div>
+                </div>
 
-                  <div className="space-y-4">
-                     <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Ledger Type</label>
-                        <div className="flex space-x-2">
-                           {['BANK', 'SUPPLIER', 'CUSTOMER'].map(t => (
-                              <button
-                                 key={t}
-                                 onClick={() => { setAccountType(t as any); setSelectedEntityId(''); }}
-                                 className={`flex-1 py-2 rounded-lg text-sm font-bold border transition-all ${accountType === t
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
-                                    : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-                                    }`}
-                              >
-                                 {t}
-                              </button>
-                           ))}
-                        </div>
-                     </div>
-
-                     <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Select Account / Partner</label>
-                        <select
-                           className="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"
-                           value={selectedEntityId}
-                           onChange={(e) => setSelectedEntityId(e.target.value)}
-                        >
-                           <option value="">-- Select --</option>
-                           {accountType === 'BANK' && bankAccounts.map(a => (
-                              <option key={a.id} value={a.id}>{a.name} ({a.code})</option>
-                           ))}
-                           {(accountType === 'SUPPLIER' || accountType === 'CUSTOMER') && partners.filter(p => accountType === 'SUPPLIER' ? p.type === 'SUPPLIER' : p.type === 'CUSTOMER').map(p => (
-                              <option key={p.id} value={p.id}>{p.name}</option>
-                           ))}
-                        </select>
-                     </div>
-
-                     <button
-                        onClick={handleFetchInternal}
-                        disabled={!selectedEntityId}
-                        className="w-full py-3 bg-indigo-50 text-indigo-700 font-bold rounded-lg hover:bg-indigo-100 disabled:opacity-50 transition-colors flex items-center justify-center"
-                     >
-                        <Database size={18} className="mr-2" /> Load Internal Data
-                     </button>
-
-                     {internalData.length > 0 && (
-                        <div className="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center text-emerald-700 text-sm font-medium">
-                           <CheckCircle size={18} className="mr-2" />
-                           Loaded {internalData.length} records from ERP.
-                        </div>
-                     )}
-                  </div>
-               </div>
-
-               <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                  <h3 className="font-bold text-lg text-slate-800 mb-6 flex items-center">
-                     <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mr-3 text-sm">2</span>
-                     Upload External Statement
-                  </h3>
-
-                  <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition-colors relative cursor-pointer group h-64">
-                     {isProcessing ? (
-                        <div className="flex flex-col items-center animate-pulse">
-                           <RefreshCw size={48} className="text-indigo-500 animate-spin mb-4" />
-                           <p className="font-bold text-indigo-700">Scanning & Extracting Data...</p>
-                           <p className="text-xs text-indigo-400 mt-2">Running OCR (Tesseract / AI Vision)</p>
-                        </div>
-                     ) : (
-                        <>
-                           <Upload size={48} className="text-slate-300 group-hover:text-indigo-500 transition-colors mb-4" />
-                           <p className="font-bold text-slate-700">Click to upload PDF, CSV, Excel or Image</p>
-                           <p className="text-xs text-slate-400 mt-2">Required Columns: Date, Debit, Credit (or Amount)</p>
-                           <p className="text-[10px] text-slate-300 mt-1 italic">Images/Scans will be processed via OCR</p>
-                           <input
-                              type="file"
-                              accept=".csv, .xlsx, .xls, .pdf, .jpg, .jpeg, .png"
-                              onChange={handleFileUpload}
-                              className="absolute inset-0 opacity-0 cursor-pointer"
-                           />
-                        </>
-                     )}
-                  </div>
-
-                  {externalData.length > 0 && (
-                     <div className="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center text-emerald-700 text-sm font-medium">
-                        <CheckCircle size={18} className="mr-2" />
-                        Loaded {externalData.length} records from file.
-                     </div>
-                  )}
-
-                  <div className="mt-8 pt-6 border-t border-slate-100">
-                     <button
-                        onClick={runReconciliation}
-                        disabled={internalData.length === 0 || externalData.length === 0}
-                        className="w-full py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center text-lg"
-                     >
-                        <RefreshCw size={20} className="mr-2" />
-                        Run Auto-Reconciliation
-                     </button>
-                  </div>
-               </div>
-            </div>
-         )}
-
-         {/* STEP 3: RESULTS DASHBOARD */}
+                <div className="erp-card bg-white p-8 md:p-10 border-slate-200 relative overflow-hidden">
+                   <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-emerald-200"></div>
+                   
+                   <h3 className="font-black text-lg text-slate-800 mb-8 flex items-center uppercase tracking-tight">
+                      <span className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mr-4 text-xs font-black shadow-lg shadow-emerald-200">02</span>
+                      Upload External Statement
+                   </h3>
+ 
+                   <div className="border-2 border-dashed border-slate-200 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition-all relative cursor-pointer group h-72 shadow-inner">
+                      {isProcessing ? (
+                         <div className="flex flex-col items-center animate-pulse">
+                            <RefreshCw size={64} className="text-primary animate-spin mb-6" strokeWidth={3} />
+                            <p className="font-black text-primary uppercase tracking-widest text-xs">AI OCR Engine Active...</p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter mt-2">Neural Table Extraction (Layer 4)</p>
+                         </div>
+                      ) : (
+                         <>
+                            <div className="p-6 bg-slate-50 text-slate-300 rounded-[2rem] shadow-premium group-hover:scale-110 group-hover:text-primary transition-all mb-6">
+                               <Upload size={48} strokeWidth={1.5} />
+                            </div>
+                            <p className="font-black text-slate-700 uppercase tracking-widest text-[10px] mb-2 leading-relaxed">Drop Statement File (PDF, XLSX, CSV)<br/>or Scan JPG/PNG Image</p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter italic">Smart OCR will auto-detect columns</p>
+                            <input
+                               type="file"
+                               accept=".csv, .xlsx, .xls, .pdf, .jpg, .jpeg, .png"
+                               onChange={handleFileUpload}
+                               className="absolute inset-0 opacity-0 cursor-pointer"
+                            />
+                         </>
+                      )}
+                   </div>
+ 
+                   {externalData.length > 0 && (
+                      <div className="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center text-emerald-700 text-[10px] font-black uppercase tracking-widest">
+                         <CheckCircle size={20} className="mr-3" strokeWidth={3} />
+                         Success: {externalData.length} records parsed.
+                      </div>
+                   )}
+ 
+                   <div className="mt-8 pt-6 border-slate-50">
+                       <button
+                         onClick={runReconciliation}
+                         disabled={internalData.length === 0 || externalData.length === 0}
+                         className="erp-button erp-button-primary w-full py-5 shadow-2xl shadow-primary/30 h-auto text-xs font-black uppercase tracking-[0.2em] transition-all transform hover:-translate-y-1 active:scale-95"
+                      >
+                         <Sparkles size={20} className="mr-3 animate-pulse" strokeWidth={3} />
+                         Compute Smart Reconciliation
+                      </button>
+                   </div>
+                </div>
+             </div>
+          )}
+         // STEP 3: RESULTS DASHBOARD
          {step === 3 && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-               {/* Score Cards */}
-               <div className="flex justify-between items-center no-print">
-                  <h3 className="font-bold text-lg text-slate-800">Reconciliation Dashboard</h3>
-                  <button
-                     onClick={() => {
-                        const data = reconciliationResults.map(r => ({
-                           Status: r.status,
-                           'Match Score': r.score + '%',
-                           'Internal Date': r.internalEntry?.date || '-',
-                           'Internal Desc': r.internalEntry?.description || '-',
-                           'Internal Amount': r.internalEntry ? (r.internalEntry.debit || r.internalEntry.credit) : '-',
-                           'External Date': r.externalEntry?.date || '-',
-                           'External Desc': r.externalEntry?.description || '-',
-                           'External Amount': r.externalEntry ? (r.externalEntry.debit || r.externalEntry.credit) : '-',
-                           'Notes': r.matchReason || ''
-                        }));
-                        const ws = utils.json_to_sheet(data);
-                        const wb = utils.book_new();
-                        utils.book_append_sheet(wb, ws, "Reconciliation_Report");
-                        writeFile(wb, "Reconciliation_Results.xlsx");
-                     }}
-                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold shadow flex items-center transition-colors"
-                  >
-                     <Download size={18} className="mr-2" /> Download Report
-                  </button>
-               </div>
+                {/* Score Cards */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center no-print gap-4 mb-2">
+                   <h3 className="font-black text-xl text-slate-800 tracking-tight uppercase">Operational Intelligence Dashboard</h3>
+                 <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <button
+                      onClick={() => {
+                         const dataSelection = reconciliationResults.map(r => ({
+                            Status: r.status,
+                            'Match Score': r.score + '%',
+                            'Internal Date': r.internalEntry?.date || '-',
+                            'Internal Desc': r.internalEntry?.description || '-',
+                            'Internal Amount': r.internalEntry ? (r.internalEntry.debit || r.internalEntry.credit) : '-',
+                            'External Date': r.externalEntry?.date || '-',
+                            'External Desc': r.externalEntry?.description || '-',
+                            'External Amount': r.externalEntry ? (r.externalEntry.debit || r.externalEntry.credit) : '-',
+                            'Notes': r.matchReason || ''
+                         }));
+                         const ws = utils.json_to_sheet(dataSelection);
+                         const wb = utils.book_new();
+                         utils.book_append_sheet(wb, ws, "Reconciliation_Report");
+                         writeFile(wb, "Reconciliation_Results.xlsx");
+                      }}
+                      className="erp-button erp-button-primary w-full sm:w-auto px-4 md:px-8 py-3 h-auto text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 flex items-center justify-center gap-2 shrink-0"
+                    >
+                       <Download size={18} strokeWidth={3} /> 
+                       <span className="hidden xs:inline">Export Reconciliation Manifest</span>
+                       <span className="xs:hidden">Export Report</span>
+                    </button>
+                 </div>
+                </div>
+ 
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                   <div className="erp-card bg-white p-6 border-slate-100 flex flex-col items-center justify-center text-center group hover:scale-105 transition-transform duration-500">
+                      <div className="text-4xl font-black text-primary mb-2 tracking-tighter group-hover:scale-110 transition-transform">{summary.score}%</div>
+                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Integrity Index</div>
+                   </div>
+                   <div className="erp-card bg-emerald-50/30 p-6 border-emerald-100 flex flex-col items-center justify-center text-center group hover:scale-105 transition-transform duration-500">
+                      <div className="text-3xl font-black text-emerald-600 mb-2 tracking-tighter group-hover:scale-110 transition-transform">{summary.matched}</div>
+                      <div className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Absolute Matches</div>
+                   </div>
+                   <div className="erp-card bg-amber-50/30 p-6 border-amber-100 flex flex-col items-center justify-center text-center group hover:scale-105 transition-transform duration-500">
+                      <div className="text-3xl font-black text-amber-600 mb-2 tracking-tighter group-hover:scale-110 transition-transform">{summary.partial}</div>
+                      <div className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Tolerance Variances</div>
+                   </div>
+                   <div className="erp-card bg-rose-50/30 p-6 border-rose-100 flex flex-col items-center justify-center text-center group hover:scale-105 transition-transform duration-500">
+                      <div className="text-3xl font-black text-rose-600 mb-2 tracking-tighter group-hover:scale-110 transition-transform">{summary.unmatched}</div>
+                      <div className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Orphaned Records</div>
+                   </div>
+                </div>
 
-               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center">
-                     <div className="text-4xl font-black text-indigo-600 mb-1">{summary.score}%</div>
-                     <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Match Score</div>
-                  </div>
-                  <div className="bg-emerald-50 p-6 rounded-xl border border-emerald-100 shadow-sm flex flex-col items-center justify-center">
-                     <div className="text-3xl font-bold text-emerald-700 mb-1">{summary.matched}</div>
-                     <div className="text-xs font-bold text-emerald-500 uppercase tracking-widest">Fully Matched</div>
-                  </div>
-                  <div className="bg-amber-50 p-6 rounded-xl border border-amber-100 shadow-sm flex flex-col items-center justify-center">
-                     <div className="text-3xl font-bold text-amber-700 mb-1">{summary.partial}</div>
-                     <div className="text-xs font-bold text-amber-500 uppercase tracking-widest">Partial Match</div>
-                  </div>
-                  <div className="bg-rose-50 p-6 rounded-xl border border-rose-100 shadow-sm flex flex-col items-center justify-center">
-                     <div className="text-3xl font-bold text-rose-700 mb-1">{summary.unmatched}</div>
-                     <div className="text-xs font-bold text-rose-500 uppercase tracking-widest">Unmatched</div>
-                  </div>
-               </div>
-
-               {/* Detailed Table */}
-               <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[600px]">
-                  <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-                     <h3 className="font-bold text-slate-700">Detailed Breakdown</h3>
-                     <div className="flex space-x-2 text-xs">
-                        <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-emerald-500 mr-1"></div> Match</span>
-                        <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-amber-500 mr-1"></div> Partial</span>
-                        <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-rose-500 mr-1"></div> Unmatched</span>
-                     </div>
-                  </div>
-
-                  <div className="flex-1 overflow-auto">
-                     <table className="w-full text-sm text-left border-collapse min-w-[800px]">
-                        <thead className="bg-slate-100 text-slate-500 font-bold uppercase text-xs sticky top-0 z-10">
-                           <tr>
-                              <th className="py-3 px-4 w-10">Status</th>
-                              <th className="py-3 px-4 bg-indigo-50/50 border-r border-indigo-100 text-center" colSpan={2}>Internal Ledger (ERP)</th>
-                              <th className="py-3 px-4 bg-orange-50/50 border-r border-orange-100 text-center" colSpan={2}>External Statement</th>
-                              <th className="py-3 px-4 text-right">Match Notes</th>
-                           </tr>
-                           <tr className="border-b border-slate-200">
-                              <th className="py-2 px-4"></th>
-                              {/* Internal Cols */}
-                              <th className="py-2 px-4 bg-indigo-50/30">Date</th>
-                              <th className="py-2 px-4 bg-indigo-50/30 text-right">Amount</th>
-                              {/* External Cols */}
-                              <th className="py-2 px-4 bg-orange-50/30">Date</th>
-                              <th className="py-2 px-4 bg-orange-50/30 text-right">Amount</th>
-                              {/* Diff */}
-                              <th className="py-2 px-4 text-right">Notes</th>
-                           </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                           {isProcessing ? (
-                              <tr><td colSpan={6} className="p-10 text-center">Processing...</td></tr>
-                           ) : reconciliationResults.map((row, i) => (
-                              <tr key={i} className="hover:bg-slate-50 transition-colors">
-                                 <td className="py-3 px-4 text-center">
-                                    {row.status === 'MATCHED' && <CheckCircle size={16} className="text-emerald-500 mx-auto" />}
-                                    {row.status === 'PARTIAL' && <AlertTriangle size={16} className="text-amber-500 mx-auto" />}
-                                    {row.status === 'UNMATCHED' && <XCircle size={16} className="text-rose-500 mx-auto" />}
-                                 </td>
-
-                                 {/* Internal */}
-                                 <td className="py-3 px-4 text-xs font-mono text-slate-500 bg-indigo-50/10">
-                                    {row.internalEntry ? row.internalEntry.date : '-'}
-                                    {row.internalEntry?.description && <div className="text-[9px] text-slate-300 truncate max-w-[120px]" title={row.internalEntry.description}>{row.internalEntry.description}</div>}
-                                 </td>
-                                 <td className="py-3 px-4 text-xs font-bold text-right font-mono bg-indigo-50/10">
-                                    {row.internalEntry ? (row.internalEntry.debit || row.internalEntry.credit).toLocaleString() : '-'}
-                                 </td>
-
-                                 {/* External */}
-                                 <td className="py-3 px-4 text-xs font-mono text-slate-500 bg-orange-50/10">
-                                    {row.externalEntry ? row.externalEntry.date : '-'}
-                                    {row.externalEntry?.description && <div className="text-[9px] text-slate-300 truncate max-w-[120px]" title={row.externalEntry.description}>{row.externalEntry.description}</div>}
-                                 </td>
-                                 <td className="py-3 px-4 text-xs font-bold text-right font-mono bg-orange-50/10">
-                                    {row.externalEntry ? (row.externalEntry.debit || row.externalEntry.credit).toLocaleString() : '-'}
-                                 </td>
-
-                                 <td className="py-3 px-4 text-xs text-right text-slate-500">
-                                    {row.matchReason && <span className="bg-slate-100 px-2 py-1 rounded text-[10px] font-bold uppercase">{row.matchReason}</span>}
-                                 </td>
-                              </tr>
-                           ))}
-                        </tbody>
-                     </table>
-                  </div>
-               </div>
+                {/* Detailed Table */}
+                <div className="erp-card border-slate-200 overflow-hidden flex flex-col h-[650px] shadow-2xl">
+                   <div className="p-5 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                      <h3 className="font-black text-slate-800 text-xs uppercase tracking-widest flex items-center">
+                        <Filter size={14} className="mr-2 text-primary" /> Comprehensive Variance Analysis
+                      </h3>
+                      <div className="flex space-x-4">
+                         <span className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-tighter"><div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5 shadow-sm shadow-emerald-200"></div> Confirmed</span>
+                         <span className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-tighter"><div className="w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 shadow-sm shadow-amber-200"></div> Warning</span>
+                         <span className="flex items-center text-[10px] font-black text-slate-400 uppercase tracking-tighter"><div className="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5 shadow-sm shadow-rose-200"></div> Critical</span>
+                      </div>
+                   </div>
+ 
+                   <div className="erp-table-wrapper flex-1 overflow-auto custom-scrollbar">
+                      <table className="erp-table">
+                         <thead className="sticky top-0 z-20">
+                            <tr>
+                               <th className="w-16 text-center">Status</th>
+                               <th className="bg-primary/5 text-center border-r border-slate-200/50" colSpan={2}>ERP Domain (Internal)</th>
+                               <th className="bg-emerald-50/30 text-center border-r border-slate-200/50" colSpan={2}>Counterparty Statement (External)</th>
+                               <th className="text-right">Logic Engine Notes</th>
+                            </tr>
+                            <tr className="border-t border-slate-100 bg-white shadow-sm">
+                               <th></th>
+                               {/* Internal Cols */}
+                               <th className="text-[10px] font-black text-primary/60 uppercase p-2 pl-4">Post Date</th>
+                               <th className="text-[10px] font-black text-primary/60 uppercase p-2 text-right">Value (PKR)</th>
+                               {/* External Cols */}
+                               <th className="text-[10px] font-black text-emerald-600/60 uppercase p-2 pl-4 border-l border-slate-100">Post Date</th>
+                               <th className="text-[10px] font-black text-emerald-600/60 uppercase p-2 text-right">Value (PKR)</th>
+                               {/* Notes */}
+                               <th className="text-[10px] font-black text-slate-400 uppercase p-2 text-right">Confidence Reason</th>
+                            </tr>
+                         </thead>
+                         <tbody className="divide-y divide-slate-50">
+                            {isProcessing ? (
+                               <tr><td colSpan={6} className="p-20 text-center font-black text-slate-400 uppercase tracking-[0.3em] animate-pulse">Computing Matrix...</td></tr>
+                            ) : reconciliationResults.map((row, i) => (
+                               <tr key={i} className="hover:bg-slate-50/50 transition-colors group">
+                                  <td className="text-center">
+                                     <div className="flex justify-center">
+                                       {row.status === 'MATCHED' && <div className="p-1.5 bg-emerald-50 text-emerald-500 rounded-lg shadow-sm group-hover:scale-125 transition-transform"><CheckCircle size={14} strokeWidth={3} /></div>}
+                                       {row.status === 'PARTIAL' && <div className="p-1.5 bg-amber-50 text-amber-500 rounded-lg shadow-sm group-hover:scale-125 transition-transform"><AlertTriangle size={14} strokeWidth={3} /></div>}
+                                       {row.status === 'UNMATCHED' && <div className="p-1.5 bg-rose-50 text-rose-500 rounded-lg shadow-sm group-hover:scale-125 transition-transform"><XCircle size={14} strokeWidth={3} /></div>}
+                                     </div>
+                                  </td>
+ 
+                                  {/* Internal */}
+                                  <td className="bg-primary/5 group-hover:bg-primary/10 transition-colors border-r border-slate-100/30">
+                                     <div className="font-mono text-[11px] font-black text-slate-500">{row.internalEntry ? row.internalEntry.date : '—'}</div>
+                                     {row.internalEntry?.description && <div className="text-[9px] font-bold text-slate-400 truncate max-w-[150px] uppercase tracking-tighter" title={row.internalEntry.description}>{row.internalEntry.description}</div>}
+                                  </td>
+                                  <td className="bg-primary/5 group-hover:bg-primary/10 transition-colors text-right border-r border-slate-100/30">
+                                     <div className="font-black text-slate-900 text-xs">
+                                        {row.internalEntry ? (row.internalEntry.debit || row.internalEntry.credit).toLocaleString(undefined, {minimumFractionDigits: 2}) : '—'}
+                                     </div>
+                                  </td>
+ 
+                                  {/* External */}
+                                  <td className="bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors border-r border-slate-100/30 border-l border-slate-100">
+                                     <div className="font-mono text-[11px] font-black text-slate-500">{row.externalEntry ? row.externalEntry.date : '—'}</div>
+                                     {row.externalEntry?.description && <div className="text-[9px] font-bold text-slate-400 truncate max-w-[150px] uppercase tracking-tighter" title={row.externalEntry.description}>{row.externalEntry.description}</div>}
+                                  </td>
+                                  <td className="bg-emerald-50/10 group-hover:bg-emerald-50/20 transition-colors text-right border-r border-slate-100/30">
+                                     <div className="font-black text-slate-900 text-xs text-emerald-700">
+                                        {row.externalEntry ? (row.externalEntry.debit || row.externalEntry.credit).toLocaleString(undefined, {minimumFractionDigits: 2}) : '—'}
+                                     </div>
+                                  </td>
+ 
+                                  <td className="text-right">
+                                     {row.matchReason && (
+                                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${
+                                         row.status === 'MATCHED' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
+                                         row.status === 'PARTIAL' ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                                         'bg-rose-50 text-rose-700 border-rose-100'
+                                       }`}>
+                                         {row.matchReason}
+                                       </span>
+                                     )}
+                                  </td>
+                               </tr>
+                            ))}
+                         </tbody>
+                      </table>
+                   </div>
+                </div>
             </div>
          )}
 

@@ -82,6 +82,8 @@ const AppContent = () => {
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileBottomBarVisible, setIsMobileBottomBarVisible] = useState(true);
+  const mobileBarHideTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [syncStatus, setSyncStatus] = useState(getSyncStatus());
   useEffect(() => {
@@ -104,6 +106,18 @@ const AppContent = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
 
+  // MOBILE MENU SCROLL LOCK
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isMobileMenuOpen]);
+
   // Keyboard Navigation for Search
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!showSearchResults) return;
@@ -118,6 +132,8 @@ const AppContent = () => {
       setShowSearchResults(false);
     }
   };
+
+  const [isMobileSearchActive, setIsMobileSearchActive] = useState(false);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -320,7 +336,7 @@ const AppContent = () => {
 
   if (!isDBReady) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-600 dark:bg-[#1a1a1a] dark:text-slate-300">
         <div className="relative">
           <div className="absolute inset-0 bg-blue-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
           <Database className="relative z-10 animate-bounce mb-4 text-blue-600" size={48} />
@@ -440,52 +456,49 @@ const AppContent = () => {
     const isActive = activeOverride !== undefined ? activeOverride : currentPage === page;
 
     return (
-      <div className="relative group h-full flex items-center px-1">
+      <div className="relative group flex items-center">
         <button
           onClick={() => page !== 'NONE' && navigateTo(page)}
-          className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg transition-all duration-300 ${isActive
-            ? 'text-blue-600 bg-blue-50/80 font-semibold shadow-sm ring-1 ring-blue-100 dark:bg-blue-900/30 dark:ring-blue-800'
-            : 'text-slate-600 hover:text-blue-600 hover:bg-white/50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-slate-800'
+          className={`flex items-center space-x-1.5 px-3 lg:px-4 py-2 rounded-full transition-all duration-300 ${isActive
+            ? 'bg-white text-[#9146ff] shadow-sm dark:bg-[#1a1a1a] dark:text-[#9146ff] scale-100'
+            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5'
             }`}
         >
-          <Icon size={16} className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
-          <span className="text-sm">{label}</span>
-          {subItems && <ChevronDown size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />}
+          <Icon size={16} className={`transition-transform duration-300 ${isActive ? 'scale-110 stroke-[3] text-[#9146ff]' : 'group-hover:scale-110'}`} />
+          <span className={`text-xs uppercase tracking-widest ${isActive ? 'font-black text-[#9146ff]' : 'font-semibold'}`}>{label}</span>
+          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#9146ff] ml-0.5 animate-pulse" />}
+          {subItems && !isActive && <ChevronDown size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />}
         </button>
 
         {subItems && (
-          <div className="absolute top-full left-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 z-50">
-            <div className="bg-white/90 backdrop-blur-xl rounded-xl shadow-premium border border-white/50 p-1.5 overflow-hidden dark:bg-slate-800/90 dark:border-slate-700">
+          <div className="absolute top-full left-0 pt-4 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 z-50">
+            <div className="bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border border-white/60 p-2 overflow-hidden dark:bg-slate-800/95 dark:border-slate-700">
               {subItems.map((item, idx) => (
                 <button
                   key={idx}
                   onClick={(e) => { e.stopPropagation(); item.onClick(); }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors flex items-center group/item dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700"
+                  className="w-full text-left px-4 py-2.5 text-sm text-slate-600 hover:text-black hover:bg-[#9146ff]/30 rounded-xl transition-colors flex items-center group/item dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-200 mr-2 group-hover/item:bg-blue-500 transition-colors"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9146ff]/80 mr-2 group-hover/item:bg-[#9146ff] transition-colors shrink-0"></span>
                   {item.label}
                 </button>
               ))}
             </div>
           </div>
         )}
-
-        {isActive && (
-          <div className="absolute bottom-0 left-3 right-3 h-0.5 bg-blue-500 rounded-t-full shadow-[0_-2px_6px_rgba(59,130,246,0.5)]"></div>
-        )}
       </div>
     );
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f1f5f9] dark:bg-slate-900 font-sans text-slate-900 dark:text-slate-100 selection:bg-blue-100 selection:text-blue-900 transition-colors duration-300">
+    <div className="flex flex-col min-h-screen bg-[#f1f5f9] dark:bg-[#1a1a1a] font-sans text-slate-900 dark:text-slate-100 selection:bg-[#9146ff]/20 selection:text-black transition-colors duration-300">
 
       {/* 1. PREMIUM TOP NAVIGATION */}
-      <header className={`no-print sticky top-0 z-[100] transition-all duration-300 ${scrolled ? 'bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-slate-700' : 'bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800'}`}>
+      <header className={`no-print sticky top-0 z-[100] transition-all duration-300 ${scrolled ? 'bg-white/80 dark:bg-[#1a1a1a]/90 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white dark:bg-[#1a1a1a] border-b border-gray-200 dark:border-neutral-900'}`}>
         <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
-          {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigateTo('DASHBOARD')}>
+          {/* Brand Logo & Name - HIDDEN ON MOBILE */}
+          <div className="hidden md:flex items-center gap-3 cursor-pointer group" onClick={() => navigateTo('DASHBOARD')}>
             <div className="relative flex-shrink-0">
               {companyProfile.logoUrl ? (
                 <img
@@ -497,7 +510,7 @@ const AppContent = () => {
                   }}
                 />
               ) : (
-                <div className="h-10 w-10 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center text-white shadow-lg">
+                <div className="h-10 w-10 bg-gradient-to-br from-[#9146ff] to-indigo-700 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
                   <Calculator size={20} />
                 </div>
               )}
@@ -509,18 +522,26 @@ const AppContent = () => {
             </div>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="flex lg:hidden items-center ml-2">
+          {/* Mobile Header Title (replaces logo on mobile) */}
+          <div className="flex md:hidden items-center gap-2">
+            <div className="h-7 w-7 bg-gradient-to-br from-[#9146ff] to-indigo-700 rounded-lg flex items-center justify-center text-white shadow-sm shrink-0">
+              <Calculator size={14} />
+            </div>
+            <span className="text-sm font-black text-slate-800 dark:text-white truncate max-w-[140px]">{companyProfile.name}</span>
+          </div>
+
+          {/* Mobile Menu Toggle - HIDDEN ON TOP FOR MOBILE, MOVED TO BOTTOM */}
+          <div className="hidden lg:hidden items-center ml-2">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
 
           {/* Nav Menu */}
-          <nav className="hidden lg:flex items-center space-x-1 h-full mx-6">
+          <nav className="hidden lg:flex items-center space-x-1 mx-6 bg-slate-100/80 dark:bg-[#222]/80 backdrop-blur-md p-1.5 rounded-full border border-slate-200/50 dark:border-neutral-800/50 shadow-inner">
             <NavItem label="Dashboard" page="DASHBOARD" icon={LayoutDashboard} />
             <NavItem label="Sales" page="SALES" icon={ShoppingCart} subItems={[
               { label: 'Customers', onClick: () => navigateTo('SALES', { tab: 'PARTNERS' }) },
@@ -577,24 +598,13 @@ const AppContent = () => {
 
           {/* Right Actions */}
           <div className="flex items-center space-x-4">
-            {/* Sync Status Icon */}
-            <button
-              onClick={() => navigateTo('SYNC_SETTINGS')}
-              className={`p-2 transition-colors ${syncStatus.status === 'SYNCING' ? 'text-blue-500 animate-spin' :
-                syncStatus.status === 'ERROR' ? 'text-red-500' :
-                  syncStatus.status === 'OFFLINE' ? 'text-slate-300' :
-                    'text-emerald-500'
-                }`}
-              title={`Sync Status: ${syncStatus.status}`}
-            >
-              <RefreshCw size={20} />
-            </button>
+            {/* Sync Settings Accessible via Settings -> Sync Settings for Admins only */}
 
             {/* GLOBAL SEARCH BAR */}
             <div className="relative flex items-center gap-2" ref={searchRef}>
-              <div className={`hidden md:flex xl:flex items-center ${isOnline ? 'bg-slate-100/50' : 'bg-orange-50/50'} hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-transparent hover:border-slate-200 dark:border-slate-700 rounded-full px-3 py-1.5 transition-all w-48 xl:w-72 group`}>
+              <div className={`${(isMobileSearchActive || searchQuery) ? 'flex' : 'hidden'} md:flex xl:flex items-center ${isOnline ? 'bg-slate-100/50' : 'bg-orange-50/50'} hover:bg-slate-100 dark:bg-[#222] dark:hover:bg-[#2a2a2a] border border-transparent hover:border-slate-200 dark:border-neutral-800 rounded-full px-3 py-1.5 transition-all w-full md:w-48 xl:w-72 group`}>
                 <div className="relative">
-                  <Search size={14} className={`${isOnline ? 'text-slate-400' : 'text-orange-400'} group-hover:text-blue-500 transition-colors`} />
+                  <Search size={14} className={`${isOnline ? 'text-slate-400' : 'text-orange-400'} group-hover:text-[#9146ff] transition-colors shrink-0`} />
                   <div className={`absolute -top-1 -right-1 w-2 h-2 rounded-full border border-white ${isOnline ? 'bg-emerald-500' : 'bg-orange-500'}`} title={isOnline ? "Online" : "Offline - Local Search"}></div>
                 </div>
                 <input
@@ -607,23 +617,24 @@ const AppContent = () => {
                   onFocus={() => setShowSearchResults(true)}
                 />
                 {isAiLoading && (
-                  <RefreshCw size={12} className="text-blue-500 animate-spin ml-2" />
+                  <RefreshCw size={12} className="text-[#9146ff] animate-spin ml-2 shrink-0" />
                 )}
               </div>
 
-              {/* Ask AI Button - Placed immediately after search bar */}
+              {/* Ask AI Button - Compact Bot UI - HIDDEN ON MOBILE TOP */}
               <button
                 onClick={() => setIsAIModalOpen(true)}
-                className="hidden lg:flex items-center gap-2 px-4 py-1.5 bg-blue-600 text-white rounded-full shadow-md hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-300 group shrink-0"
+                className="hidden md:flex erp-button erp-button-primary px-2.5 py-1.5 active:scale-95 group shrink-0 gap-1.5"
+                title="Ask AI Assistant"
               >
-                <Sparkles size={14} className="text-yellow-300 group-hover:animate-pulse" />
-                <span className="text-[11px] font-bold uppercase tracking-wider">Ask AI</span>
+                <span className="text-base leading-none" role="img" aria-label="bot">🤖</span>
+                <span className="text-[10px] font-black uppercase tracking-wider hidden md:inline">Ask AI</span>
               </button>
 
               {/* Search Results Dropdown */}
               {showSearchResults && (
-                <div className="absolute top-full right-0 mt-2 w-[90vw] sm:w-[450px] bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
-                  <div className="p-3 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex justify-between items-center">
+                <div className="fixed inset-x-4 top-16 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:w-[450px] bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-200 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
+                  <div className="p-3 border-b border-slate-100 dark:border-neutral-800 bg-slate-50 dark:bg-[#222] flex justify-between items-center">
                     <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                       {isAiLoading ? 'AI is Thinking...' : `Search Results (${searchResults.length})`}
                     </h3>
@@ -643,15 +654,15 @@ const AppContent = () => {
                           <button
                             key={result.id}
                             onClick={() => handleSearchResultClick(result)}
-                            className={`w-full text-left p-4 transition-colors flex items-start gap-3 ${index === selectedIndex ? 'bg-blue-600 text-white' : 'hover:bg-blue-50 dark:hover:bg-slate-700'
+                            className={`w-full text-left p-4 transition-colors flex items-start justify-start gap-3 rounded-2xl mb-1 ${index === selectedIndex ? 'bg-[#9146ff] text-white' : 'hover:bg-[#9146ff]/10 dark:hover:bg-[#222]'
                               }`}
                           >
-                            <div className={`mt-0.5 p-2 rounded-lg flex-shrink-0 ${index === selectedIndex ? 'bg-white/20 text-white' : (
+                            <div className={`mt-0.5 p-2 rounded-xl flex-shrink-0 ${index === selectedIndex ? 'bg-white/20 text-white' : (
                               result.type === 'CUSTOMER' ? 'bg-emerald-100 text-emerald-600' :
                                 result.type === 'SUPPLIER' ? 'bg-amber-100 text-amber-600' :
-                                  result.type === 'PRODUCT' ? 'bg-blue-100 text-blue-600' :
+                                  result.type === 'PRODUCT' ? 'bg-violet-100 text-violet-600' :
                                     result.type === 'INVOICE' ? 'bg-purple-100 text-purple-600' :
-                                      result.type === 'ACTION' ? 'bg-indigo-600 text-white' :
+                                      result.type === 'ACTION' ? 'bg-fuchsia-600 text-white' :
                                         'bg-slate-100 text-slate-600'
                             )
                               }`}>
@@ -662,10 +673,10 @@ const AppContent = () => {
                                       <Info size={16} />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-bold ${index === selectedIndex ? 'text-white' : 'text-slate-800 dark:text-slate-100'}`}>{result.title}</p>
-                              <p className={`text-xs mt-0.5 truncate ${index === selectedIndex ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>{result.subtitle}</p>
+                              <p className={`text-sm font-bold truncate ${index === selectedIndex ? 'text-white' : 'text-slate-800 dark:text-slate-100'}`}>{result.title}</p>
+                              <p className={`text-xs mt-0.5 truncate ${index === selectedIndex ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'}`}>{result.subtitle}</p>
                             </div>
-                            <div className={`text-[10px] font-bold uppercase mt-1 ${index === selectedIndex ? 'text-blue-200' : 'text-slate-300'}`}>{result.type}</div>
+                            <div className={`text-[10px] font-bold uppercase mt-1 shrink-0 ${index === selectedIndex ? 'text-white/60' : 'text-slate-300'}`}>{result.type}</div>
                           </button>
                         ))}
                       </div>
@@ -675,18 +686,18 @@ const AppContent = () => {
               )}
             </div>
 
-            {/* Theme Toggle */}
+            {/* Theme Toggle - HIDDEN ON MOBILE TOP */}
             <button
-              onClick={toggleTheme} className="p-2 text-slate-500 hover:text-amber-500 dark:text-slate-400 dark:hover:text-amber-300 transition-colors"
+              onClick={toggleTheme} className="hidden md:flex p-2 rounded-full text-slate-500 hover:text-amber-500 dark:text-slate-400 dark:hover:text-amber-300 transition-colors"
               title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
             >
               {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
             </button>
 
-            <div className="relative" ref={notifDropdownRef}>
+            <div className="hidden md:block relative" ref={notifDropdownRef}>
               <button
                 onClick={handleBellClick}
-                className="relative p-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
+                className="relative p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-violet-600 transition-colors shrink-0"
               >
                 <Bell size={20} />
                 {unreadCount > 0 && (
@@ -695,8 +706,8 @@ const AppContent = () => {
               </button>
 
               {showNotifications && (
-                <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden z-[100] animate-in fade-in zoom-in-95 duration-200">
-                  <div className="p-3 border-b border-slate-50 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex justify-between items-center">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
+                  <div className="p-3 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222] flex justify-between items-center">
                     <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide">Notifications</h3>
                     {notifications.length > 0 && (
                       <button onClick={clearAll} className="text-[10px] text-slate-400 hover:text-red-500 transition-colors">Clear All</button>
@@ -709,13 +720,13 @@ const AppContent = () => {
                         <p className="text-xs">No notifications yet.</p>
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-50 dark:divide-slate-700">
+                      <div className="divide-y divide-slate-50 dark:divide-neutral-800">
                         {notifications.map(notif => (
-                          <div key={notif.id} className={`p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors relative group ${notif.read ? 'opacity-70' : 'bg-blue-50/30 dark:bg-blue-900/20'}`}>
-                            <div className="flex items-start gap-3">
+                          <div key={notif.id} className={`p-4 hover:bg-slate-50 dark:hover:bg-[#222] transition-colors relative group ${notif.read ? 'opacity-70' : 'bg-violet-50/30 dark:bg-violet-900/20'}`}>
+                            <div className="flex items-start justify-start gap-3">
                               <div className={`mt-0.5 p-1.5 rounded-full flex-shrink-0 ${notif.type === 'ERROR' ? 'bg-red-100 text-red-600' :
                                 notif.type === 'SUCCESS' ? 'bg-emerald-100 text-emerald-600' :
-                                  'bg-blue-100 text-blue-600'
+                                  'bg-violet-100 text-violet-600'
                                 }`}>
                                 {notif.type === 'ERROR' ? <AlertTriangle size={14} /> :
                                   notif.type === 'SUCCESS' ? <CheckCircle size={14} /> :
@@ -743,38 +754,54 @@ const AppContent = () => {
               )}
             </div>
 
-            <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
+            <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-2 hidden md:block"></div>
 
-            <div className="relative" ref={userMenuRef}>
+            <div className="hidden md:block relative" ref={userMenuRef}>
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="flex items-center space-x-3 group cursor-pointer"
               >
                 <div className="text-right hidden md:block">
-                  <div className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-600 transition-colors">{currentUser.username}</div>
+                  <div className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-violet-600 transition-colors">{currentUser.username}</div>
                   <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{currentUser.role}</div>
                 </div>
-                <div className="h-9 w-9 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white dark:ring-slate-700 group-hover:ring-blue-100 transition-all">
+                <div className="h-9 w-9 bg-gradient-to-br from-violet-500 to-fuchsia-600 rounded-full flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white dark:ring-slate-700 group-hover:ring-violet-100 transition-all shrink-0">
                   {currentUser.username.charAt(0).toUpperCase()}
                 </div>
               </button>
 
               {showUserMenu && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden z-[100] animate-in fade-in zoom-in-95 duration-200">
-                  <div className="p-4 border-b border-slate-50 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
+                  <div className="p-4 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222]">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">User Profile</p>
                     <p className="text-sm font-bold text-slate-800 dark:text-white">{currentUser.username}</p>
-                    <p className="text-[10px] font-medium text-blue-600 dark:text-blue-400 uppercase">{currentUser.role} Account</p>
+                    <p className="text-[10px] font-bold text-[#9146ff] uppercase">{currentUser.role} Account</p>
                   </div>
 
-                  <div className="p-4 border-b border-slate-50 dark:border-slate-700">
+                  <div className="p-4 border-b border-slate-50 dark:border-neutral-800">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Preferences</p>
+                    <button
+                      onClick={toggleTheme}
+                      className="w-full flex items-center justify-between px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg transition-colors font-semibold"
+                    >
+                      <div className="flex items-center gap-2">
+                        {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                        <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+                      </div>
+                      <div className={`w-8 h-4 rounded-full p-0.5 transition-colors ${theme === 'dark' ? 'bg-[#9146ff]' : 'bg-slate-300'}`}>
+                        <div className={`w-3 h-3 bg-white rounded-full transition-transform ${theme === 'dark' ? 'translate-x-4' : 'translate-x-0'}`} />
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="p-4 border-b border-slate-50 dark:border-neutral-800">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Permissions</p>
                     <div className="flex flex-wrap gap-1">
                       {currentUser.role === 'ADMIN' ? (
                         <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-[9px] font-bold rounded-full uppercase">Full System Access</span>
                       ) : (
                         currentUser.permissions.map(p => (
-                          <span key={p} className="px-2 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 text-[9px] font-bold rounded-full uppercase">{p}</span>
+                          <span key={p} className="px-2 py-0.5 bg-violet-50 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400 text-[9px] font-bold rounded-full uppercase">{p}</span>
                         ))
                       )}
                     </div>
@@ -794,87 +821,93 @@ const AppContent = () => {
             </div>
           </div>
         </div>
+      </header>
 
-        {/* MOBILE NAVIGATION DRAWER */}
-        <div className={`lg:hidden fixed inset-0 z-[150] transition-all duration-300 ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-          <div className={`absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setIsMobileMenuOpen(false)}></div>
-          <div className={`absolute left-0 top-0 bottom-0 w-[280px] bg-white dark:bg-slate-900 shadow-2xl transition-transform duration-300 transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">
-                  <Calculator size={16} />
-                </div>
-                <span className="font-bold text-slate-800 dark:text-white truncate max-w-[150px]">{companyProfile.name}</span>
+      {/* MOBILE NAVIGATION DRAWER - MOVED OUTSIDE HEADER TO PREVENT TRANSFORM CLIPPING */}
+      <div className={`lg:hidden fixed inset-0 z-[150] transition-all duration-500 ${isMobileMenuOpen ? 'visible' : 'invisible'}`}>
+        <div 
+          className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0'}`} 
+          onClick={() => setIsMobileMenuOpen(false)}
+        ></div>
+        <div className={`absolute left-0 top-0 bottom-0 w-[300px] max-w-[85vw] bg-white dark:bg-slate-900 shadow-[0_0_50px_rgba(0,0,0,0.3)] transition-transform duration-500 transform flex flex-col overflow-hidden ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="p-5 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 bg-gradient-to-br from-[#9146ff] to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
+                <Calculator size={20} />
               </div>
-              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                <X size={20} />
-              </button>
+              <span className="font-black text-slate-800 dark:text-white truncate tracking-tight">{companyProfile.name}</span>
             </div>
+            <button 
+              onClick={() => setIsMobileMenuOpen(false)} 
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors shrink-0"
+            >
+              <X size={20} />
+            </button>
+          </div>
 
-            <div className="overflow-y-auto h-[calc(100vh-64px)] p-2 space-y-1 custom-scrollbar">
-              <MobileNavItem label="Dashboard" page="DASHBOARD" icon={LayoutDashboard} active={currentPage === 'DASHBOARD'} />
+          <div className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar bg-white dark:bg-slate-900">
+            <MobileNavItem label="Dashboard" page="DASHBOARD" icon={LayoutDashboard} active={currentPage === 'DASHBOARD'} />
 
-              <MobileFolder label="Sales" icon={ShoppingCart}>
-                <MobileNavItem label="Customers" onClick={() => navigateTo('SALES', { tab: 'PARTNERS' })} />
-                <MobileNavItem label="Invoices" onClick={() => navigateTo('SALES', { tab: 'INVOICES' })} />
-                <MobileNavItem label="Quotations" onClick={() => navigateTo('SALES', { tab: 'QUOTATIONS' })} />
-                <MobileNavItem label="Ledger" onClick={() => navigateTo('SALES', { tab: 'LEDGER' })} />
+            <MobileFolder label="Sales" icon={ShoppingCart} active={currentPage === 'SALES'}>
+              <MobileNavItem label="Customers" onClick={() => navigateTo('SALES', { tab: 'PARTNERS' })} />
+              <MobileNavItem label="Invoices" onClick={() => navigateTo('SALES', { tab: 'INVOICES' })} />
+              <MobileNavItem label="Quotations" onClick={() => navigateTo('SALES', { tab: 'QUOTATIONS' })} />
+              <MobileNavItem label="Ledger" onClick={() => navigateTo('SALES', { tab: 'LEDGER' })} />
+            </MobileFolder>
+
+            <MobileFolder label="Purchase" icon={Briefcase} active={currentPage === 'PURCHASE'}>
+              <MobileNavItem label="Suppliers" onClick={() => navigateTo('PURCHASE', { tab: 'PARTNERS' })} />
+              <MobileNavItem label="Bills" onClick={() => navigateTo('PURCHASE', { tab: 'INVOICES' })} />
+              <MobileNavItem label="Ledger" onClick={() => navigateTo('PURCHASE', { tab: 'LEDGER' })} />
+            </MobileFolder>
+
+            <MobileFolder label="Claim" icon={ClipboardList} active={currentPage === 'CLAIM'}>
+              <MobileNavItem label="Accounts" onClick={() => navigateTo('CLAIM', { tab: 'ACCOUNTS' })} />
+              <MobileNavItem label="Customer Claim" onClick={() => navigateTo('CLAIM', { tab: 'CUSTOMER' })} />
+              <MobileNavItem label="Reports" onClick={() => navigateTo('CLAIM', { tab: 'REPORT' })} />
+            </MobileFolder>
+
+            <MobileFolder label="Inventory" icon={Package} active={currentPage === 'INVENTORY'}>
+              <MobileNavItem label="Stock" onClick={() => navigateTo('INVENTORY', { tab: 'LIST' })} />
+              <MobileNavItem label="Reports" onClick={() => navigateTo('INVENTORY', { tab: 'REPORT' })} />
+              <MobileNavItem label="Brands" onClick={() => navigateTo('INVENTORY', { tab: 'BRANDS' })} />
+            </MobileFolder>
+
+            <MobileFolder label="Accounting" icon={Calculator} active={currentPage === 'ACCOUNTING' || currentPage === 'FINANCIAL'}>
+              <MobileNavItem label="General Ledger" onClick={() => navigateTo('ACCOUNTING')} />
+              <MobileNavItem label="Cash Book" onClick={() => navigateTo('FINANCIAL', { tab: 'CASH' })} />
+              <MobileNavItem label="Bank Book" onClick={() => navigateTo('FINANCIAL', { tab: 'BANK' })} />
+            </MobileFolder>
+
+            <MobileFolder label="Reports" icon={FileBarChart} active={currentPage === 'REPORTS'}>
+              <MobileNavItem label="Balance Sheet" onClick={() => navigateTo('REPORTS', { tab: 'BS' })} />
+              <MobileNavItem label="Profit & Loss" onClick={() => navigateTo('REPORTS', { tab: 'PL' })} />
+            </MobileFolder>
+
+            {currentUser.role === 'ADMIN' && (
+              <MobileFolder label="Settings" icon={Settings} active={currentPage === 'USERS' || currentPage === 'COMPANY_PROFILE' || currentPage === 'SYNC_SETTINGS'}>
+                <MobileNavItem label="Users" onClick={() => navigateTo('USERS')} />
+                <MobileNavItem label="Company" onClick={() => navigateTo('COMPANY_PROFILE')} />
+                <MobileNavItem label="Sync" onClick={() => navigateTo('SYNC_SETTINGS')} />
               </MobileFolder>
+            )}
 
-              <MobileFolder label="Purchase" icon={Briefcase}>
-                <MobileNavItem label="Suppliers" onClick={() => navigateTo('PURCHASE', { tab: 'PARTNERS' })} />
-                <MobileNavItem label="Bills" onClick={() => navigateTo('PURCHASE', { tab: 'INVOICES' })} />
-                <MobileNavItem label="Ledger" onClick={() => navigateTo('PURCHASE', { tab: 'LEDGER' })} />
-              </MobileFolder>
-
-              <MobileFolder label="Claim" icon={ClipboardList}>
-                <MobileNavItem label="Accounts" onClick={() => navigateTo('CLAIM', { tab: 'ACCOUNTS' })} />
-                <MobileNavItem label="Customer Claim" onClick={() => navigateTo('CLAIM', { tab: 'CUSTOMER' })} />
-                <MobileNavItem label="Reports" onClick={() => navigateTo('CLAIM', { tab: 'REPORT' })} />
-              </MobileFolder>
-
-              <MobileFolder label="Inventory" icon={Package}>
-                <MobileNavItem label="Stock" onClick={() => navigateTo('INVENTORY', { tab: 'LIST' })} />
-                <MobileNavItem label="Reports" onClick={() => navigateTo('INVENTORY', { tab: 'REPORT' })} />
-                <MobileNavItem label="Brands" onClick={() => navigateTo('INVENTORY', { tab: 'BRANDS' })} />
-              </MobileFolder>
-
-              <MobileFolder label="Accounting" icon={Calculator}>
-                <MobileNavItem label="General Ledger" onClick={() => navigateTo('ACCOUNTING')} />
-                <MobileNavItem label="Cash Book" onClick={() => navigateTo('FINANCIAL', { tab: 'CASH' })} />
-                <MobileNavItem label="Bank Book" onClick={() => navigateTo('FINANCIAL', { tab: 'BANK' })} />
-              </MobileFolder>
-
-              <MobileFolder label="Reports" icon={FileBarChart}>
-                <MobileNavItem label="Balance Sheet" onClick={() => navigateTo('REPORTS', { tab: 'BS' })} />
-                <MobileNavItem label="Profit & Loss" onClick={() => navigateTo('REPORTS', { tab: 'PL' })} />
-              </MobileFolder>
-
-              {currentUser.role === 'ADMIN' && (
-                <MobileFolder label="Settings" icon={Settings}>
-                  <MobileNavItem label="Users" onClick={() => navigateTo('USERS')} />
-                  <MobileNavItem label="Company" onClick={() => navigateTo('COMPANY_PROFILE')} />
-                  <MobileNavItem label="Sync" onClick={() => navigateTo('SYNC_SETTINGS')} />
-                </MobileFolder>
-              )}
-
-              <div className="pt-4 pb-2 border-t border-slate-100 dark:border-slate-800 mt-4">
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors font-bold"
-                >
-                  <LogOut size={18} />
-                  Sign Out
-                </button>
-              </div>
+            <div className="pt-6 pb-2 border-t border-slate-100 dark:border-neutral-800 mt-6">
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-colors font-black uppercase text-xs tracking-widest"
+              >
+                <LogOut size={18} />
+                Sign Out
+              </button>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full mx-auto p-4 md:p-6 lg:p-8 animate-in fade-in slide-in-from-bottom-2 duration-500 flex flex-col">
-        <div className="flex-1">
+      <main className="flex-1 w-full max-w-[100vw] overflow-x-hidden mx-auto p-4 md:p-6 lg:p-8 pb-24 lg:pb-8 animate-in fade-in slide-in-from-bottom-2 duration-500 flex flex-col">
+        <div className="flex-1 w-full max-w-full">
           {renderPage()}
         </div>
         {/* Developer Footer */}
@@ -892,6 +925,106 @@ const AppContent = () => {
       </main>
 
       <AIChatModal isOpen={isAIModalOpen} onClose={() => setIsAIModalOpen(false)} onNavigate={navigateTo} />
+
+      {/* SMART MOBILE BOTTOM NAV DOCK:
+           - Always visible on Dashboard
+           - Auto-hidden on other pages, shows on tap/touch with animation
+      */}
+      <div
+        onTouchStart={() => {
+          if (currentPage !== 'DASHBOARD') {
+            setIsMobileBottomBarVisible(true);
+            if (mobileBarHideTimeout.current) clearTimeout(mobileBarHideTimeout.current);
+            mobileBarHideTimeout.current = setTimeout(() => {
+              setIsMobileBottomBarVisible(false);
+            }, 3000);
+          }
+        }}
+        className="lg:hidden fixed inset-0 z-[98] pointer-events-none"
+      >
+        <nav
+          style={{ transition: 'transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease' }}
+          className={`pointer-events-auto absolute bottom-3 left-3 right-3 no-print
+            bg-white/90 dark:bg-[#1a1a1a]/95 backdrop-blur-xl
+            border border-slate-200/60 dark:border-neutral-800
+            shadow-[0_4px_24px_rgba(0,0,0,0.15)] rounded-2xl overflow-hidden
+            ${currentPage === 'DASHBOARD' || isMobileBottomBarVisible
+              ? 'translate-y-0 opacity-100'
+              : 'translate-y-[120%] opacity-0 pointer-events-none'
+            }`}
+        >
+          <div className="flex items-center justify-around py-1.5 px-1">
+
+            {/* 1. Hamburger Menu */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl transition-all active:scale-90 ${
+                isMobileMenuOpen ? 'bg-[#9146ff]/10 text-[#9146ff]' : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              <Menu size={18} strokeWidth={2.5} />
+              <span className="text-[8px] font-black uppercase mt-0.5">Menu</span>
+            </button>
+
+            {/* 2. Global Search */}
+            <button
+              onClick={() => {
+                setIsMobileSearchActive(true);
+                setTimeout(() => {
+                  const searchInput = document.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
+                  if (searchInput) {
+                    searchInput.focus();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }, 50);
+              }}
+              className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl transition-all active:scale-90 ${
+                isMobileSearchActive ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30' : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              <Search size={18} strokeWidth={2.5} />
+              <span className="text-[8px] font-black uppercase mt-0.5">Search</span>
+            </button>
+
+            {/* 3. Ask AI (Centerpiece) */}
+            <button
+              onClick={() => setIsAIModalOpen(true)}
+              className="flex flex-col items-center justify-center px-3 py-1 bg-gradient-to-br from-[#9146ff] to-indigo-600 rounded-xl shadow-lg shadow-[#9146ff]/30 active:scale-90 transition-all"
+            >
+              <span className="text-lg leading-none" role="img" aria-label="bot">🤖</span>
+              <span className="text-[8px] font-black text-white uppercase mt-0.5">Ask AI</span>
+            </button>
+
+            {/* 4. Notifications */}
+            <button
+              onClick={handleBellClick}
+              className={`relative flex flex-col items-center justify-center px-3 py-1.5 rounded-xl transition-all active:scale-90 ${
+                showNotifications ? 'bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400' : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              <Bell size={18} strokeWidth={2.5} />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-2 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-slate-900 animate-pulse" />
+              )}
+              <span className="text-[8px] font-black uppercase mt-0.5">Inbox</span>
+            </button>
+
+            {/* 5. User / Me */}
+            <button
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl transition-all active:scale-90 ${
+                showUserMenu ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30' : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-[9px] font-black text-white shadow-sm">
+                {currentUser.username.charAt(0).toUpperCase()}
+              </div>
+              <span className="text-[8px] font-black uppercase mt-0.5">Me</span>
+            </button>
+
+          </div>
+        </nav>
+      </div>
     </div>
   );
 };
@@ -902,32 +1035,39 @@ const MobileNavItem = ({ label, page, icon: Icon, onClick, active }: { label: st
   return (
     <button
       onClick={onClick || (() => page && (window as any).navigateTo(page))}
-      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${active
-        ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none font-bold'
-        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+      className={`w-full flex items-center text-left justify-start gap-4 px-5 py-3 hover:bg-slate-50 dark:hover:bg-[#222] transition-all rounded-xl font-bold ${active
+        ? 'bg-[#9146ff]/10 !text-[#9146ff] font-black border-l-4 border-[#9146ff]'
+        : 'text-slate-600 dark:text-slate-400'
         }`}
     >
-      {Icon && <Icon size={18} />}
-      <span className="text-sm">{label}</span>
-      {active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_white]"></div>}
+      {Icon && <Icon size={18} className={`shrink-0 ${active ? 'text-[#9146ff]' : ''}`} />}
+      <span className={`text-sm truncate flex-1 ${active ? 'font-black text-[#9146ff]' : 'font-bold'}`}>{label}</span>
+      {active && <span className="ml-auto w-2 h-2 rounded-full bg-[#9146ff] shrink-0 animate-pulse" />}
     </button>
   );
 };
 
-const MobileFolder = ({ label, icon: Icon, children }: { label: string, icon: any, children: React.ReactNode }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const MobileFolder = ({ label, icon: Icon, children, active }: { label: string, icon: any, children: React.ReactNode, active?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(active || false);
+  // Auto-expand if this is the active section
+  React.useEffect(() => { if (active) setIsOpen(true); }, [active]);
   return (
     <div className="space-y-1">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all group"
+        className={`w-full flex items-center text-left justify-start gap-3 px-4 py-3 rounded-full transition-all group ${
+          active
+            ? 'bg-[#9146ff]/10 text-[#9146ff] font-black border-l-4 border-[#9146ff]'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#111] hover:text-black dark:hover:text-white'
+        }`}
       >
-        <Icon size={18} className="text-slate-400 group-hover:text-blue-500" />
-        <span className="text-sm font-semibold">{label}</span>
-        <ChevronRight size={16} className={`ml-auto transition-transform duration-200 ${isOpen ? 'rotate-90' : 'opacity-40'}`} />
+        <Icon size={18} className={`flex-shrink-0 ${active ? 'text-[#9146ff]' : 'text-slate-400 group-hover:text-[#9146ff]'}`} />
+        <span className={`text-sm truncate flex-1 ${active ? 'font-black text-[#9146ff]' : 'font-semibold'}`}>{label}</span>
+        {active && <span className="w-2 h-2 rounded-full bg-[#9146ff] animate-pulse mr-1 shrink-0" />}
+        <ChevronRight size={16} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : 'opacity-40'} ${active ? 'text-[#9146ff]' : ''}`} />
       </button>
       {isOpen && (
-        <div className="ml-9 border-l-2 border-slate-100 dark:border-slate-800 pl-2 space-y-1 animate-in slide-in-from-top-2 duration-200">
+        <div className={`ml-9 border-l-2 pl-2 space-y-1 animate-in slide-in-from-top-2 duration-200 ${active ? 'border-[#9146ff]/30' : 'border-slate-100 dark:border-neutral-800'}`}>
           {children}
         </div>
       )}

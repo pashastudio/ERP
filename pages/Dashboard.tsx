@@ -16,32 +16,36 @@ interface DashboardProps {
 }
 
 // PREMIUM GLASS CARD COMPONENT
-const KPICard = ({ title, amount, trend, onClick, icon: Icon, colorClass, bgClass, subtitle }: any) => {
+const KPICard = ({ title, amount, trendValue, onClick, icon: Icon, colorClass, bgClass, subtitle }: any) => {
+  const isUp = trendValue > 0;
+  const isDown = trendValue < 0;
+  const trend = isUp ? 'up' : isDown ? 'down' : 'neutral';
+
   return (
     <div
       onClick={onClick}
-      className="glass-panel rounded-2xl p-6 cursor-pointer hover:shadow-premium hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden"
+      className={`erp-card p-4 md:p-6 cursor-pointer flex flex-col justify-between group overflow-hidden relative ${bgClass} bg-opacity-5 hover:bg-opacity-10`}
     >
-      <div className={`absolute top-0 right-0 p-16 rounded-full opacity-5 group-hover:opacity-10 transition-opacity -mr-8 -mt-8 ${bgClass}`}></div>
+      <div className={`absolute top-0 right-0 p-12 md:p-16 rounded-full opacity-5 group-hover:opacity-10 transition-opacity -mr-6 -mt-6 ${bgClass}`}></div>
 
-      <div className="flex justify-between items-start mb-4 relative z-10">
-        <div className={`p-3.5 rounded-xl ${bgClass} ${colorClass} shadow-sm group-hover:scale-110 transition-transform duration-300`}>
-          <Icon size={24} strokeWidth={2.5} />
+      <div className="flex justify-between items-start mb-4 md:mb-5 relative z-10">
+        <div className={`p-2.5 md:p-3.5 rounded-2xl ${bgClass} ${colorClass} shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}>
+          <Icon className="w-5 h-5 md:w-6 md:h-6" strokeWidth={2.5} />
         </div>
-        <div className={`flex items-center text-xs font-bold px-2.5 py-1 rounded-full border ${trend === 'up' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+        <div className={`flex items-center text-[9px] md:text-xs font-bold px-2 py-1 md:px-2.5 md:py-1 rounded-xl border ${trend === 'up' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
             trend === 'down' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-slate-50 text-slate-600 border-slate-100'
           }`}>
-          {trend === 'up' ? <ArrowUpRight size={14} className="mr-1" /> :
-            trend === 'down' ? <ArrowDownRight size={14} className="mr-1" /> : null}
-          {trend === 'up' ? '+8.2%' : trend === 'down' ? '-2.4%' : '0%'}
+          {trend === 'up' ? <ArrowUpRight size={12} className="mr-0.5" /> :
+            trend === 'down' ? <ArrowDownRight size={12} className="mr-0.5" /> : null}
+          {trendValue === 0 ? '0%' : `${isUp ? '+' : ''}${trendValue.toFixed(1)}%`}
         </div>
       </div>
-      <div className="relative z-10">
-        <p className="text-slate-500 text-sm font-semibold tracking-wide uppercase mb-1">{title}</p>
-        <h3 className="text-3xl font-heading font-extrabold text-slate-800 tracking-tight group-hover:text-blue-600 transition-colors">
-          Rs. {amount.toLocaleString(undefined, { minimumFractionDigits: 0 })}
+      <div className="relative z-10 mt-auto">
+        <p className="text-slate-500 dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
+        <h3 className="text-xl md:text-3xl font-heading font-extrabold text-slate-800 dark:text-white tracking-tight group-hover:text-primary transition-colors truncate">
+          PKR {amount > 1000000 ? (amount / 1000000).toFixed(1) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
         </h3>
-        {subtitle && <p className="text-xs text-slate-400 mt-2 font-medium">{subtitle}</p>}
+        {subtitle && <p className="text-[9px] md:text-xs text-slate-400 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}
       </div>
     </div>
   );
@@ -61,7 +65,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     payables: [] as { name: string, amount: number }[],
     topCustomers: [] as any[],
     topItems: [] as any[],
-    cashPosition: [] as { name: string, value: number }[]
+    cashPosition: [] as { name: string, value: number }[],
+    trends: {
+      revenue: 0,
+      expense: 0,
+      profit: 0
+    }
   });
 
   useEffect(() => {
@@ -176,6 +185,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           ...bankAccts.map(a => ({ name: a.name, value: getAccountBalance(a.id) }))
         ].filter(i => i.value > 0);
 
+        // Calculate Trends (Period over Period)
+        const startObj = new Date(startDate);
+        const endObj = new Date(endDate);
+        const diffDays = Math.ceil((endObj.getTime() - startObj.getTime()) / (1000 * 60 * 60 * 24)) || 30;
+        const prevStart = new Date(startObj);
+        prevStart.setDate(startObj.getDate() - diffDays);
+        const pDate = prevStart.toISOString().split('T')[0];
+        
+        const prevEntries = allLedger.filter(e => e.date >= pDate && e.date < startDate);
+        const pRev = prevEntries.filter(e => e.accountId === '4000').reduce((sum, e) => sum + (e.credit - e.debit), 0);
+        const pExp = prevEntries.filter(e => expenseAccountIds.includes(e.accountId)).reduce((sum, e) => sum + (e.debit - e.credit), 0);
+        const pProf = pRev - pExp;
+
+        const calcTrend = (curr: number, prev: number) => {
+          if (prev <= 0) return curr > 0 ? 100 : 0;
+          return ((curr - prev) / prev) * 100;
+        };
+
         setStats({
           revenue: totalRevenue,
           operatingExpense: totalOpExpense,
@@ -186,7 +213,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           payables: payablesList.sort((a, b) => b.amount - a.amount),
           topCustomers,
           topItems,
-          cashPosition
+          cashPosition,
+          trends: {
+            revenue: calcTrend(totalRevenue, pRev),
+            expense: calcTrend(totalOpExpense, pExp),
+            profit: calcTrend(profit, pProf)
+          }
         });
       } catch (err) {
         console.error("Error in Dashboard stats preparation:", err);
@@ -209,59 +241,66 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-8 pb-12">
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end pb-4 border-b border-slate-200/60 gap-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-8 border-b border-slate-200/60 gap-6">
+        <div className="flex items-center gap-5">
           {company.logoUrl ? (
-            <img
-              src={company.logoUrl}
-              alt="Logo"
-              className="h-10 md:h-12 w-auto object-contain drop-shadow-sm"
-              onError={(e: any) => e.target.style.display = 'none'}
-            />
+            <div className="relative group">
+              <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+              <img
+                src={company.logoUrl}
+                alt="Logo"
+                className="h-12 md:h-16 w-auto object-contain drop-shadow-md relative z-10 hover:scale-105 transition-transform duration-500"
+                onError={(e: any) => e.target.style.display = 'none'}
+              />
+            </div>
           ) : (
-            <div className="h-10 w-10 md:h-12 md:w-12 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg">
-              <Briefcase size={20} />
+            <div className="h-12 w-12 md:h-16 md:w-16 bg-[#9146ff] rounded-full flex items-center justify-center text-white shadow-2xl shadow-[#9146ff]/20 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <Briefcase size={28} strokeWidth={2.5} className="relative z-10" />
             </div>
           )}
           <div>
-            <h1 className="text-xl md:text-3xl font-heading font-extrabold text-slate-800 tracking-tight">Executive Dashboard</h1>
-            <p className="text-[10px] md:text-sm text-slate-500 font-medium mt-0.5 md:mt-1">Financial overview & real-time analytics</p>
+            <h1 className="text-2xl md:text-4xl font-heading font-black text-slate-900 tracking-tight leading-none">Executive Dashboard</h1>
+            <p className="text-[10px] md:text-sm text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 opacity-70">Asset Intelligence Hub &bull; Live Network</p>
           </div>
         </div>
-        <div className="flex w-full md:w-auto bg-white rounded-lg p-1 shadow-sm border border-slate-200 overflow-x-auto">
-          {['Today', 'This Month', 'Last Quarter', 'YTD'].map((t) => (
-            <button
-              key={t}
-              onClick={() => setActiveFilter(t)}
-              className={`flex-1 md:flex-none px-3 md:px-4 py-1.5 text-[10px] md:text-xs font-bold rounded-md transition-all whitespace-nowrap ${activeFilter === t
-                  ? 'bg-slate-800 text-white shadow-md'
-                  : 'text-slate-500 hover:bg-slate-50'
-                }`}
-            >
-              {t}
-            </button>
-          ))}
+        
+        <div className="flex w-full lg:w-auto bg-slate-100/80 backdrop-blur-md p-1 rounded-[1.5rem] border border-slate-200 shadow-inner shrink-0 mt-2 lg:mt-0">
+          <div className="flex w-full md:w-auto gap-0.5">
+            {['Today', 'This Month', 'Last Quarter', 'YTD'].map((t) => (
+              <button
+                key={t}
+                onClick={() => setActiveFilter(t)}
+                className={`flex-1 md:flex-none px-2 md:px-6 py-2.5 rounded-[1.25rem] text-[8px] md:text-xs font-black uppercase tracking-wider transition-all duration-500 active:scale-95 flex items-center justify-center text-center min-w-0 ${activeFilter === t
+                  ? 'bg-[#9146ff] !text-white shadow-lg shadow-[#9146ff]/30'
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-white/40'
+                  }`}
+              >
+                <span className="truncate">{t}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* KPI CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
         <KPICard
-          title="Revenue" amount={stats.revenue} trend="up" onClick={() => onNavigate('SALES')}
+          title="Revenue" amount={stats.revenue} trendValue={stats.trends.revenue} onClick={() => onNavigate('SALES')}
           icon={TrendingUp} colorClass="text-emerald-600" bgClass="bg-emerald-100"
           subtitle={activeFilter}
         />
         <KPICard
-          title="Op. Expenses" amount={stats.operatingExpense} trend="down" onClick={() => onNavigate('REPORTS')}
+          title="Op. Expenses" amount={stats.operatingExpense} trendValue={stats.trends.expense} onClick={() => onNavigate('REPORTS')}
           icon={TrendingDown} colorClass="text-rose-600" bgClass="bg-rose-100" subtitle={`Excl. COGS (${activeFilter})`}
         />
         <KPICard
-          title="Net Profit" amount={stats.profit} trend={stats.profit >= 0 ? "up" : "down"} onClick={() => onNavigate('REPORTS')}
-          icon={DollarSign} colorClass="text-blue-600" bgClass="bg-blue-100" subtitle={`After COGS (${activeFilter})`}
+          title="Net Profit" amount={stats.profit} trendValue={stats.trends.profit} onClick={() => onNavigate('REPORTS')}
+          icon={DollarSign} colorClass="text-white" bgClass="bg-[#9146ff] text-white" subtitle={`After COGS (${activeFilter})`}
         />
         <KPICard
-          title="Owner Capital" amount={stats.capital} trend="neutral" onClick={() => onNavigate('ACCOUNTING')}
-          icon={Briefcase} colorClass="text-indigo-600" bgClass="bg-indigo-100" subtitle="Total Equity"
+          title="Owner Capital" amount={stats.capital} trendValue={0} onClick={() => onNavigate('ACCOUNTING')}
+          icon={Briefcase} colorClass="text-white" bgClass="bg-[#9146ff] text-white" subtitle="Total Equity"
         />
       </div>
 
@@ -269,10 +308,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* TOP CUSTOMERS (DONUT CHART) */}
-        <div className="glass-panel rounded-2xl p-6 shadow-sm flex flex-col min-h-[500px]">
+        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
           <div className="w-full flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-lg font-bold text-slate-800 flex items-center">
-              <Users className="mr-2 text-blue-500" size={20} />
+            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
+              <Users className="mr-2 text-[#9146ff]" size={20} />
               Top Customers
             </h3>
             <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">By Sales ({activeFilter})</span>
@@ -342,11 +381,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
 
         {/* CASH & BANK POSITION (POLAR AREA CHART) */}
-        <div className="glass-panel rounded-2xl p-6 shadow-sm flex flex-col min-h-[500px]">
+        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
           <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-lg font-bold text-slate-800 flex items-center">
-              <Wallet className="mr-2 text-emerald-500" size={20} />
-              Cash & Bank Position
+            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
+              <Wallet className="mr-2 text-[#9146ff]" size={20} />
+              Cash Position
             </h3>
             <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">Current Balance</span>
           </div>
@@ -401,11 +440,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
 
         {/* TOP SELLING ITEMS (COLUMN CHART) */}
-        <div className="glass-panel rounded-2xl p-6 shadow-sm flex flex-col min-h-[500px]">
+        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
           <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-lg font-bold text-slate-800 flex items-center">
-              <Briefcase className="mr-2 text-indigo-500" size={20} />
-              Top Selling Items
+            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
+              <Briefcase className="mr-2 text-[#9146ff]" size={20} />
+              Top Items
             </h3>
             <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">By Quantity ({activeFilter})</span>
           </div>
@@ -504,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-8">
         <SummaryPanel
           title="Receivables (In)"
           amount={totalReceivableAmount}
@@ -528,26 +567,27 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 const SummaryPanel = ({ title, amount, color, onClick, label }: any) => (
   <div
     onClick={onClick}
-    className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden"
+    className="erp-card p-4 md:p-8 cursor-pointer group relative overflow-hidden flex flex-col justify-between"
   >
-    <div className={`absolute -right-12 -top-12 w-48 h-48 bg-${color}-50 rounded-full opacity-50 group-hover:scale-110 transition-transform`}></div>
+    <div className={`absolute -right-6 md:-right-12 -top-6 md:-top-12 w-32 h-32 md:w-48 md:h-48 bg-${color}-500/10 rounded-full opacity-30 group-hover:scale-125 transition-transform duration-500 blur-2xl`}></div>
     <div className="relative z-10 flex flex-col h-full justify-between">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="font-bold text-slate-800 text-lg flex items-center">
-          <div className={`w-3 h-8 bg-${color}-500 rounded-full mr-3 shadow-${color}`}></div> {title}
+      <div className="flex justify-between items-center mb-4 md:mb-6">
+        <h3 className="font-bold text-slate-800 dark:text-white text-xs md:text-lg flex items-center shrink-0">
+          <div className={`w-2 md:w-3 h-6 md:h-8 bg-${color}-500 rounded-full mr-1.5 md:mr-3 shadow-lg`}></div> {title}
         </h3>
-        <div className={`p-2 rounded-full bg-${color}-100 text-${color}-600`}>
+        <div className={`hidden md:block p-2 rounded-full bg-${color}-50 text-${color}-600 group-hover:scale-110 transition-transform`}>
           <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
       <div>
-        <p className="text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">Total Outstanding</p>
-        <div className={`text-4xl font-extrabold text-${color}-600 tracking-tight`}>
-          Rs. {amount.toLocaleString()}
+        <p className="text-slate-400 dark:text-slate-500 text-[9px] md:text-sm font-bold uppercase tracking-wider mb-0.5 md:mb-1">Total Outstanding</p>
+        <div className={`text-xl md:text-4xl font-extrabold text-${color}-600 dark:text-${color}-400 tracking-tight truncate`}>
+          PKR {amount > 1000000 ? (amount / 1000000).toFixed(2) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
         </div>
       </div>
-      <div className="mt-6 pt-6 border-t border-slate-100 flex items-center text-slate-500 font-medium text-sm group-hover:text-blue-600 transition-colors">
-        {label} <ChevronRight size={16} className="ml-1" />
+      <div className="mt-4 md:mt-6 pt-3 md:pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-500 dark:text-slate-400 font-medium text-[9px] md:text-sm group-hover:text-primary transition-colors">
+        <span className="truncate">{label}</span>
+        <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform shrink-0 hidden md:block" />
       </div>
     </div>
   </div>

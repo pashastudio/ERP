@@ -6,7 +6,44 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  
+  /* Brand Colors */
+  --primary: #9146ff;
+  --primary-hover: #7c3ae2;
+  --primary-glow: rgba(145, 70, 255, 0.4);
+  --secondary: #e0d1ff;
+  
+  /* Functional Colors */
+  --bg-app: #f1f5f9;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  
+  /* Transitions & Radii - Upgraded for more rounded iOS feel */
+  --radius-sm: 0.6rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-full: 9999px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.dark {
+  --bg-app: #111111;
+  --bg-card: #1a1a1a;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #262626;
+  --primary-glow: rgba(145, 70, 255, 0.2);
+}
+
+html, body {
+  /* Removed overflow-x: hidden to allow user zoom if needed and to prevent layout jumping */
+  scroll-behavior: smooth;
+  min-height: 100%;
+}
+
 
 body {
   font-family: var(--font-sans);
@@ -18,18 +55,18 @@ body {
 
 /* GLOBAL DARK MODE OVERRIDES */
 .dark body {
-  background-color: #0f172a;
+  background-color: #1a1a1a; /* Charcoal Type Grey */
   color: #f1f5f9;
 }
 
 .dark .bg-white, .dark .glass-panel {
-  background-color: #1e293b !important; /* Slate 800 */
-  border-color: #334155 !important; /* Slate 700 */
+  background-color: #1a1a1a !important; /* Charcoal Type Grey */
+  border-color: #262626 !important; /* Neutral 800 */
   color: #f8fafc !important;
 }
 
 .dark .bg-slate-50, .dark .bg-gray-50, .dark .bg-slate-100, .dark .bg-gray-100 {
-  background-color: #0f172a !important; /* Slate 900 */
+  background-color: #1a1a1a !important; /* Charcoal Type Grey */
   color: #cbd5e1 !important;
 }
 
@@ -38,21 +75,21 @@ body {
 }
 
 .dark .text-slate-600, .dark .text-gray-600, .dark .text-slate-500, .dark .text-gray-500, .dark .text-slate-400, .dark .text-gray-400, .dark .text-indigo-700, .dark .text-blue-700 {
-  color: #94a3b8 !important;
+  color: #a1a1aa !important; /* Zinc 400 for better readability */
 }
 
 .dark .bg-indigo-50, .dark .bg-blue-50, .dark .bg-slate-50, .dark .bg-gray-50 {
-  background-color: #334155 !important; /* Slate 700 for highlighting in dark mode */
+  background-color: #171717 !important; /* Neutral 900 for highlighting */
   color: #f8fafc !important;
 }
 
 .dark .border-slate-100, .dark .border-gray-100, .dark .border-slate-200, .dark .border-gray-200, .dark .border-slate-300, .dark .border-gray-300 {
-  border-color: #334155 !important;
+  border-color: #262626 !important;
 }
 
 .dark input, .dark select, .dark textarea {
-  background-color: #1e293b !important;
-  border-color: #475569 !important;
+  background-color: #1a1a1a !important;
+  border-color: #262626 !important;
   color: #f8fafc !important;
 }
 
@@ -60,20 +97,53 @@ body {
   color: #64748b !important;
 }
 
+/* Force Login to remain Light Theme Aesthetics */
+.login-container, 
+.login-container * {
+  background-color: transparent !important;
+  color: #1e293b !important; /* Force Slate 800 */
+}
+.login-container .bg-white\/95,
+.login-container .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+.login-container .text-gray-900, 
+.login-container .text-gray-800,
+.login-container .text-slate-800,
+.login-container .text-gray-700, 
+.login-container .text-slate-700,
+.login-container .text-gray-500,
+.login-container .text-slate-500 {
+  color: inherit !important;
+}
+.login-container input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.login-container input::placeholder {
+  color: #94a3b8 !important;
+}
+.login-container label {
+  color: #475569 !important; /* Slate 600 */
+}
+
 /* Table Adjustments for Dark Mode */
 .dark table {
   color: #e2e8f0 !important;
 }
 .dark thead, .dark thead tr, .dark thead th {
-  background-color: #1e293b !important; 
+  background-color: #1a1a1a !important; 
   color: #94a3b8 !important;
-  border-color: #334155 !important;
+  border-color: #262626 !important;
 }
 .dark tbody tr {
-  border-color: #334155 !important;
+  border-color: #262626 !important;
 }
 .dark tbody tr:hover {
-  background-color: #334155 !important;
+  background-color: #171717 !important;
 }
 .dark td {
   color: #cbd5e1 !important;
@@ -118,8 +188,8 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
 .dark .glass-panel {
-  background: rgba(30, 41, 59, 0.75);
-  border-color: rgba(51, 65, 85, 0.5);
+  background: rgba(26, 26, 26, 0.85); /* Charcoal with Opacity */
+  border-color: rgba(38, 38, 38, 0.7);
 }
 
 /* Excel Grid Inputs */
@@ -129,7 +199,7 @@ h1, h2, h3, h4, h5, h6 {
   z-index: 10;
 }
 .dark .excel-input:focus {
-  background-color: #1e293b;
+  background-color: #1a1a1a;
 }
 
 /* Animations */
@@ -218,3 +288,381 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .print-only { display: none; }
+
+/* ========================================= */
+/* GLOBAL TRENDY BUTTON OVERRIDES (LAVENDER) */
+/* ========================================= */
+
+/* Convert Legacy Blue & Violet Primary Buttons to Custom Lavender (#9146ff) Pill shapes */
+button.bg-blue-600,
+button.bg-violet-600,
+.bg-blue-600,
+button.bg-emerald-600,
+button.bg-green-600,
+button.bg-purple-600,
+button.bg-indigo-600,
+button.bg-orange-600,
+button.bg-rose-600,
+button.bg-violet-500,
+button.bg-indigo-500 {
+  background-color: #9146ff !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important; 
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.025em !important;
+  box-shadow: 0 4px 14px 0 rgba(145, 70, 255, 0.4) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important; 
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+button.hover\:bg-blue-700:hover,
+button.hover\:bg-violet-700:hover,
+.hover\:bg-blue-700:hover,
+button.hover\:bg-emerald-700:hover,
+button.hover\:bg-green-700:hover,
+button.hover\:bg-purple-700:hover,
+button.hover\:bg-indigo-700:hover,
+button.hover\:bg-orange-700:hover,
+button.hover\:bg-rose-700:hover,
+button.hover\:bg-violet-600:hover {
+  background-color: #7c3ae2 !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 8px 25px rgba(145, 70, 255, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Secondary Actions / Pale Defaults */
+button.bg-blue-500,
+button.bg-blue-50 {
+  background-color: #e2d3f7 !important; /* Pale lavender tint */
+  color: #4a2b85 !important; /* Deep lavender text for contrast */
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+button.hover\:bg-blue-600:hover,
+button.hover\:bg-blue-100:hover {
+  background-color: #9146ff !important;
+  color: #ffffff !important;
+}
+
+/* ============================================ */
+/* FORCE WHITE TEXT ON ALL LAVENDER ELEMENTS    */
+/* ============================================ */
+
+/* Any element with lavender background = white text */
+.bg-\[\#9146ff\],
+.bg-\[\#7c3ae2\],
+button.bg-\[\#9146ff\],
+button.bg-\[\#7c3ae2\],
+button.bg-blue-600,
+button.bg-violet-600,
+.bg-blue-600,
+button.bg-emerald-600,
+button.bg-green-600,
+button.bg-purple-600,
+button.bg-indigo-600,
+button.bg-orange-600,
+button.bg-rose-600,
+button.bg-slate-800,
+button.bg-slate-900 {
+  color: #ffffff !important;
+}
+
+/* Force white on all children inside lavender buttons */
+.bg-\[\#9146ff\] *,
+.bg-\[\#7c3ae2\] *,
+button.bg-\[\#9146ff\] *,
+button.bg-\[\#7c3ae2\] *,
+button.bg-blue-600 *,
+button.bg-violet-600 *,
+.bg-blue-600 *,
+button.bg-emerald-600 *,
+button.bg-green-600 *,
+button.bg-purple-600 *,
+button.bg-indigo-600 *,
+button.bg-orange-600 *,
+button.bg-rose-600 * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Secondary Actions - Ensure they don't merge with background */
+.dark button.bg-slate-50, 
+.dark button.bg-gray-50,
+.dark button.bg-slate-100,
+.dark button.bg-white,
+.dark .bg-white\/80,
+.dark .bg-slate-800\/80 {
+  background-color: #3d3d3d !important; /* Lighter charcoal for interactive modules */
+  border: 1px solid #4a4a4a !important;
+  color: #ffffff !important;
+}
+
+.dark button.bg-slate-50:hover, 
+.dark button.bg-gray-50:hover,
+.dark button.bg-slate-100:hover,
+.dark button.bg-white:hover,
+.dark .bg-white\/80:hover {
+  background-color: #4d4d4d !important;
+  border-color: #5a5a5a !important;
+}
+
+/* Specific Fix for Top Menu Items to ensure they are light and visible */
+.dark nav button.text-slate-600 {
+  color: #cbd5e1 !important; /* Lighter text for nav items */
+}
+.dark nav button.bg-violet-50\/80 {
+  background-color: #9146ff !important; /* Force Lavender for ACTIVE top menu */
+  color: #ffffff !important;
+}
+
+/* ========================================= */
+/* ERP DESIGN SYSTEM UTILITIES */
+/* ========================================= */
+
+.erp-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  transition: var(--transition);
+}
+
+.erp-card:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.erp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  transition: var(--transition);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.erp-button-primary {
+  background-color: var(--primary);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px 0 var(--primary-glow);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.erp-button-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 25px var(--primary-glow);
+}
+
+.erp-button-secondary {
+  background-color: var(--secondary);
+  color: #4a2b85;
+  border: 1px solid transparent;
+}
+
+.erp-button-secondary:hover {
+  background-color: var(--primary);
+  color: #1a1a1a;
+}
+
+.erp-button-outline {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.erp-button-outline:hover {
+  background-color: var(--bg-app);
+  border-color: var(--primary);
+}
+
+.erp-button-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.erp-button-danger:hover {
+  background-color: #f87171;
+  color: white;
+}
+
+/* Input Consistency */
+.erp-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  transition: var(--transition);
+  outline: none;
+}
+
+.erp-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* Table Container for Responsiveness */
+.erp-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+.erp-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px; /* Minimum width to prevent squishing */
+}
+
+.erp-table th {
+  padding: 0.875rem 1.5rem;
+  background-color: var(--bg-app);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.erp-table td {
+  padding: 0.875rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.erp-table tr:hover td {
+  background-color: rgba(145, 70, 255, 0.05);
+}
+
+/* Custom Scrollbar for all scrollable areas */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Mobile Fixes */
+@media (max-width: 768px) {
+  .erp-layout-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .erp-button {
+    /* Retain natural flow or full width depending on classes applied */
+    padding: 0.875rem 1.5rem !important;
+    font-size: 0.85rem !important;
+    margin-bottom: 0.25rem;
+  }
+
+  .erp-button-full-mobile {
+    width: 100% !important;
+  }
+  
+  .erp-card {
+    padding: 1rem !important;
+    border-radius: var(--radius-lg);
+  }
+
+  .flex-responsive {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  /* Ensure horizontal tables don't squash */
+  .erp-table-wrapper {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    width: calc(100% + 2rem);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}
+
+/* Mockup Specific Lavender Theme Extensions */
+.bg-lavender-mesh {
+  background-color: #f1f0f7;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(145, 70, 255, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(226, 211, 247, 0.1) 0px, transparent 50%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04) !important;
+  border-radius: 1.5rem !important;
+}
+
+.soft-input {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.3s ease !important;
+}
+
+.soft-input:focus {
+  border-color: #9146ff !important;
+  box-shadow: 0 0 0 4px rgba(145, 70, 255, 0.15) !important;
+}
+
+.primary-pill {
+  background: linear-gradient(135deg, #9146ff 0%, #7c3ae2 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 20px -5px rgba(145, 70, 255, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 9999px !important;
+  padding: 0.75rem 1.5rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+.compact-table-header th {
+  padding: 0.5rem 0.25rem;
+  font-size: 8px;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  background-color: #f8fafc;
+}
+
+.compact-table-cell {
+  padding: 0.25rem;
+  font-size: 9px;
+  font-weight: 700;
+  color: #1e293b;
+}
+

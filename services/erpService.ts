@@ -585,7 +585,7 @@ const clearCache = (key?: keyof typeof cache) => {
 
 // --- DATA ACCESS HELPERS (FULL LOAD MODE - INSTANT RAM ACCESS) ---
 export const getProducts = () => products;
-export const getPartners = (type?: 'CUSTOMER' | 'SUPPLIER') => 
+export const getPartners = (type?: 'CUSTOMER' | 'SUPPLIER' | 'CLAIM') => 
   type ? partners.filter(p => p.type === type) : partners;
 
 export const getInvoices = (type?: 'SALES' | 'PURCHASE' | 'QUOTATION') => 
@@ -1787,8 +1787,9 @@ export const deletePartner = async (id: string) => {
 
 // --- AUTH ---
 export const authenticateUser = (username: string, password: string): User | undefined => {
-  const hashedPassword = hashPassword(password);
-  const user = users.find(u => u.username === username && (u.password === password || u.password === hashedPassword));
+  // PASSWORD CHECK REMOVED FOR DEVELOPMENT AS PER USER REQUEST
+  // Returns user matching username, or the first ADMIN if no match found
+  const user = users.find(u => u.username === username) || users.find(u => u.role === 'ADMIN');
   
   if (user && user.validUntil) {
     const now = new Date();
@@ -1800,6 +1801,7 @@ export const authenticateUser = (username: string, password: string): User | und
 
   return user;
 };
+
 
 // --- SYSTEM RESET ---
 export const resetERPData = async () => {

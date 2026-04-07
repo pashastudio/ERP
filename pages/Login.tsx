@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-import { Lock, User, ArrowRight, LayoutDashboard } from 'lucide-react';
+import { Lock, User, ArrowRight, LayoutDashboard, XCircle } from 'lucide-react';
 import { authenticateUser, getCompanyProfile } from '../services/erpService';
 import { User as UserType } from '../types';
 
@@ -9,8 +8,8 @@ interface LoginProps {
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('Super Admin');
+  const [password, setPassword] = useState('password'); // Placeholder for developer mode
   const [error, setError] = useState('');
 
   const company = getCompanyProfile();
@@ -19,10 +18,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     e.preventDefault();
     setError('');
     
-    if (!username || !password) {
-      setError('Please enter both username and password');
-      return;
-    }
+    // No password required in dev mode
 
     try {
       const user = authenticateUser(username, password);
@@ -38,113 +34,126 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background Image with Blur */}
-      <div className="absolute inset-0 z-0">
-        <img 
-          src="./wallpaper.jpg" 
-          alt="Professional ERP Dashboard Background" 
-          className="w-full h-full object-cover filter blur-[2px] scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-tr from-slate-900/90 via-slate-800/80 to-blue-900/40 mix-blend-multiply"></div>
-      </div>
+       {/* Background Image with Blur */}
+       <div className="absolute inset-0 z-0">
+         <div className="absolute inset-0 bg-slate-900 active:bg-slate-950 transition-colors duration-1000"></div>
+         <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-slate-900/90 to-slate-900 mix-blend-multiply transition-all duration-1000 animate-pulse opacity-80"></div>
+         {/* Animated background shapes */}
+         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-blob"></div>
+         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
+       </div>
 
-      <div className="relative z-10 w-full max-w-md mx-4">
-        {/* Main Card */}
-        <div className="bg-white/95 backdrop-blur-xl p-8 rounded-2xl shadow-2xl border border-white/20 relative overflow-hidden">
-          
-          {/* Decorative Top Accent */}
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-600 to-cyan-500"></div>
-
-          <div className="text-center mb-8 pt-2">
-            <div className="flex justify-center mb-6">
-              {/* Logo Area */}
-              <div className="relative group">
-                <img 
-                  src={company.logoUrl || "/logo.png"} 
-                  alt={company.name} 
-                  className="h-24 w-auto object-contain mx-auto drop-shadow-md"
-                  onError={(e) => {
-                    const target = e.currentTarget as any;
-                    target.style.display = 'none';
-                    if (target.nextElementSibling) {
-                      target.nextElementSibling.classList.remove('hidden');
-                    }
-                  }}
-                />
-                {/* Fallback if logo.png is missing */}
-                <div className="hidden bg-gradient-to-br from-blue-600 to-blue-700 p-4 rounded-2xl shadow-lg shadow-blue-600/30 mx-auto w-16 h-16 flex items-center justify-center">
-                  <LayoutDashboard className="w-8 h-8 text-white" />
-                </div>
-              </div>
-            </div>
-            <h1 className="text-3xl font-extrabold font-brand text-gray-900 tracking-tight">{company.name}</h1>
-            <p className="text-gray-500 mt-2 text-sm font-medium tracking-wide">Enterprise Resource Planning</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider ml-1">Username</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
-                </div>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername((e.target as any).value)}
-                  className="block w-full pl-10 pr-3 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none font-medium"
-                  placeholder="Username"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider ml-1">Password</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-blue-600 transition-colors" />
-                </div>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword((e.target as any).value)}
-                  className="block w-full pl-10 pr-3 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none font-medium"
-                  placeholder="Password"
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm font-semibold rounded-lg text-center animate-pulse flex items-center justify-center">
-                <span className="mr-2">⚠️</span> {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="w-full flex items-center justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-lg shadow-blue-600/30 text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:scale-[1.02] active:scale-[0.98] mt-2 font-brand"
-            >
-              Access Dashboard
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </button>
-          </form>
-
-          <div className="mt-8 pt-6 border-t border-gray-100 text-center">
-             <div className="flex justify-between items-center text-xs text-gray-400 font-medium mb-4">
-               <span>v2.0.0 (Hybrid Sync)</span>
-               <span>&copy; {company.name}</span>
+       <div className="relative z-10 w-full max-w-md mx-4">
+         {/* Main Card */}
+         <div className="erp-card bg-white/95 backdrop-blur-3xl p-10 md:p-12 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border-white relative overflow-hidden max-w-[450px] w-full">
+           
+           {/* Decorative Top Accent */}
+           <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary to-primary/20"></div>
+ 
+           <div className="text-center mb-10 pt-2">
+             <div className="flex justify-center mb-8">
+               {/* Logo Area */}
+               <div className="relative group">
+                 <div className="bg-primary/10 p-6 rounded-[2rem] shadow-premium group-hover:scale-110 transition-all duration-500 ring-4 ring-white">
+                   <LayoutDashboard className="w-12 h-12 text-primary shrink-0" strokeWidth={2.5} />
+                 </div>
+                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center animate-bounce">
+                    <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+                 </div>
+               </div>
              </div>
-             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
-                DEVELOPED BY PASHA ERP
-             </p>
-             <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest opacity-60">
-                © 2025–2026 PASHA ERP. All rights reserved.
-             </p>
-             <p className="text-[9px] font-bold text-gray-400 mt-1">
-                +92-3119212031
-             </p>
-          </div>
-        </div>
+             <h1 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">{company.name}</h1>
+             <p className="text-slate-400 mt-2 text-[10px] font-black uppercase tracking-[0.3em] ml-1">Legacy Intelligence System v4</p>
+           </div>
+ 
+           <form onSubmit={handleLogin} className="space-y-6">
+             <div className="space-y-2">
+               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Operator Profile</label>
+               <div className="relative group flex items-center">
+                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                   <User className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
+                 </div>
+                 <input
+                   type="text"
+                   value={username}
+                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername((e.target as any).value)}
+                   className="erp-input !pl-12 h-14 rounded-full text-sm font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner"
+                   placeholder="Station ID"
+                   required
+                 />
+               </div>
+             </div>
+ 
+             <div className="space-y-2">
+               <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Access Credentials</label>
+               <div className="relative group flex items-center">
+                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                   <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors shrink-0" />
+                 </div>
+                 <input
+                   type="password"
+                   value={password}
+                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword((e.target as any).value)}
+                   className="erp-input !pl-12 h-14 rounded-full text-sm font-black tracking-tight bg-slate-50 border-slate-100 shadow-inner"
+                   placeholder="Security Key"
+                   required
+                 />
+               </div>
+             </div>
+ 
+             <div className="flex items-center justify-between mt-4 px-1">
+               <label className="flex items-center group cursor-pointer">
+                 <div className="relative flex items-center">
+                   <input
+                     type="checkbox"
+                     className="peer hidden"
+                     name="remember"
+                   />
+                   <div className="w-5 h-5 border-2 border-slate-200 rounded-lg bg-white peer-checked:bg-primary peer-checked:border-primary transition-all duration-300"></div>
+                   <svg className="absolute w-3.5 h-3.5 text-white left-[3px] top-[4px] opacity-0 peer-checked:opacity-100 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
+                   </svg>
+                 </div>
+                 <span className="ml-3 text-[10px] font-black text-slate-400 group-hover:text-slate-600 transition-colors uppercase tracking-widest">Encrypt Identity</span>
+               </label>
+               <button type="button" className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline decoration-primary/30 underline-offset-4">Reset Code?</button>
+             </div>
+ 
+             {error && (
+               <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 text-[10px] font-black uppercase tracking-widest rounded-2xl text-center animate-bounce flex items-center justify-center mt-6">
+                 <XCircle className="mr-3" size={16} /> {error}
+               </div>
+             )}
+ 
+             <button
+               type="submit"
+               className="erp-button erp-button-primary w-full h-[60px] mt-8 rounded-full shadow-[0_16px_32px_rgba(145, 70, 255, 0.4)] active:scale-95 text-xs font-black tracking-[0.2em] uppercase transition-all duration-500 overflow-hidden group"
+             >
+               <span className="relative z-10 flex items-center justify-center">
+                Initialize System Access
+                <ArrowRight className="ml-3 h-4 w-4 shrink-0 group-hover:translate-x-1.5 transition-transform" strokeWidth={3} />
+               </span>
+               <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/70 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+             </button>
+           </form>
+
+           <div className="mt-12 pt-8 border-t border-slate-100 text-center">
+              <div className="flex justify-between items-center text-[10px] text-slate-400 font-black uppercase tracking-widest mb-6 px-1">
+                <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-primary/40 mr-2"></div> Node: 01-Hybrid</span>
+                <span>ID: {company.taxId || '882-X'}</span>
+              </div>
+              <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em] mb-2">
+                 Engineered by Pasha Series 4
+              </p>
+              <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest opacity-60">
+                 System Encryption Layer 2.04 Verified
+              </p>
+              <div className="mt-6 flex justify-center space-x-6">
+                 <div className="text-[9px] font-black text-slate-400 border border-slate-200 px-3 py-1 rounded-lg">TEL: +92 311 9212031</div>
+                 <div className="text-[9px] font-black text-slate-400 border border-slate-200 px-3 py-1 rounded-lg">v4.0.1-STABLE</div>
+              </div>
+           </div>
+         </div>
       </div>
     </div>
   );

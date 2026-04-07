@@ -15,10 +15,23 @@ export default {
   theme: {
     extend: {
       colors: {
+        slate: {
+          50: '#fafafa',
+          100: '#f5f5f5',
+          200: '#e5e5e5',
+          300: '#d4d4d4',
+          400: '#a3a3a3',
+          500: '#737373',
+          600: '#525252',
+          700: '#262626', // Neutral 800 - Used for dark borders
+          800: '#0a0a0a', // Neutral 950 - Used for dark panels
+          900: '#000000', // True Black - Used for backgrounds
+          950: '#000000',
+        },
         erp: {
-          primary: '#0f172a',
-          accent: '#3b82f6',
-          bg: '#f8fafc',
+          primary: '#000000',
+          accent: '#8b5cf6',
+          bg: '#f5f5f5',
           glass: 'rgba(255, 255, 255, 0.7)',
           glassBorder: 'rgba(255, 255, 255, 0.5)',
         }

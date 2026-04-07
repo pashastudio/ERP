@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import {
   getLedgerEntries,
@@ -49,14 +48,18 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
       {/* Header & Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-            {activeTab === 'CASH' ? <Wallet className="mr-3 text-emerald-600" /> : <Building2 className="mr-3 text-blue-600" />}
-            {activeTab === 'CASH' ? 'Cash Book' : 'Bank Book'}
-          </h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <div className="flex items-center space-x-3 mb-1">
+            <div className="bg-primary/10 p-2 rounded-xl text-primary shrink-0 shadow-sm">
+              {activeTab === 'CASH' ? <Wallet size={24} /> : <Building2 size={24} />}
+            </div>
+            <h2 className="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight">
+              {activeTab === 'CASH' ? 'Cash Book' : 'Bank Book'}
+            </h2>
+          </div>
+          <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-12">
             {activeTab === 'CASH'
-              ? 'Manage daily cash transactions.'
-              : 'Bank transfers & deposits.'}
+              ? 'Manage daily cash transactions'
+              : 'Bank transfers & deposits'}
           </p>
         </div>
 
@@ -64,24 +67,24 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
           <button onClick={() => window.print()} className="hidden md:flex p-2 border bg-white rounded-lg hover:bg-gray-50 text-gray-600 shrink-0">
             <Printer size={20} />
           </button>
-          <div className="flex-1 lg:flex-none flex bg-white p-1 rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="flex bg-slate-100 p-1 rounded-full border border-slate-200 shadow-sm overflow-hidden shrink-0">
             <button
               onClick={() => setActiveTab('CASH')}
-              className={`flex-1 lg:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${activeTab === 'CASH'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              className={`px-5 md:px-8 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all ${activeTab === 'CASH'
+                  ? 'bg-primary text-white shadow-md'
+                  : 'text-slate-500 hover:text-slate-700'
                 }`}
             >
-              Cash Book
+              Cash
             </button>
             <button
               onClick={() => setActiveTab('BANK')}
-              className={`flex-1 lg:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${activeTab === 'BANK'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              className={`px-5 md:px-8 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all ${activeTab === 'BANK'
+                  ? 'bg-primary text-white shadow-md'
+                  : 'text-slate-500 hover:text-slate-700'
                 }`}
             >
-              Bank Book
+              Bank
             </button>
           </div>
         </div>
@@ -136,22 +139,22 @@ const SearchableSelect = ({
       {label && <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1 tracking-wide">{label}</label>}
 
       <div
-        className={`w-full border rounded-xl bg-white flex items-center transition-all duration-300 cursor-text relative z-0 h-[50px] ${isOpen
-            ? 'ring-2 ring-blue-500/30 border-blue-500 shadow-lg shadow-blue-500/10'
-            : 'border-slate-300 hover:border-slate-400 shadow-sm'
+        className={`erp-input w-full flex items-center transition-all duration-300 cursor-text relative z-0 h-[50px] p-0 ${isOpen
+            ? 'ring-2 ring-primary/30 border-primary'
+            : 'hover:border-primary/50'
           }`}
         onClick={() => {
           setIsOpen(true);
           inputRef.current?.focus();
         }}
       >
-        <div className={`pl-4 transition-colors duration-300 ${isOpen ? 'text-blue-500' : 'text-slate-400'}`}>
+        <div className={`pl-4 transition-colors duration-300 ${isOpen ? 'text-primary' : 'text-slate-400'}`}>
           {Icon ? <Icon size={18} /> : <Search size={18} />}
         </div>
         <input
           ref={inputRef}
           type="text"
-          className="w-full h-full py-2 px-3 outline-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-semibold"
+          className="w-full h-full py-2 px-3 outline-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-bold"
           placeholder={!isOpen && selectedOption ? selectedOption.name : placeholder}
           value={isOpen ? search : (selectedOption?.name || '')}
           onChange={(e) => {
@@ -164,7 +167,7 @@ const SearchableSelect = ({
           }}
         />
         <div className="pr-4 text-slate-400">
-          <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-500' : ''}`} />
+          <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-primary' : ''}`} />
         </div>
       </div>
 
@@ -376,7 +379,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
       {/* LEFT: ENTRY FORM */}
       <div className="lg:col-span-1 space-y-6 no-print">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden relative">
-          <div className="bg-slate-900 text-white px-6 py-5 flex justify-between items-center relative overflow-hidden">
+          <div className="bg-slate-900 text-white px-6 py-3 md:py-5 flex justify-between items-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
             <div className="relative z-10">
               <h3 className="font-bold text-xl tracking-tight">New Transaction</h3>
@@ -391,7 +394,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
               <button
                 type="button"
                 onClick={() => setForm(prev => ({ ...prev, paymentType: 'PAYMENT' }))}
-                className={`flex-1 py-3 text-sm font-bold rounded-lg flex items-center justify-center transition-all duration-300 ${form.paymentType === 'PAYMENT'
+                className={`flex-1 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center transition-all duration-300 ${form.paymentType === 'PAYMENT'
                     ? 'bg-white text-rose-600 shadow-md shadow-slate-200'
                     : 'text-slate-500 hover:text-slate-700'
                   }`}
@@ -401,7 +404,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
               <button
                 type="button"
                 onClick={() => setForm(prev => ({ ...prev, paymentType: 'RECEIPT' }))}
-                className={`flex-1 py-3 text-sm font-bold rounded-lg flex items-center justify-center transition-all duration-300 ${form.paymentType === 'RECEIPT'
+                className={`flex-1 py-2 md:py-3 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center transition-all duration-300 ${form.paymentType === 'RECEIPT'
                     ? 'bg-white text-emerald-600 shadow-md shadow-slate-200'
                     : 'text-slate-500 hover:text-slate-700'
                   }`}
@@ -413,10 +416,10 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Voucher Date</label>
               <input
-                type="date"
-                value={form.date}
-                onChange={e => setForm({ ...form, date: e.target.value })}
-                className="w-full border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold text-slate-700 shadow-sm"
+                 type="date"
+                 value={form.date}
+                 onChange={e => setForm({ ...form, date: e.target.value })}
+                 className="erp-input p-3 text-sm font-bold"
               />
             </div>
 
@@ -443,25 +446,25 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <span className="text-slate-400 font-bold text-sm">Rs.</span>
                   </div>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.amount}
-                    onChange={e => setForm({ ...form, amount: e.target.value })}
-                    className="w-full border border-slate-300 rounded-xl pl-9 p-3 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none shadow-sm transition-all text-lg"
-                    placeholder="0.00"
-                  />
+                   <input
+                     type="number"
+                     min="0"
+                     value={form.amount}
+                     onChange={e => setForm({ ...form, amount: e.target.value })}
+                     className="erp-input pl-10 p-3 font-bold text-lg"
+                     placeholder="0.00"
+                   />
                 </div>
               </div>
               <div className="col-span-1 md:col-span-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Narration</label>
-                <input type="text" maxLength={100} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="w-full border border-slate-300 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none shadow-sm" placeholder="Short description..." />
+                 <input type="text" maxLength={100} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="erp-input p-3 text-sm font-medium" placeholder="Short description..." />
               </div>
             </div>
 
-            <button onClick={handleSave} className={`w-full py-4 rounded-xl text-white font-bold shadow-lg transition-all flex justify-center items-center transform active:scale-[0.98] ${form.paymentType === 'PAYMENT' ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-200' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200'}`}>
-              <Save size={20} className="mr-2" />
-              {form.paymentType === 'PAYMENT' ? 'CONFIRM PAYMENT' : 'CONFIRM RECEIPT'}
+            <button onClick={handleSave} className="erp-button erp-button-primary w-full py-3 md:py-4 text-xs md:text-sm active:scale-95 shadow-lg shadow-primary-glow font-black uppercase tracking-wider">
+               <Save size={18} className="mr-2" />
+               Confirm {form.paymentType}
             </button>
           </div>
         </div>
@@ -488,66 +491,64 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-[calc(100vh-320px)] flex flex-col">
-          <div className="p-5 border-b border-slate-200 bg-white flex justify-between items-center no-print">
-            <h3 className="font-bold text-slate-800 flex items-center text-lg"><Wallet size={20} className="mr-2 text-slate-500" /> Cash Ledger</h3>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <input
-                type="text"
-                placeholder="Search entries..."
-                className="pl-9 pr-4 py-2 text-sm border border-slate-200 bg-slate-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all w-64"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="flex-1 overflow-auto custom-scrollbar">
-            <div className="min-w-[600px]">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 sticky top-0 z-10 backdrop-blur-sm">
-                  <tr>
-                    <th className="px-6 py-4 font-bold w-32 uppercase text-xs tracking-wider">Date</th>
-                    <th className="px-6 py-4 font-bold uppercase text-xs tracking-wider">Particulars</th>
-                    <th className="px-6 py-4 font-bold text-right text-emerald-600 w-32 uppercase text-xs tracking-wider">Cash In</th>
-                    <th className="px-6 py-4 font-bold text-right text-rose-600 w-32 uppercase text-xs tracking-wider">Cash Out</th>
-                    <th className="px-6 py-4 font-bold text-right w-36 uppercase text-xs tracking-wider">Balance</th>
-                    <th className="px-6 py-4 font-bold uppercase text-xs tracking-wider text-center no-print">Action</th>
+           <div className="p-4 md:p-5 border-b border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between no-print gap-4">
+             <h3 className="font-extrabold text-slate-800 flex items-center text-lg shrink-0 tracking-tight"><Wallet size={20} className="mr-2 text-primary" /> Cash Ledger</h3>
+             <div className="relative w-full md:w-64">
+               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+               <input
+                 type="text"
+                 placeholder="Search entries..."
+                 className="erp-input pl-10 pr-4 py-2 text-sm"
+                 value={searchTerm}
+                 onChange={(e) => setSearchTerm(e.target.value)}
+               />
+             </div>
+           </div>
+          <div className="erp-table-wrapper flex-1 custom-scrollbar">
+            <table className="erp-table">
+              <thead>
+                <tr>
+                  <th className="w-32">Date</th>
+                  <th>Particulars</th>
+                  <th className="text-right text-emerald-600 w-32">Cash In</th>
+                  <th className="text-right text-rose-600 w-32">Cash Out</th>
+                  <th className="text-right w-36">Balance</th>
+                  <th className="text-center no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredEntries.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-slate-50 transition-colors group">
+                    <td className="text-slate-500 text-xs font-mono">{entry.date}</td>
+                    <td className="font-bold text-slate-800">
+                      {entry.description}
+                    </td>
+                    <td className="text-right">
+                      {entry.debit > 0 ? (
+                        <span className="text-emerald-700 font-bold">+ {entry.debit.toLocaleString()}</span>
+                      ) : <span className="text-slate-300">-</span>}
+                    </td>
+                    <td className="text-right">
+                      {entry.credit > 0 ? (
+                        <span className="text-rose-700 font-bold">- {entry.credit.toLocaleString()}</span>
+                      ) : <span className="text-slate-300">-</span>}
+                    </td>
+                    <td className="text-right font-mono font-bold text-slate-700 bg-slate-50/50">
+                      {entry.balance.toLocaleString()}
+                    </td>
+                    <td className="text-center no-print">
+                      <button
+                        onClick={() => handleDelete(entry.transactionId)}
+                        className="text-slate-300 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-all"
+                        title="Delete Transaction"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredEntries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-slate-50 transition-colors group">
-                      <td className="px-6 py-4 text-slate-500 text-xs font-mono">{entry.date}</td>
-                      <td className="px-6 py-4 text-slate-800 font-semibold group-hover:text-blue-700 transition-colors">
-                        {entry.description}
-                      </td>
-                      <td className="px-6 py-4 text-right font-medium">
-                        {entry.debit > 0 ? (
-                          <span className="text-emerald-700 bg-emerald-50 px-2 py-1 rounded text-xs font-bold">+ {entry.debit.toLocaleString()}</span>
-                        ) : <span className="text-slate-300">-</span>}
-                      </td>
-                      <td className="px-6 py-4 text-right font-medium">
-                        {entry.credit > 0 ? (
-                          <span className="text-rose-700 bg-rose-50 px-2 py-1 rounded text-xs font-bold">- {entry.credit.toLocaleString()}</span>
-                        ) : <span className="text-slate-300">-</span>}
-                      </td>
-                      <td className="px-6 py-4 text-right font-mono font-bold text-slate-700 bg-slate-50/50">
-                        {entry.balance.toLocaleString()}
-                      </td>
-                      <td className="px-6 py-4 text-center no-print">
-                        <button
-                          onClick={() => handleDelete(entry.transactionId)}
-                          className="text-slate-300 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
-                          title="Delete Transaction"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -844,13 +845,11 @@ const BankBookView = () => {
 
             {/* Action Button */}
             <button
-              onClick={handleBankSave}
-              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex justify-center items-center transform active:scale-[0.98] mt-2 group"
+               onClick={handleBankSave}
+               className="erp-button erp-button-primary w-full py-4 text-xs md:text-sm active:scale-95 shadow-lg shadow-primary/20 mt-4"
             >
-              <span className="bg-white/10 p-1.5 rounded-lg mr-3 group-hover:bg-white/20 transition-colors">
-                <Save size={18} />
-              </span>
-              POST TRANSACTION
+               <Save size={20} className="mr-2" />
+               CONFIRM TRANSFER
             </button>
           </div>
         </div>

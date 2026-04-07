@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-   Plus, Search, Users, FileText, Trash2, Save, X, Edit2, ChevronDown, Calendar, FileBox, Printer, BarChart3, Filter, ArrowRight, FileCheck, Eye, MessageCircle, AlertTriangle, ShieldAlert, Info, Download, Upload
+   Plus, Search, Users, FileText, Trash2, Save, X, Edit2, ChevronDown, Calendar, FileBox, Printer, BarChart3, Filter, ArrowRight, FileCheck, Eye, MessageCircle, AlertTriangle, ShieldAlert, Info, Download, Upload, Home, Settings, ShoppingCart
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -61,12 +61,12 @@ const Sales: React.FC<SalesProps> = ({ type, initialTab, initialPartnerId, initi
    return (
       <div className="h-full flex flex-col space-y-6">
          {/* Dynamic Header - Tabs Removed */}
-         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print border-b border-slate-200 pb-4">
-            <div>
-               <h2 className="text-3xl font-heading font-extrabold text-slate-800 tracking-tight flex items-center">
+         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print border-b border-slate-200 pb-4 md:pb-6">
+            <div className="max-w-full overflow-hidden">
+               <h2 className="text-xl md:text-3xl font-heading font-extrabold text-slate-800 tracking-tight flex items-center truncate">
                   {title}
                </h2>
-               <p className="text-slate-500 font-medium text-sm mt-1">
+               <p className="text-slate-500 font-medium text-[10px] md:text-sm mt-0.5 md:mt-1 truncate">
                   {subtitle}
                </p>
             </div>
@@ -317,9 +317,9 @@ const PartnerForm = ({ type, editId, onCancel, onSuccess, setIsDirty }: any) => 
             </div>
          </div>
 
-         <div className="flex justify-end gap-3 mt-8">
-            <button onClick={() => { setIsDirty(false); onCancel(); }} className="px-5 py-2.5 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
-            <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg shadow-blue-600/20 transition-all">Save {isCustomer ? 'Customer' : 'Supplier'}</button>
+         <div className="flex flex-wrap justify-end gap-2 md:gap-3 mt-8">
+            <button onClick={() => { setIsDirty(false); onCancel(); }} className="erp-button erp-button-outline px-4 md:px-6 py-2 md:py-2.5 text-xs md:text-sm">Cancel</button>
+            <button onClick={handleSave} className="erp-button erp-button-primary px-6 md:px-10 py-2.5 md:py-3 text-xs md:text-sm active:scale-95">Save {isCustomer ? 'Customer' : 'Supplier'}</button>
          </div>
       </div>
    );
@@ -452,8 +452,8 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    return view === 'LIST' ? (
       // ... existing list code ...
       <div className="space-y-4">
-         <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
-            <div className="relative w-72">
+         <div className="flex flex-col md:flex-row md:items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print gap-4">
+            <div className="relative w-full md:w-72">
                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                <input
                   type="text"
@@ -463,33 +463,44 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                   onChange={(e) => setSearchTerm(e.target.value)}
                />
             </div>
-            <div className="flex space-x-2">
-               <button onClick={handleDownloadTemplate} className="bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center transition-colors">
-                  <Download size={18} className="mr-2" /> Template
+            <div className="flex items-center justify-end gap-2 w-full md:w-auto mt-4 md:mt-0">
+               <button 
+                  onClick={handleDownloadTemplate} 
+                  className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-white/40 hover:bg-white/80 backdrop-blur-md border border-slate-200 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 group text-slate-600 hover:text-slate-900 shrink-0"
+               >
+                  <Download size={14} className="group-hover:translate-y-0.5 transition-transform" />
+                  <span className="hidden sm:inline">Template</span>
                </button>
-               <label className="cursor-pointer bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center transition-colors">
-                  <Upload size={18} className="mr-2" /> Upload
+               <label 
+                  className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-white/40 hover:bg-white/80 backdrop-blur-md border border-slate-200 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 group cursor-pointer text-slate-600 hover:text-slate-900 shrink-0"
+               >
+                  <Upload size={14} className="group-hover:translate-y-[-2px] transition-transform" />
+                  <span className="hidden sm:inline">Upload</span>
                   <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleFileUpload} />
                </label>
-               <button onClick={handleCreate} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-blue-600/20 flex items-center transition-transform active:scale-95">
-                  <Plus size={18} className="mr-2" /> Add {isSales ? 'Customer' : 'Supplier'}
+               <button 
+                  onClick={handleCreate} 
+                  className="h-9 px-5 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-[#9146ff] !text-white rounded-full shadow-lg shadow-[#9146ff]/30 hover:shadow-[#9146ff]/50 hover:-translate-y-0.5 active:scale-95 transition-all group overflow-hidden shrink-0"
+               >
+                  <Plus size={16} className="group-hover:rotate-90 transition-transform duration-500" />
+                  <span>New {isSales ? 'Customer' : 'Supplier'}</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 -translate-x-[100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
                </button>
             </div>
          </div>
 
-         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="overflow-x-auto">
-               <table className="w-full text-left min-w-[800px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
-                     <tr>
-                        <th className="px-6 py-4">{isSales ? 'Business Name' : 'Supplier Name'}</th>
-                        <th className="px-6 py-4">Owner Name</th>
-                        <th className="px-6 py-4">Phone</th>
-                        <th className="px-6 py-4">City</th>
-                        <th className="px-6 py-4 text-right">Balance</th>
-                        <th className="px-6 py-4 text-center">Action</th>
-                     </tr>
-                  </thead>
+         <div className="erp-table-wrapper">
+            <table className="erp-table">
+               <thead>
+                  <tr>
+                     <th>{isSales ? 'Business Name' : 'Supplier Name'}</th>
+                     <th>Owner Name</th>
+                     <th>Phone</th>
+                     <th>City</th>
+                     <th className="text-right">Balance</th>
+                     <th className="text-center">Action</th>
+                  </tr>
+               </thead>
                   <tbody className="divide-y divide-slate-100">
                      {filteredPartners.length === 0 ? (
                         <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-400 italic">No partners found.</td></tr>
@@ -521,8 +532,7 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                </table>
             </div>
          </div>
-      </div>
-   ) : (
+      ) : (
       <PartnerForm type={partnerType} editId={editingId} onCancel={() => { setIsDirty(false); setView('LIST'); }} onSuccess={handleSuccess} setIsDirty={setIsDirty} />
    );
 };
@@ -654,16 +664,16 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                      </div>
                   </div>
-                  <button onClick={() => handleGenerate()} className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-md transition-colors">
+                  <button onClick={() => handleGenerate()} className="bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white p-2.5 rounded-full shadow-[0_4px_10px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95">
                      <Search size={20} />
                   </button>
                   {generated && (
                      <div className="flex space-x-2">
-                        <button onClick={() => window.print()} className="bg-slate-800 hover:bg-slate-900 text-white p-2 rounded-lg shadow-md transition-colors" title="Print Report">
+                        <button onClick={() => window.print()} className="bg-[#7c3aed] text-white p-2.5 rounded-full shadow-[0_4px_15px_rgba(124,58,237,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95" title="Print Report">
                            <Printer size={20} />
                         </button>
                         {selectedPartner !== 'ALL' && (
-                           <button onClick={handleWhatsAppShare} className="bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg shadow-md transition-colors" title="Send via WhatsApp">
+                           <button onClick={handleWhatsAppShare} className="bg-green-500 text-white p-2.5 rounded-full shadow-lg shadow-green-200 transition-all transform hover:-translate-y-0.5 active:scale-95" title="Send via WhatsApp">
                               <MessageCircle size={20} />
                            </button>
                         )}
@@ -724,7 +734,7 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                      </div>
 
                      {/* Date Range Bar */}
-                     <div className="mt-8 flex justify-between items-center bg-slate-900 text-white px-6 py-3 rounded-lg print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
+                     <div className="mt-8 flex justify-between items-center bg-[#9146ff] !text-white px-6 py-3 rounded-full shadow-lg shadow-[#9146ff]/20 print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
                         <span className="text-xs font-bold uppercase tracking-widest opacity-80">Statement Period</span>
                         <span className="font-mono font-bold text-sm">
                            {new Date(fromDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -825,7 +835,7 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                               <tr>
                                  <td colSpan={6} className="h-8"></td>
                               </tr>
-                              <tr className="bg-slate-900 text-white text-base shadow-md">
+                              <tr className="bg-[#9146ff] !text-white text-base shadow-md">
                                  <td colSpan={3} className="py-5 px-6 font-bold text-right uppercase tracking-wider text-slate-300">Closing Balance</td>
                                  <td colSpan={3} className="py-5 px-6 font-bold font-mono text-right text-xl">
                                     Rs. {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -920,17 +930,17 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
                      <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">To</label>
                      <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
                   </div>
-                  <button onClick={handleGenerate} className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-md transition-colors">
+                  <button onClick={handleGenerate} className="bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white p-2.5 rounded-full shadow-[0_4px_10px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95">
                      <Search size={20} />
                   </button>
                   {generated && (
                      <div className="flex space-x-2">
-                        <button onClick={() => window.print()} className="bg-slate-800 hover:bg-slate-900 text-white p-2 rounded-lg shadow-md transition-colors">
+                        <button onClick={() => window.print()} className="bg-[#7c3aed] text-white p-2.5 rounded-full shadow-[0_4px_15px_rgba(124,58,237,0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95">
                            <Printer size={20} />
                         </button>
                         {/* Only show WhatsApp if a specific partner is selected */}
                         {selectedPartner && (
-                           <button onClick={handleWhatsAppShare} className="bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg shadow-md transition-colors" title="Send via WhatsApp">
+                           <button onClick={handleWhatsAppShare} className="bg-green-500 text-white p-2.5 rounded-full shadow-lg shadow-green-200 transition-all transform hover:-translate-y-0.5 active:scale-95" title="Send via WhatsApp">
                               <MessageCircle size={20} />
                            </button>
                         )}
@@ -978,7 +988,7 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
                      </div>
 
                      {/* Date Range Bar */}
-                     <div className="mt-8 flex justify-between items-center bg-slate-900 text-white px-6 py-3 rounded-lg print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
+                     <div className="mt-8 flex justify-between items-center bg-[#9146ff] !text-white px-6 py-3 rounded-full shadow-lg shadow-[#9146ff]/20 print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
                         <span className="text-xs font-bold uppercase tracking-widest opacity-80">Report Period</span>
                         <span className="font-mono font-bold text-sm">
                            {new Date(fromDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1159,8 +1169,8 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    return view === 'LIST' ? (
       // ... existing list code ...
       <div className="space-y-4">
-         <div className="flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print gap-4">
-            <div className="flex flex-1 items-center gap-4 w-full">
+         <div className="flex flex-col md:flex-row md:items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print gap-4">
+            <div className="flex flex-col md:flex-row flex-1 items-stretch md:items-center gap-3 w-full">
                <div className="relative w-full md:w-72">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                   <input
@@ -1171,42 +1181,45 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                      onChange={(e) => setSearchTerm(e.target.value)}
                   />
                </div>
-               <div className="flex items-center gap-2">
+               <div className="flex items-center gap-2 justify-between">
                   <input
                      type="date"
                      value={fromDate}
                      onChange={e => { setFromDate(e.target.value); setCurrentPage(1); }}
-                     className="bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                     className="flex-1 bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
                   />
-                  <span className="text-slate-400 font-bold text-xs">to</span>
+                  <span className="text-slate-400 font-bold text-xs uppercase">to</span>
                   <input
                      type="date"
                      value={toDate}
                      onChange={e => { setToDate(e.target.value); setCurrentPage(1); }}
-                     className="bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
+                     className="flex-1 bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
             </div>
-            <button onClick={handleCreate} className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-blue-600/20 flex items-center justify-center transition-transform active:scale-95">
-               <Plus size={18} className="mr-2" /> New {getLabel()}
+            <button 
+               onClick={handleCreate} 
+               className="h-10 px-6 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-[#9146ff] !text-white rounded-full shadow-lg shadow-[#9146ff]/30 hover:shadow-[#9146ff]/40 hover:-translate-y-0.5 active:scale-95 transition-all group overflow-hidden shrink-0"
+            >
+               <Plus size={18} className="group-hover:rotate-180 transition-transform duration-700" />
+               <span>New {getLabel()}</span>
+               <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 -translate-x-[100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
             </button>
          </div>
 
-         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="overflow-x-auto">
-               <table className="w-full text-left">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
-                     <tr>
-                        <th className="px-6 py-4">Ref No</th>
-                        <th className="px-6 py-4">Date</th>
-                        <th className="px-6 py-4">{isSales || isQuotation ? 'Customer' : 'Supplier'}</th>
-                        <th className="px-6 py-4 text-center">Total Qty</th>
-                        <th className="px-6 py-4 text-right">Amount</th>
-                        <th className="px-6 py-4 text-center">Status</th>
-                        <th className="px-6 py-4 text-center no-print">Action</th>
-                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
+         <div className="erp-table-wrapper">
+            <table className="erp-table">
+               <thead>
+                  <tr>
+                     <th>Ref No</th>
+                     <th>Date</th>
+                     <th>{isSales || isQuotation ? 'Customer' : 'Supplier'}</th>
+                     <th className="text-right">Total Amount</th>
+                     <th className="text-center">Status</th>
+                     <th className="text-center no-print">Actions</th>
+                  </tr>
+               </thead>
+               <tbody className="divide-y divide-slate-100">
                      {isLoading ? (
                         <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400 italic">Loading records...</td></tr>
                      ) : filteredInvoices.length === 0 ? (
@@ -1280,7 +1293,7 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                   <button
                      disabled={currentPage === 1}
                      onClick={() => setCurrentPage(prev => prev - 1)}
-                     className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-blue-50 disabled:opacity-50 transition-colors"
+                     className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-extrabold text-slate-600 hover:bg-violet-50 disabled:opacity-50 transition-all shadow-sm active:scale-95"
                   >
                      Previous
                   </button>
@@ -1291,7 +1304,7 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                            <button
                               key={pageNum}
                               onClick={() => setCurrentPage(pageNum)}
-                              className={`w-10 h-10 rounded-lg text-sm font-bold transition-all ${currentPage === pageNum ? 'bg-blue-600 text-white shadow-lg' : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50'}`}
+                              className={`w-10 h-10 rounded-full text-sm font-extrabold transition-all transform active:scale-90 ${currentPage === pageNum ? 'bg-[#9146ff] text-white shadow-[0_4px_15px_rgba(145, 70, 255, 0.4)]' : 'bg-white border border-slate-200 text-slate-600 hover:bg-violet-50'}`}
                            >
                               {pageNum}
                            </button>
@@ -1301,22 +1314,21 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                   <button
                      disabled={currentPage === totalPages || totalPages === 0}
                      onClick={() => setCurrentPage(prev => prev + 1)}
-                     className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-blue-50 disabled:opacity-50 transition-colors"
+                     className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-extrabold text-slate-600 hover:bg-violet-50 disabled:opacity-50 transition-all shadow-sm active:scale-95"
                   >
                      Next
                   </button>
                </div>
             </div>
          </div>
-      </div>
-   ) : (
+      ) : (
       <InvoiceForm type={type} editId={editingId} onCancel={() => { setIsDirty(false); setView('LIST'); }} onSuccess={handleSuccess} readOnly={readOnlyMode} setIsDirty={setIsDirty} />
    );
 };
 
 // ... (ProductSelect and InvoiceForm remain unchanged, skipped for brevity)
 // Custom Product Select Component
-const ProductSelect = ({ products, value, onChange, disabled }: { products: Product[], value: string, onChange: (val: string) => void, disabled?: boolean }) => {
+const ProductSelect = ({ products, value, onChange, disabled, compact }: { products: Product[], value: string, onChange: (val: string) => void, disabled?: boolean, compact?: boolean }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
    const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
@@ -1388,63 +1400,212 @@ const ProductSelect = ({ products, value, onChange, disabled }: { products: Prod
 
    return (
       <div className="relative w-full h-full" ref={wrapperRef}>
-         <input
-            ref={inputRef}
-            type="text"
-            className={`excel-input w-full h-10 px-4 bg-transparent outline-none font-medium text-slate-700 placeholder-slate-400 ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
-            placeholder={disabled ? '' : "Select Item..."}
-            value={isOpen ? searchTerm : (selectedProduct?.name || '')}
-            onChange={e => {
-               if (disabled) return;
-               setSearchTerm(e.target.value);
-               if (!isOpen) handleOpen();
-            }}
-            onClick={handleOpen}
-            onFocus={handleOpen}
-            readOnly={disabled}
-         />
+          <input
+             ref={inputRef}
+             type="text"
+             className={`excel-input w-full ${compact ? 'h-8 px-2 text-[10px]' : 'h-10 px-4 text-sm'} bg-transparent border-none outline-none font-black text-slate-700 placeholder-slate-400 ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
+             placeholder={disabled ? '' : (compact ? "Pick..." : "Choose an item...")}
+             value={isOpen ? searchTerm : (selectedProduct?.name || '')}
+             onChange={e => {
+                if (disabled) return;
+                setSearchTerm(e.target.value);
+                if (!isOpen) handleOpen();
+             }}
+             onFocus={handleOpen}
+             readOnly={disabled}
+          />
 
          {!isOpen && !value && !disabled && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
 
          {isOpen && createPortal(
             <div
                ref={dropdownRef}
-               className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100"
+               className="fixed bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-lg shadow-xl max-h-72 flex flex-col overflow-hidden z-[9999]"
                style={{
                   top: coords.top - window.scrollY, // Adjust for fixed positioning logic
                   left: coords.left,
                   width: coords.width
                }}
             >
-               <div className="sticky top-0 bg-slate-50 px-3 py-2 border-b border-slate-100 text-[10px] font-bold text-slate-500 flex justify-between uppercase tracking-wide">
+               <div className="sticky top-0 bg-slate-100 dark:bg-neutral-800 px-4 py-2 border-b border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-600 dark:text-slate-300 flex justify-between uppercase">
                   <span>Item Details</span>
                   <span>Stock</span>
                </div>
-               {filtered.length > 0 ? filtered.map(p => (
-                  <div
-                     key={p.id}
-                     className="px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors"
-                     onMouseDown={(e) => {
-                        e.preventDefault(); // Prevent input blur
-                        onChange(p.id);
-                        setIsOpen(false);
-                        setSearchTerm(p.name);
-                     }}
-                  >
-                     <div className="flex flex-col">
-                        <span className="font-bold text-slate-700">{p.name}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">{p.sku} • {p.brand}</span>
+               <div className="overflow-y-auto flex-1">
+                  {filtered.length > 0 ? filtered.map(p => (
+                     <div
+                        key={p.id}
+                        className="px-4 py-3 text-sm cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30 border-b border-slate-100 dark:border-neutral-800 last:border-0 flex justify-between items-center transition-colors"
+                        onMouseDown={(e) => {
+                           e.preventDefault(); // Prevent input blur
+                           onChange(p.id);
+                           setIsOpen(false);
+                           setSearchTerm(p.name);
+                        }}
+                     >
+                        <div className="flex flex-col">
+                           <span className="font-bold text-slate-800 dark:text-slate-100">{p.name}</span>
+                           <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">{p.sku} • {p.brand}</span>
+                        </div>
+                        <span className={`text-xs font-bold px-2.5 py-1 ${p.stockQuantity > 0 ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-400' : 'text-red-700 bg-red-50 dark:bg-red-900/30 dark:text-red-400'} rounded`}>
+                           {p.stockQuantity}
+                        </span>
                      </div>
-                     <span className={`text-xs font-bold px-2 py-0.5 rounded ${p.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
-                        {p.stockQuantity}
-                     </span>
-                  </div>
-               )) : (
-                  <div className="p-3 text-xs text-slate-400 text-center italic">No items found</div>
-               )}
+                  )) : (
+                     <div className="p-4 text-center text-slate-500 text-sm font-semibold">No items matched</div>
+                  )}
+               </div>
             </div>,
             document.body
          )}
+      </div>
+   );
+};
+
+const MobileInvoiceItemCard = ({
+   item,
+   index,
+   products,
+   readOnly,
+   onUpdate,
+   onRemove,
+   isSales,
+   isQuotation
+}: any) => {
+   const [isExpanded, setIsExpanded] = useState(false);
+   const product = products.find((p: any) => p.id === item.productId);
+
+   const FieldRow = ({ label, value, colorClass }: { label: string, value: any, colorClass?: string }) => (
+      <div className="flex justify-between items-center py-3 border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors px-1">
+         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</span>
+         <span className={`text-xs font-black ${colorClass || 'text-slate-800'} font-mono`}>{value || '-'}</span>
+      </div>
+   );
+
+   const EditRow = ({ label, field, type = "number", placeholder }: { label: string, field: string, type?: string, placeholder?: string }) => (
+      <div className="flex flex-col space-y-1.5 py-3 border-b border-slate-50 last:border-0">
+         <div className="flex justify-between items-center px-1">
+             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</label>
+             {field === 'quantity' && <span className="text-[9px] font-bold text-slate-400 opacity-50 uppercase tracking-tighter">Adjust Amount</span>}
+         </div>
+         <input
+            disabled={readOnly}
+            type={type}
+            className="erp-input h-11 text-xs font-black shadow-inner focus:ring-4 focus:ring-primary/20 transition-all text-right"
+            value={item[field] || ''}
+            placeholder={placeholder || "0"}
+            onChange={e => onUpdate(index, field, e.target.value)}
+         />
+      </div>
+   );
+
+   return (
+      <div className="erp-card bg-white p-0 overflow-hidden relative shadow-md mb-4 border border-slate-200 animate-in fade-in slide-in-from-bottom-2 duration-300">
+         {/* Collapsed Header (Summary) */}
+         <div
+            onClick={() => setIsExpanded(!isExpanded)}
+            className={`p-5 cursor-pointer flex justify-between items-center transition-all ${isExpanded ? 'bg-slate-900 ring-2 ring-inset ring-primary/20' : 'bg-white hover:bg-slate-50'}`}
+         >
+            <div className="flex-1 min-w-0 pr-4">
+               <div className="flex items-center gap-2 mb-1.5">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                     <span className="text-[10px] font-black text-primary uppercase">#{index + 1}</span>
+                  </div>
+                  <h4 className={`text-sm font-black truncate leading-tight ${isExpanded ? '!text-white' : 'text-slate-800'}`}>
+                     {item.productName || 'Select Product...'}
+                  </h4>
+               </div>
+               <div className="flex gap-4 items-center">
+                  <div className="flex items-center gap-1.5">
+                     <span className={`text-[9px] font-bold uppercase tracking-widest ${isExpanded ? 'text-slate-500' : 'text-slate-400'}`}>Qty</span>
+                     <span className={`text-sm font-black ${isExpanded ? 'text-white' : 'text-slate-900'}`}>{item.quantity || 0}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                     <span className={`text-[9px] font-bold uppercase tracking-widest ${isExpanded ? 'text-slate-500' : 'text-slate-400'}`}>Total</span>
+                     <span className={`text-sm font-black ${isExpanded ? 'text-primary' : 'text-blue-600'}`}>Rs. {(item.grossAmount || 0).toLocaleString()}</span>
+                  </div>
+               </div>
+            </div>
+            <div className="flex items-center gap-2">
+               {!readOnly && (
+                  <button
+                     onClick={(e) => { e.stopPropagation(); onRemove(index); }}
+                     className="p-2.5 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+                  >
+                     <Trash2 size={16} strokeWidth={2.5} />
+                  </button>
+               )}
+               <div className={`transition-all duration-500 p-1.5 rounded-full ${isExpanded ? 'rotate-180 bg-primary/10' : 'rotate-0 bg-slate-100 text-slate-400'}`}>
+                  <ChevronDown size={20} className={isExpanded ? 'text-primary' : ''} />
+               </div>
+            </div>
+         </div>
+
+         {/* Expanded Details Section (Z-Breakdown) */}
+         <div className={`transition-all duration-500 ease-in-out overflow-hidden ${isExpanded ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className="p-6 space-y-6 bg-white border-t border-slate-100">
+               {/* Product Selection */}
+               {!readOnly && (
+                  <div className="space-y-1.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 shadow-inner">
+                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Item Specification</label>
+                     <ProductSelect
+                        products={products}
+                        value={item.productId || ''}
+                        onChange={(val) => onUpdate(index, 'productId', val)}
+                        disabled={readOnly}
+                     />
+                  </div>
+               )}
+
+               {/* READ ONLY METADATA (Brand, Config, Weight, Stock) */}
+               <div className="grid grid-cols-1 gap-1">
+                  <FieldRow label="Brand Name" value={item.brand} />
+                  <FieldRow label="Configuration / Plates" value={item.plates || "Standard"} />
+                  <FieldRow label="Weight Per Unit (KG)" value={item.itemWeight ? `${item.itemWeight} KG` : '0 KG'} />
+                  <FieldRow
+                     label="Current Active Stock"
+                     value={product ? product.stockQuantity : 'N/A'}
+                     colorClass={product?.stockQuantity > 10 ? 'text-emerald-600' : 'text-rose-600 animate-pulse'}
+                  />
+               </div>
+
+               {/* EDITABLE FIELDS (Qty, Disc%, Price) */}
+               <div className="grid grid-cols-1 gap-2 bg-slate-50 p-6 rounded-3xl border border-slate-100 shadow-inner">
+                  <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                     <div className="w-1 h-3 bg-primary rounded-full"></div>
+                     Financial Parameters
+                  </h5>
+                  <EditRow label="Input Quantity" field="quantity" placeholder="Units" />
+                  <EditRow label="Unit Price / Rate" field="rate" placeholder="0.00" />
+                  <EditRow label="Adjustment / Discount %" field="discountPercent" placeholder="0%" />
+               </div>
+
+               {/* VALUATION BREAKDOWN (Summary) */}
+               <div className="bg-slate-900 text-white p-6 rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+                  {/* Decorative Gradient Overlay */}
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-[60px] pointer-events-none group-hover:bg-primary/20 transition-all"></div>
+
+                  <div className="space-y-4 relative z-10">
+                     <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                        <span>Pre-Valuation Gross</span>
+                        <span className="font-mono text-slate-400">PKR {((item.quantity || 0) * (item.rate || 0)).toLocaleString()}</span>
+                     </div>
+                     <div className="flex justify-between items-end pt-2 border-t border-slate-800">
+                        <div className="flex flex-col">
+                           <span className="text-[9px] font-black text-primary/80 uppercase tracking-widest leading-tight">Net Settlement Amount</span>
+                           <span className="text-[8px] font-bold text-slate-500 italic mt-0.5">Weighted Final Calculation</span>
+                        </div>
+                        <div className="text-right">
+                           <span className="text-[9px] font-black text-slate-500 mr-1.5 opacity-50">PKR</span>
+                           <span className="text-3xl font-black text-white font-mono tracking-tighter leading-none">
+                              {(item.grossAmount || 0).toLocaleString()}
+                           </span>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
       </div>
    );
 };
@@ -1821,7 +1982,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
    }
 
    return (
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-200px)] print:h-auto print:overflow-visible print:shadow-none print:border-none">
+      <div className="bg-[#EBE6F5] md:bg-[#EAE4F5] rounded-2xl md:rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-white/60 flex flex-col h-auto md:h-[calc(100vh-200px)] min-h-[calc(100vh-140px)] md:min-h-0 print:h-auto print:overflow-visible print:shadow-none print:border-none uppercase-labels">
 
          {/* PRINT ONLY HEADER */}
          <div className="print-only p-8 pb-0">
@@ -1845,218 +2006,293 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
             </div>
          </div>
 
-         {/* 1. DOCUMENT HEADER (Screen Only) */}
-         <div className="bg-slate-50 border-b border-slate-200 p-3 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 no-print">
-            <div className="md:col-span-2 space-y-3 md:space-y-4">
-               {/* Partner Select */}
-               <div className="relative group">
-                  <div className="flex justify-between items-center mb-1">
-                     <label className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wide">
-                        {isSales || isQuotation ? 'Bill To Customer' : 'Supplier'}
-                     </label>
-                     {/* CURRENT BALANCE DISPLAY */}
-                     {header.partnerId && (
-                        <span className={`text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded border shadow-sm ${currentBalance > 0 ? 'bg-red-50 text-red-600 border-red-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
-                           Bal: {currentBalance.toLocaleString()} {currentBalance > 0 ? 'Dr' : 'Cr'}
-                        </span>
-                     )}
+         {/* 1. DOCUMENT HEADER (Mockup Refined) */}
+         <div className="p-4 md:p-8 no-print space-y-4 max-w-lg mx-auto lg:max-w-none">
+            {/* Header Icons & Title */}
+            <div className="flex justify-between items-center lg:hidden mb-4 pt-2">
+               <button onClick={onCancel} className="w-10 h-10 rounded-full bg-[#EAE8F2] flex items-center justify-center text-slate-600 active:scale-95 transition-all border border-white/50 shadow-sm">
+                  <ArrowRight className="rotate-180" size={20} />
+               </button>
+               <div className="text-center">
+                  <h2 className="text-[22px] font-black text-slate-800 leading-tight tracking-tight">{getDocTitle()}</h2>
+                  <p className="text-xs font-medium text-slate-500 mt-1">Create and manage {isSales ? 'customer ' : ''}invoices</p>
+               </div>
+               <button className="w-10 h-10 rounded-full bg-[#EAE8F2] flex items-center justify-center text-slate-600 active:scale-95 transition-all border border-white/50 shadow-sm">
+                  <Users size={20} />
+               </button>
+            </div>
+
+            {/* Partner Details Card */}
+            <div className="bg-white/70 backdrop-blur-md border border-white opacity-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5 lg:bg-transparent lg:shadow-none lg:border-none lg:p-0 transition-all">
+               <label className="text-[15px] font-bold text-slate-900 mb-3 block lg:hidden">Partner Details</label>
+               
+               {/* Desktop only label */}
+               <div className="hidden lg:flex justify-between items-center px-1 mb-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isSales || isQuotation ? 'Partner Details (Customer)' : 'Partner Details (Supplier)'}</label>
+                  {header.partnerId && (
+                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border shadow-sm ${currentBalance > 0 ? 'bg-red-50 text-red-600 border-red-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                        Bal: {currentBalance.toLocaleString()} {currentBalance > 0 ? 'Dr' : 'Cr'}
+                     </span>
+                  )}
+               </div>
+
+               <div className="relative flex items-center bg-white rounded-full p-1.5 pr-4 shadow-sm border border-slate-100/50">
+                  <div className="w-10 h-10 rounded-full bg-[#EAE8F2] flex items-center justify-center flex-shrink-0 lg:hidden">
+                     <Users className="text-slate-600" size={18} />
                   </div>
-                  <div className="relative">
-                     <select
-                        disabled={readOnly}
-                        className={`w-full appearance-none bg-white border border-slate-300 rounded-xl px-3 py-2 md:px-4 md:py-3 pr-10 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow ${readOnly ? 'bg-slate-50 text-slate-500 cursor-default' : ''}`}
-                        value={header.partnerId}
-                        onChange={(e) => {
-                           setHeader({ ...header, partnerId: e.target.value });
-                           setCurrentBalance(getPartnerBalance(e.target.value));
-                        }}
-                     >
-                        <option value="">-- Select Partner --</option>
-                        {partners.map(p => (
-                           <option key={p.id} value={p.id} disabled={p.status === 'INACTIVE'}>
-                              {p.name} {p.status === 'INACTIVE' ? '(Inactive)' : ''}
-                           </option>
-                        ))}
-                     </select>
-                     {!readOnly && <ChevronDown className="absolute right-3 top-2.5 md:top-3.5 text-slate-400 pointer-events-none" size={16} />}
+                  <select
+                     disabled={readOnly}
+                     className="flex-1 text-[15px] font-medium h-10 bg-transparent appearance-none focus:outline-none px-3 text-slate-800"
+                     value={header.partnerId}
+                     onChange={e => {
+                        setHeader({ ...header, partnerId: e.target.value });
+                        setCurrentBalance(getPartnerBalance(e.target.value));
+                     }}
+                  >
+                     <option value="">Choose a contact...</option>
+                     {partners.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </select>
+                  <div className="pointer-events-none flex items-center gap-2">
+                      <Search className="text-slate-400 hidden lg:block" size={18} />
+                      <div className="w-[1px] h-4 bg-slate-200 hidden lg:block"></div>
+                      <ChevronDown className="text-slate-400" size={18} />
                   </div>
                </div>
             </div>
 
-            <div className="space-y-3 md:space-y-4">
-               <div className="grid grid-cols-2 gap-3 md:gap-4">
-                  <div>
-                     <label className="text-[10px] md:text-xs font-bold text-slate-500 uppercase mb-1 block tracking-wide">Date</label>
+            {/* Document Details Card (Mobile Only Section) */}
+            <div className="bg-white/70 backdrop-blur-md border border-white opacity-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5 lg:hidden space-y-4">
+               <label className="text-[15px] font-bold text-slate-900 block">Document Details</label>
+               
+               <div className="space-y-1.5">
+                  <span className="text-[13px] font-medium text-slate-700 block">Reference / Internal Note</span>
+                  <input
+                     disabled={readOnly}
+                     type="text"
+                     className="w-full text-[15px] h-12 rounded-full px-5 bg-white border border-slate-100/50 shadow-sm focus:outline-none placeholder-slate-400 font-medium"
+                     placeholder="Optional notes..."
+                     value={header.narration}
+                     onChange={e => setHeader({ ...header, narration: e.target.value })}
+                  />
+               </div>
+
+               <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5 relative">
+                     <span className="text-[13px] font-medium text-slate-700 block">Document Date</span>
                      <input
                         disabled={readOnly}
                         type="date"
-                        className={`w-full bg-white border border-slate-300 rounded-xl px-2 py-2 md:px-3 md:py-3 text-xs md:text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none ${readOnly ? 'bg-slate-50 text-slate-500 cursor-default' : ''}`}
+                        className="w-full text-[15px] font-medium h-12 rounded-full px-4 pr-10 bg-white border border-slate-100/50 shadow-sm focus:outline-none text-slate-800 appearance-none"
                         value={header.date}
                         onChange={e => setHeader({ ...header, date: e.target.value })}
                      />
+                     <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={18} />
                   </div>
-                  <div>
-                     <label className="text-[10px] md:text-xs font-bold text-slate-500 uppercase mb-1 block tracking-wide">Mode</label>
-                     <select
-                        disabled={readOnly}
-                        className={`w-full bg-white border border-slate-300 rounded-xl px-2 py-2 md:px-3 md:py-3 text-xs md:text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none ${readOnly ? 'bg-slate-50 text-slate-500 cursor-default' : ''}`}
-                        value={header.paymentMode}
-                        onChange={e => setHeader({ ...header, paymentMode: e.target.value as 'CASH' | 'CREDIT' })}
-                     >
-                        <option value="CREDIT">Credit</option>
-                        <option value="CASH">Cash</option>
-                     </select>
-                  </div>
-               </div>
-
-               <div className="hidden md:block">
-                  <label className="text-xs font-bold text-slate-500 uppercase mb-1.5 block tracking-wide">{isQuotation ? 'Valid Until' : 'Due Date'}</label>
-                  <div className="relative">
+                  <div className="space-y-1.5 relative">
+                     <span className="text-[13px] font-medium text-slate-700 block">Maturity Date</span>
                      <input
                         disabled={readOnly}
                         type="date"
-                        className={`w-full bg-white border border-slate-300 rounded-xl px-4 py-3 font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none ${readOnly ? 'bg-slate-50 text-slate-500 cursor-default' : ''}`}
+                        className="w-full text-[15px] font-medium h-12 rounded-full px-4 pr-10 bg-white border border-slate-100/50 shadow-sm focus:outline-none text-slate-800 appearance-none"
                         value={header.dueDate}
                         onChange={e => setHeader({ ...header, dueDate: e.target.value })}
                      />
-                     {!readOnly && <Calendar className="absolute right-3 top-3.5 text-slate-400 pointer-events-none" size={16} />}
+                     <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={18} />
                   </div>
+               </div>
+
+               <div className="pt-2 border-t border-slate-200/50">
+                  <label className="text-[15px] font-bold text-slate-900 block pt-1 mb-1">Payment Protocol</label>
+                  <div
+                     className="flex justify-between items-center cursor-pointer active:scale-98 transition-all px-1"
+                     onClick={() => !readOnly && setHeader({ ...header, paymentMode: header.paymentMode === 'CREDIT' ? 'CASH' : 'CREDIT' })}
+                  >
+                     <span className="text-[16px] font-bold text-[#A171EE]">
+                        {header.paymentMode === 'CREDIT' ? 'Digital Credit' : 'Liquid Cash'}
+                     </span>
+                     <ChevronDown className="text-[#A171EE]" size={20} />
+                  </div>
+               </div>
+            </div>
+
+            {/* Desktop Only Header Group */}
+            <div className="hidden lg:grid grid-cols-4 gap-4 mt-2 mb-2 p-4 bg-slate-50 dark:bg-neutral-800/50 rounded-xl border border-slate-200 dark:border-neutral-700">
+               <div>
+                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Document Date</label>
+                  <input
+                     disabled={readOnly}
+                     type="date"
+                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
+                     value={header.date}
+                     onChange={e => setHeader({ ...header, date: e.target.value })}
+                  />
+               </div>
+               <div>
+                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Payment Mode</label>
+                  <select
+                     disabled={readOnly}
+                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all appearance-none text-slate-800 dark:text-white"
+                     value={header.paymentMode}
+                     onChange={e => setHeader({ ...header, paymentMode: e.target.value as 'CASH' | 'CREDIT' })}
+                  >
+                     <option value="CREDIT">CREDIT</option>
+                     <option value="CASH">CASH</option>
+                  </select>
+               </div>
+               <div>
+                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Due Date</label>
+                  <input
+                     disabled={readOnly}
+                     type="date"
+                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
+                     value={header.dueDate}
+                     onChange={e => setHeader({ ...header, dueDate: e.target.value })}
+                  />
+               </div>
+               <div>
+                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Reference</label>
+                  <input
+                     disabled={readOnly}
+                     type="text"
+                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
+                     placeholder="Notes..."
+                     value={header.narration}
+                     onChange={e => setHeader({ ...header, narration: e.target.value })}
+                  />
                </div>
             </div>
          </div>
 
          {/* 2. EXCEL GRID / MOBILE CARDS */}
-         <div ref={tableContainerRef} className="flex-1 overflow-auto bg-white relative print:overflow-visible print:h-auto custom-scrollbar border-b border-slate-100">
+         <div ref={tableContainerRef} className="flex-1 bg-white relative print:overflow-visible print:h-auto custom-scrollbar border-b border-slate-100">
+            {/* MOBILE COMPACT VIEW (Mockup Specific) */}
+            <div className="lg:hidden px-4 md:px-8 space-y-4 max-w-lg mx-auto mt-4">
+               <div className="bg-white/70 backdrop-blur-md border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] overflow-hidden">
+                  <div className="p-5 pb-0 flex justify-between items-center mb-0">
+                     <h3 className="text-[16px] font-bold text-slate-900 leading-none">Invoice Items</h3>
+                     <ShoppingCart size={20} className="text-slate-700" strokeWidth={2} />
+                  </div>
 
-            {/* MOBILE CARD VIEW (Shown on screens smaller than lg) */}
-            <div className="lg:hidden space-y-4 p-4 bg-slate-50/30">
-               {rows.map((row, i) => {
-                  const product = products.find(p => p.id === row.productId);
-                  return (
-                     <div key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4 relative animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        {!readOnly && (
-                           <button
-                              onClick={() => removeRow(i)}
-                              className="absolute top-2 right-2 text-slate-300 hover:text-red-500 p-2"
-                           >
-                              <Trash2 size={18} />
-                           </button>
-                        )}
+                  {/* COMPACT TABLE VIEW */}
+                  {/* COMPACT CARD VIEW (Editable Fields) */}
+                  <div className="mt-4 pb-2 w-full shrink-0 flex flex-col gap-3 px-4">
+                     {rows.length === 0 && (
+                        <div className="py-6 text-center text-slate-400 italic text-[13px]">No items added yet.</div>
+                     )}
+                     {rows.map((row, i) => {
+                        const product = products.find(p => p.id === row.productId);
+                        return (
+                           <div key={i} className="flex flex-col bg-white border border-slate-100 shadow-sm rounded-2xl p-3 relative group">
+                              {!readOnly && (
+                                 <button onClick={() => removeRow(i)} className="absolute -top-2 -right-2 w-6 h-6 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 z-10">
+                                    <Trash2 size={12} />
+                                 </button>
+                              )}
+                              {/* Metadata small boxes on top */}
+                              <div className="flex flex-wrap gap-1.5 mb-2">
+                                 <span className="bg-[#EBE2FB]/50 text-slate-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-center min-w-[36px]">Brand: {row.brand || '--'}</span>
+                                 <span className="bg-[#EBE2FB]/50 text-slate-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-center min-w-[36px]">Plts: {row.plates || '0'}</span>
+                                 <span className="bg-[#EBE2FB]/50 text-slate-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-center min-w-[36px]">Wt: {row.itemWeight ? `${row.itemWeight}K` : '0K'}</span>
+                                 <span className="bg-[#EBE2FB]/50 text-slate-600 text-[9px] font-bold px-1.5 py-0.5 rounded text-center min-w-[36px]">Stk: {product?.stockQuantity || '0'}</span>
+                              </div>
 
-                        <div className="space-y-1">
-                           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Item Details</label>
-                           <div className="bg-slate-50 rounded-lg p-1 border border-slate-100">
-                              <ProductSelect
-                                 products={products}
-                                 value={row.productId || ''}
-                                 onChange={(val) => updateRow(i, 'productId', val)}
-                                 disabled={readOnly}
-                              />
-                           </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Brand</label>
-                              <div className="text-sm font-bold text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 min-h-[38px]">
-                                 {row.brand || '-'}
+                              {/* Main Editable Fields */}
+                              <div className="flex gap-1.5 items-end mb-1">
+                                 <div className="w-[38%] flex flex-col gap-1">
+                                    <label className="text-[10px] font-bold text-slate-900 border-b border-[#A171EE]/30 pb-0.5 tracking-tight px-1">Select Item</label>
+                                    <div className="h-8 bg-slate-50 border border-slate-100 shadow-inner rounded-md flex items-center px-1 overflow-hidden w-full">
+                                       <select
+                                          className="text-[11px] font-bold bg-transparent appearance-none w-full focus:outline-none text-slate-800 truncate"
+                                          disabled={readOnly}
+                                          value={row.productId || ''}
+                                          onChange={(e) => updateRow(i, 'productId', e.target.value)}
+                                       >
+                                          <option value="">Item...</option>
+                                          {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                                       </select>
+                                    </div>
+                                 </div>
+                                 <div className="flex-1 flex flex-col gap-1">
+                                    <label className="text-[10px] font-bold text-slate-900 border-b border-[#A171EE]/30 pb-0.5 tracking-tight text-center px-1">Qty</label>
+                                    <div className="h-8 bg-slate-50 border border-slate-100 shadow-inner rounded-md flex items-center justify-center overflow-hidden w-full">
+                                       <input
+                                          disabled={readOnly}
+                                          type="number"
+                                          className="w-full bg-transparent text-[11px] font-bold text-center focus:outline-none p-0"
+                                          value={row.quantity || ''}
+                                          onChange={e => updateRow(i, 'quantity', e.target.value)}
+                                          placeholder="1"
+                                       />
+                                    </div>
+                                 </div>
+                                 <div className="flex-1 flex flex-col gap-1">
+                                    <label className="text-[10px] font-bold text-slate-900 border-b border-[#A171EE]/30 pb-0.5 tracking-tight text-center px-1">Disc%</label>
+                                    <div className="h-8 bg-slate-50 border border-slate-100 shadow-inner rounded-md flex items-center justify-center overflow-hidden w-full">
+                                       <input
+                                          disabled={readOnly}
+                                          type="number"
+                                          className="w-full bg-transparent text-[11px] font-bold text-center text-[#A171EE] focus:outline-none p-0"
+                                          value={row.discountPercent || ''}
+                                          onChange={e => updateRow(i, 'discountPercent', e.target.value)}
+                                          placeholder="0"
+                                       />
+                                    </div>
+                                 </div>
+                                 <div className="flex-1 flex flex-col gap-1">
+                                    <label className="text-[10px] font-bold text-slate-900 border-b border-[#A171EE]/30 pb-0.5 tracking-tight text-center px-1">Price</label>
+                                    <div className="h-8 bg-slate-50 border border-slate-100 shadow-inner rounded-md flex items-center justify-center overflow-hidden w-full">
+                                       <input
+                                          disabled={readOnly}
+                                          type="number"
+                                          className="w-full bg-transparent text-[11px] font-bold text-center focus:outline-none p-0"
+                                          value={row.rate || ''}
+                                          onChange={e => updateRow(i, 'rate', e.target.value)}
+                                          placeholder="0"
+                                       />
+                                    </div>
+                                 </div>
+                              </div>
+                              
+                              {/* Total Output */}
+                              <div className="pt-2 border-t border-slate-100/60 mt-2 flex justify-between items-center px-1">
+                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
+                                 <span className="text-[14px] font-black text-[#A171EE]">Rs. {(row.grossAmount || 0).toLocaleString()}</span>
                               </div>
                            </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plates</label>
-                              <input
-                                 disabled={readOnly}
-                                 type="text"
-                                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500 text-center"
-                                 value={row.plates || ''}
-                                 placeholder="-"
-                                 onChange={e => updateRow(i, 'plates', e.target.value)}
-                              />
-                           </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Weight</label>
-                              <div className="text-sm font-bold text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-right min-h-[38px]">
-                                 {row.itemWeight ? row.itemWeight + ' kg' : '-'}
-                              </div>
-                           </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Stock</label>
-                              <div className={`text-sm font-bold p-2 rounded-lg border border-slate-100 text-center min-h-[38px] ${product && product.stockQuantity > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                                 {product ? product.stockQuantity : '-'}
-                              </div>
-                           </div>
-                        </div>
+                        );
+                     })}
+                  </div>
 
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Qty</label>
-                              <input
-                                 disabled={readOnly}
-                                 type="number"
-                                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500"
-                                 value={row.quantity || ''}
-                                 placeholder="0"
-                                 onChange={e => updateRow(i, 'quantity', e.target.value)}
-                              />
-                           </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Disc%</label>
-                              <input
-                                 disabled={readOnly}
-                                 type="number"
-                                 className="w-full bg-blue-50/30 border border-blue-100 rounded-lg p-2 text-sm font-bold text-blue-700 outline-none focus:ring-2 focus:ring-blue-500"
-                                 value={row.discountPercent || ''}
-                                 placeholder="0"
-                                 onChange={e => updateRow(i, 'discountPercent', e.target.value)}
-                              />
-                           </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rate (Price)</label>
-                              <input
-                                 disabled={readOnly}
-                                 type="number"
-                                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500 text-right"
-                                 value={row.rate || ''}
-                                 placeholder="0"
-                                 onChange={e => updateRow(i, 'rate', e.target.value)}
-                              />
-                           </div>
-                           <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</label>
-                              <div className="w-full bg-slate-900 text-white rounded-lg p-2 text-sm font-bold text-center border border-slate-800 min-h-[38px]">
-                                 {(row.grossAmount || 0).toLocaleString()}
-                              </div>
-                           </div>
-                        </div>
+                  {/* Add Line Button */}
+                  {!readOnly && (
+                     <div className="flex justify-center mt-3 mb-6 relative z-10 px-5">
+                        <button 
+                           onClick={addRow} 
+                           className="h-[42px] px-6 bg-[#9146ff] rounded-full text-white font-semibold text-[16px] shadow-[0_4px_15px_-3px_rgba(145, 70, 255, 0.6)] flex items-center justify-center gap-2 active:scale-95 transition-all w-36"
+                        >
+                           <Plus size={18} strokeWidth={2.5} />
+                           <span>Add Line</span>
+                        </button>
                      </div>
-                  );
-               })}
-
-               {!readOnly && (
-                  <button
-                     onClick={addRow}
-                     className="w-full py-4 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 font-bold hover:border-blue-400 hover:text-blue-500 transition-all flex items-center justify-center gap-2"
-                  >
-                     <Plus size={20} /> Add Another Item
-                  </button>
-               )}
+                  )}
+               </div>
             </div>
 
             {/* DESKTOP TABLE VIEW (Shown on lg and up) */}
-            <div className="hidden lg:block min-w-[1250px]">
+            <div className="hidden lg:block min-w-[1250px] overflow-auto max-h-full">
                <table className="w-full text-left border-collapse table-fixed">
-                  <thead className="sticky top-0 bg-slate-100 z-20 shadow-sm">
+                  <thead className="sticky top-0 z-20 bg-slate-200 dark:bg-neutral-800 shadow-sm border-b border-slate-300 dark:border-neutral-700">
                      <tr>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-12 text-center">#</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-[350px]">Item Details</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-28">Brand</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-24 text-center">Plates</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-28 text-right">Weight</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-24 text-right">Stock</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-28 text-right">Qty</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-24 text-right">Disc %</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-32 text-right">Price</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-500 uppercase border-r border-slate-200 w-44 text-right">Total</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-12 text-center border-r border-slate-300/50 dark:border-neutral-700/50">#</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-[350px] border-r border-slate-300/50 dark:border-neutral-700/50">Item Details</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-28 border-r border-slate-300/50 dark:border-neutral-700/50">Brand</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-24 text-center border-r border-slate-300/50 dark:border-neutral-700/50">Plates</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-28 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Weight</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-24 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Stock</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-28 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Qty</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-24 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Disc %</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-32 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Price</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-44 text-right">Total</th>
                         <th className="py-3 px-4 w-12 text-center print-hide"></th>
                      </tr>
                   </thead>
@@ -2065,8 +2301,8 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                         const product = products.find(p => p.id === row.productId);
                         return (
                            <tr key={i} className="group hover:bg-blue-50/10 transition-colors">
-                              <td className="py-2 px-4 text-center text-xs text-slate-400 font-mono border-r border-slate-100">{i + 1}</td>
-                              <td className="p-0 border-r border-slate-100">
+                              <td className="py-3 px-4 text-center text-[11px] text-slate-400 font-mono font-bold tracking-widest">{i + 1}</td>
+                              <td className="p-0">
                                  <ProductSelect
                                     products={products}
                                     value={row.productId || ''}
@@ -2074,61 +2310,61 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                     disabled={readOnly}
                                  />
                               </td>
-                              <td className="p-0 border-r border-slate-100 bg-slate-50/30">
+                              <td className="p-0 bg-slate-50/30 dark:bg-neutral-800/20">
                                  <input
                                     readOnly
                                     type="text"
-                                    className="excel-input w-full h-10 px-4 bg-transparent outline-none text-xs font-semibold text-slate-500"
+                                    className="excel-input w-full h-12 px-4 bg-transparent outline-none text-xs font-bold text-slate-500 dark:text-slate-400"
                                     value={row.brand || ''}
                                     placeholder="-"
                                  />
                               </td>
-                              <td className="p-0 border-r border-slate-100">
+                              <td className="p-0">
                                  <input
                                     disabled={readOnly}
                                     type="text"
-                                    className="excel-input w-full h-10 px-4 text-center bg-transparent outline-none font-mono text-slate-600 text-xs"
+                                    className="excel-input w-full h-12 px-4 text-center bg-transparent outline-none font-mono text-slate-600 dark:text-slate-300 font-bold text-xs"
                                     value={row.plates || ''}
                                     onChange={e => updateRow(i, 'plates', e.target.value)}
                                     placeholder="-"
                                  />
                               </td>
-                              <td className="py-2 px-4 text-right text-xs text-slate-500 border-r border-slate-100">
+                              <td className="py-3 px-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400">
                                  {row.itemWeight ? row.itemWeight + ' kg' : '-'}
                               </td>
-                              <td className="py-2 px-4 text-right text-xs font-mono font-bold text-slate-500 border-r border-slate-100 bg-slate-50/30">
+                              <td className="py-3 px-4 text-right text-xs font-mono font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-neutral-800/20">
                                  {product ? product.stockQuantity : '-'}
                               </td>
-                              <td className="p-0 border-r border-slate-100">
+                              <td className="p-0">
                                  <input
                                     disabled={readOnly}
                                     type="number"
-                                    className={`excel-input w-full h-10 px-4 text-right bg-transparent outline-none font-mono text-slate-700 font-bold ${readOnly ? 'cursor-default' : ''}`}
+                                    className={`excel-input w-full h-12 px-4 text-right bg-transparent outline-none font-mono text-slate-800 dark:text-white font-black ${readOnly ? 'cursor-default' : ''}`}
                                     value={row.quantity || ''}
                                     placeholder="0"
                                     onChange={e => updateRow(i, 'quantity', e.target.value)}
                                  />
                               </td>
-                              <td className="p-0 border-r border-slate-100 bg-blue-50/20">
+                              <td className="p-0 bg-blue-50/20 dark:bg-blue-900/10">
                                  <input
                                     disabled={readOnly}
                                     type="number"
-                                    className={`excel-input w-full h-10 px-4 text-right bg-transparent outline-none font-mono text-blue-700 font-medium ${readOnly ? 'cursor-default' : ''}`}
+                                    className={`excel-input w-full h-12 px-4 text-right bg-transparent outline-none font-mono text-blue-700 dark:text-blue-400 font-bold ${readOnly ? 'cursor-default' : ''}`}
                                     value={row.discountPercent || ''}
                                     placeholder="0"
                                     onChange={e => updateRow(i, 'discountPercent', e.target.value)}
                                  />
                               </td>
-                              <td className="p-0 border-r border-slate-100">
+                              <td className="p-0">
                                  <input
                                     disabled={readOnly}
                                     type="number"
-                                    className={`excel-input w-full h-10 px-4 text-right bg-transparent outline-none font-mono text-slate-700 ${readOnly ? 'cursor-default' : ''}`}
+                                    className={`excel-input w-full h-12 px-4 text-right bg-transparent outline-none font-mono text-slate-800 dark:text-white font-black ${readOnly ? 'cursor-default' : ''}`}
                                     value={row.rate || ''}
                                     onChange={e => updateRow(i, 'rate', e.target.value)}
                                  />
                               </td>
-                              <td className="py-2 px-4 text-right font-bold text-slate-800 border-r border-slate-100 bg-slate-50/50">
+                              <td className="py-3 px-4 text-right font-black text-slate-800 dark:text-white bg-slate-50/50 dark:bg-neutral-800/40">
                                  {(row.grossAmount || 0).toLocaleString()}
                               </td>
                               <td className="py-2 px-2 text-center print-hide">
@@ -2151,71 +2387,126 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
             </div>
          </div>
 
-         {/* 3. FOOTER TOTALS */}
-         <div className="bg-slate-50 border-t border-slate-200 p-6 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] z-20">
-            <div className="flex flex-col md:flex-row justify-between items-end gap-6">
-               <div className="w-full md:w-1/2">
-                  <textarea
-                     disabled={readOnly}
-                     className={`w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none ${readOnly ? 'bg-slate-50 text-slate-500 cursor-default' : ''}`}
-                     rows={2}
-                     placeholder="Notes or payment instructions..."
-                     value={header.narration}
-                     onChange={e => setHeader({ ...header, narration: e.target.value })}
-                  />
-               </div>
-               <div className="w-full md:w-auto min-w-[300px] space-y-3">
-                  <div className="flex justify-between items-center text-sm text-slate-500">
-                     <span>Total Items</span>
-                     <span className="font-mono">{totalQuantity} Units</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm text-slate-500 border-b border-slate-200 pb-2">
-                     <span>Total Weight</span>
-                     <span className="font-mono">{totalWeight.toFixed(1)} Kg</span>
-                  </div>
+         {/* 3. FOOTER TOTALS / SUMMARY (Mobile Optimized) */}
+         <div className="lg:hidden px-4 md:px-8 space-y-4 pb-[104px] pt-4 max-w-lg mx-auto">
+            {/* Payment Instructions Card */}
+            <div className="bg-white/70 backdrop-blur-md border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5">
+               <label className="text-[15px] font-bold text-slate-900 block mb-3">Payment Instructions</label>
+               <textarea
+                  disabled={readOnly}
+                  rows={2}
+                  className="w-full bg-white border border-slate-100/50 shadow-sm rounded-3xl p-4 text-[15px] font-medium text-slate-800 placeholder-slate-400 focus:outline-none resize-none"
+                  placeholder="Notes or payment instructions..."
+                  value={header.narration}
+                  onChange={e => setHeader({ ...header, narration: e.target.value })}
+               ></textarea>
+            </div>
 
-                  {header.partnerId && (
-                     <div className="flex justify-between items-center px-4 py-2.5 bg-blue-50/50 rounded-lg border border-blue-100/50 transition-all">
-                        <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">Previous Balance</span>
-                        <div className="text-right">
-                           <span className="font-mono font-bold text-blue-800">
-                              Rs. {Math.abs(currentBalance).toLocaleString()}
-                           </span>
-                           <span className="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-blue-200 text-blue-600 uppercase">
-                              {currentBalance >= 0 ? 'Dr' : 'Cr'}
-                           </span>
-                        </div>
+            {/* Summary Card (High Performance Design) */}
+            <div className="bg-white/70 backdrop-blur-md border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5">
+               <label className="text-[17px] font-bold text-slate-900 block mb-3">Summary</label>
+               
+               <div className="flex justify-between items-end">
+                  <div className="space-y-1">
+                     <span className="text-[15px] font-medium text-slate-800 block">Total Items: {totalQuantity} Units</span>
+                     <span className="text-[15px] font-medium text-slate-800 block">Total Weight: {totalWeight.toFixed(1)} Kg</span>
+                  </div>
+                  <div className="text-right">
+                     <span className="text-[15px] font-medium text-slate-800 block mb-1 leading-none">Grand Total:</span>
+                     <div className="flex items-baseline justify-end">
+                        <span className="text-3xl font-black text-[#A171EE] leading-none">Rs. {totalAmount.toLocaleString()}</span>
                      </div>
-                  )}
-
-                  <div className="flex justify-between items-center">
-                     <span className="text-base font-bold text-slate-800">Grand Total</span>
-                     <span className="text-3xl font-extrabold text-blue-600 tracking-tight">Rs. {totalAmount.toLocaleString()}</span>
-                  </div>
-
-                  {/* ACTIONS - HIDDEN IN PRINT */}
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-2 no-print">
-                     <button onClick={onCancel} className="py-3 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-white hover:shadow-sm transition-all">{readOnly ? 'Close' : 'Cancel'}</button>
-                     <button onClick={handlePrintPDF} className="py-3 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-white hover:shadow-sm transition-all flex justify-center items-center" title="Print">
-                        <Printer size={18} />
-                     </button>
-                     <button onClick={handleDownloadPDF} className="py-3 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-white hover:shadow-sm transition-all flex justify-center items-center" title="Download PDF">
-                        <Download size={18} />
-                     </button>
-                     <button onClick={handleWhatsAppShare} className="py-3 rounded-xl bg-green-600 text-white font-bold hover:bg-green-700 transition-all flex justify-center items-center" title="Send WhatsApp">
-                        <MessageCircle size={18} />
-                     </button>
-                     {!readOnly && (
-                        <button onClick={handleSave} className="py-3 rounded-xl bg-blue-600 text-white font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98] transition-all flex justify-center items-center">
-                           <Save size={18} className="mr-2" />
-                           {isQuotation ? 'Save Quotation' : 'Save'}
-                        </button>
-                     )}
                   </div>
                </div>
             </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 no-print pt-2">
+               <button onClick={handleDownloadPDF} className="w-14 h-14 bg-white/70 border border-white shadow-sm rounded-[20px] flex items-center justify-center active:scale-95 transition-all text-slate-600">
+                  <Download size={24} />
+               </button>
+               <button onClick={handleWhatsAppShare} className="w-14 h-14 bg-white/70 border border-white shadow-sm rounded-[20px] flex items-center justify-center active:scale-95 transition-all text-[#A171EE]">
+                  <MessageCircle size={24} />
+               </button>
+               {!readOnly && (
+                  <button 
+                     onClick={handleSave} 
+                     disabled={rows.length === 0 || !header.partnerId}
+                     className="flex-1 bg-[#9146ff] rounded-[20px] active:scale-95 transition-all text-white font-bold text-[16px] flex items-center justify-center gap-2 shadow-[0_8px_20px_-5px_rgba(145, 70, 255, 0.6)] disabled:opacity-50 border-none"
+                  >
+                     <Save size={20} strokeWidth={2.5} />
+                     <span>Save Record</span>
+                  </button>
+               )}
+            </div>
          </div>
 
+         {/* Desktop Only Footer Totals */}
+         <div className="hidden lg:block bg-slate-100 dark:bg-neutral-900 border-t border-slate-200 dark:border-neutral-800 p-6 z-20 print-hide relative">
+            <div className="flex justify-between items-stretch gap-6 max-w-[1400px] mx-auto">
+                <div className="flex-1 flex flex-col">
+                   <label className="text-[12px] font-black text-slate-700 dark:text-slate-300 uppercase mb-2 pl-1">Notes & Instructions</label>
+                   <textarea
+                      disabled={readOnly}
+                      className="w-full flex-1 bg-white dark:bg-neutral-800 border border-slate-300 dark:border-neutral-700 rounded-lg p-4 text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"
+                      placeholder="Enter notes..."
+                      value={header.narration}
+                      onChange={e => setHeader({ ...header, narration: e.target.value })}
+                   />
+                </div>
+                <div className="w-[380px] bg-white dark:bg-neutral-800 rounded-lg p-6 shadow-md border border-slate-200 dark:border-neutral-700 flex flex-col justify-between">
+                   <div className="space-y-3">
+                      <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-neutral-700">
+                         <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Total Count</span>
+                         <span className="text-sm font-black text-slate-800 dark:text-white px-2 py-1 bg-slate-100 dark:bg-neutral-700 rounded-md">{totalQuantity} Units</span>
+                      </div>
+                      <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-neutral-700">
+                         <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Gross Weight</span>
+                         <span className="text-sm font-black text-slate-800 dark:text-white px-2 py-1 bg-slate-100 dark:bg-neutral-700 rounded-md">{(totalWeight || 0).toFixed(1)} Kg</span>
+                      </div>
+                   </div>
+                   <div className="mt-4 pt-2 flex justify-between items-end">
+                      <span className="text-xs font-black text-slate-500 uppercase">Grand Total</span>
+                      <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums leading-none">Rs. {totalAmount.toLocaleString()}</span>
+                   </div>
+                   <div className="flex gap-3 pt-6 mt-4 border-t border-slate-100 dark:border-neutral-700">
+                      <button onClick={onCancel} className="w-12 h-12 flex items-center justify-center bg-slate-100 dark:bg-neutral-700 rounded-lg hover:bg-slate-200 dark:hover:bg-neutral-600 text-slate-600 dark:text-slate-200 transition-all">
+                         <X size={24} />
+                      </button>
+                      {!readOnly && (
+                         <button onClick={handleSave} className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold uppercase rounded-lg text-sm shadow transition-all flex items-center justify-center gap-2">
+                            <Save size={18} /> Save Record
+                         </button>
+                      )}
+                      {readOnly && (
+                         <button onClick={handlePrintPDF} className="flex-1 h-12 bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 font-bold uppercase rounded-lg text-sm shadow transition-all flex items-center justify-center gap-2">
+                            <Download size={18} /> Print Record
+                         </button>
+                      )}
+                   </div>
+                </div>
+            </div>
+         </div>
+
+         {/* Mobile Bottom Navigation Layout (Mockup Match) */}
+         <div className="lg:hidden fixed bottom-0 left-0 right-0 h-[84px] bg-white rounded-t-[32px] border-t border-slate-100/50 flex items-center justify-around px-4 no-print pb-4 shadow-[0_-10px_30px_rgb(0,0,0,0.03)] z-[100]">
+            <button className="flex flex-col items-center justify-center gap-1 transition-all text-slate-500 active:scale-90 w-16 group" onClick={onCancel}>
+               <Home size={24} strokeWidth={1.5} className="group-hover:text-[#A171EE] transition-colors" />
+               <span className="text-[11px] font-medium group-hover:text-[#A171EE] transition-colors">Home</span>
+            </button>
+            <button className="flex flex-col items-center justify-center gap-1 transition-all text-[#A171EE] active:scale-90 w-16 border-b-2 border-[#A171EE] h-full pb-1 pt-3">
+               <FileText size={24} strokeWidth={2.5} />
+               <span className="text-[11px] font-bold">Invoices</span>
+            </button>
+            <button className="flex flex-col items-center justify-center gap-1 transition-all text-slate-500 active:scale-90 w-16 text-center group">
+               <Users size={24} strokeWidth={1.5} className="group-hover:text-[#A171EE] transition-colors" />
+               <span className="text-[11px] font-medium group-hover:text-[#A171EE] transition-colors">Customers</span>
+            </button>
+            <button className="flex flex-col items-center justify-center gap-1 transition-all text-slate-500 active:scale-90 w-16 text-center group">
+               <Settings size={24} strokeWidth={1.5} className="group-hover:text-[#A171EE] transition-colors" />
+               <span className="text-[11px] font-medium group-hover:text-[#A171EE] transition-colors">Settings</span>
+            </button>
+         </div>
       </div>
    );
 };

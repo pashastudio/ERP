@@ -104,22 +104,22 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
       <div className="bg-white dark:bg-slate-900 w-full h-full sm:w-[400px] sm:h-[600px] sm:rounded-2xl shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300">
         
         {/* Header */}
-        <div className="p-4 bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-between text-white shadow-md shrink-0">
+        <div className="p-4 bg-[#9146ff] flex items-center justify-between text-white shadow-md shrink-0">
           <div className="flex items-center gap-2">
-            <div className="bg-white/20 p-1.5 rounded-lg backdrop-blur-sm">
-                <Sparkles size={18} className="text-yellow-300" />
+            <div className="bg-black/10 p-1.5 rounded-lg backdrop-blur-sm group">
+                <Sparkles size={18} className="text-white group-hover:animate-pulse" />
             </div>
             <div>
-                <h3 className="font-bold text-sm">Pasha AI Assistant</h3>
-                <p className="text-[10px] text-blue-100 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h3 className="font-extrabold text-sm uppercase tracking-tight">Pasha AI Assistant</h3>
+                <p className="text-[9px] font-bold text-white/60 flex items-center gap-1 uppercase">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     Powered by Google Gemini
                 </p>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
+            className="p-1.5 hover:bg-black/10 rounded-lg transition-colors"
           >
             <X size={18} />
           </button>
@@ -140,29 +140,19 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                     >
 
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-
                         msg.role === 'assistant' 
-
-                          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg' 
-
+                          ? 'bg-[#9146ff] text-white shadow-lg' 
                           : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-
                       }`}>
-
                         {msg.role === 'assistant' ? <Bot size={16} /> : <User size={16} />}
-
                       </div>
 
                       
 
                       <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
-
                         msg.role === 'assistant'
-
-                          ? 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700 rounded-tl-none'
-
-                          : 'bg-blue-600 text-white rounded-tr-none'
-
+                          ? 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700 rounded-tl-none font-medium'
+                          : 'bg-[#9146ff] text-white rounded-tr-none font-bold'
                       }`}>
 
                          {msg.content.includes("connect to the internet") ? (
@@ -199,12 +189,9 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
 
                     <div className="pt-2 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-300">
 
-                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 ml-1 flex items-center gap-2">
-
-                         <Sparkles size={10} className="text-blue-500" />
-
+                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-1 flex items-center gap-2">
+                         <Sparkles size={10} className="text-[#9146ff]" />
                          Suggested Questions
-
                        </p>
 
                                       <div className="flex flex-col gap-2">
@@ -217,7 +204,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
 
                                             onClick={() => handleSendMessage(q)}
 
-                                            className="text-left px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-xl text-[11px] text-slate-600 dark:text-slate-300 transition-all hover:bg-blue-50 dark:hover:bg-blue-900/20 shadow-sm group"
+                                            className="text-left px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#9146ff] dark:hover:border-[#9146ff] rounded-xl text-[11px] text-slate-600 dark:text-slate-300 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm group"
 
                                           >
 
@@ -241,14 +228,14 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
 
         
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-lg">
+              <div className="w-8 h-8 rounded-full bg-[#9146ff] text-white flex items-center justify-center shadow-lg">
                 <Bot size={16} />
               </div>
               <div className="bg-white dark:bg-slate-800 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm border border-slate-100 dark:border-slate-700">
                 <div className="flex gap-1">
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></span>
+                  <span className="w-1.5 h-1.5 bg-[#9146ff] rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[#9146ff] rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[#9146ff] rounded-full animate-bounce"></span>
                 </div>
               </div>
             </div>
@@ -266,13 +253,13 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask me anything..."
-                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-xl pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder:text-slate-400"
+                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-xl pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#9146ff]/50 transition-all placeholder:text-slate-400"
                 disabled={isLoading}
              />
              <button 
                 onClick={handleSendMessage}
                 disabled={!inputValue.trim() || isLoading}
-                className="absolute right-2 p-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:hover:bg-blue-600"
+                className="absolute right-2 p-1.5 bg-[#9146ff] hover:bg-[#7c3ae2] text-white rounded-lg transition-colors disabled:opacity-50"
              >
                 {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
              </button>
