@@ -27,7 +27,8 @@ import {
   List,
   Printer,
   CheckCircle2,
-  Trash2
+  Trash2,
+  ArrowLeft
 } from 'lucide-react';
 import { useNotification } from '../contexts/NotificationContext';
 
@@ -47,8 +48,16 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
       {/* Header & Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
-        <div>
-          <div className="flex items-center space-x-3 mb-1">
+        <div className="flex items-center gap-3">
+          {/* MOBILE BACK BUTTON */}
+          <button 
+            onClick={() => (window as any).navigateTo('DASHBOARD')}
+            className="md:hidden w-10 h-10 flex items-center justify-center bg-white rounded-xl text-slate-600 shadow-sm active:scale-95 transition-all border border-slate-200"
+          >
+            <ArrowLeft size={20} strokeWidth={3} />
+          </button>
+
+          <div className="flex items-center space-x-3">
             <div className="bg-primary/10 p-2 rounded-xl text-primary shrink-0 shadow-sm">
               {activeTab === 'CASH' ? <Wallet size={24} /> : <Building2 size={24} />}
             </div>
@@ -56,12 +65,12 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
               {activeTab === 'CASH' ? 'Cash Book' : 'Bank Book'}
             </h2>
           </div>
-          <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-12">
-            {activeTab === 'CASH'
-              ? 'Manage daily cash transactions'
-              : 'Bank transfers & deposits'}
-          </p>
         </div>
+        <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-12 hidden md:block">
+          {activeTab === 'CASH'
+            ? 'Manage daily cash transactions'
+            : 'Bank transfers & deposits'}
+        </p>
 
         <div className="flex items-center space-x-3 w-full lg:w-auto">
           <button onClick={() => window.print()} className="hidden md:flex p-2 border bg-white rounded-lg hover:bg-gray-50 text-gray-600 shrink-0">

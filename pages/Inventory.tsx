@@ -21,8 +21,24 @@ const Inventory = ({ initialTab, initialFilter, initialEntityId, setIsDirty }: {
     else if (initialTab === 'BRANDS') setView('BRANDS');
     else if (initialTab === 'LEDGER') setView('LEDGER');
     else setView('LIST');
-    setIsDirty(false);
-  }, [initialTab]);
+  }, [initialTab, initialFilter]);
+
+  useEffect(() => {
+    const interceptor = () => {
+      if (view === 'FORM' || view === 'PRICE_FORM') {
+        setIsDirty(false);
+        setView('LIST');
+        return true;
+      }
+      return false;
+    };
+    (window as any).__erp_back_interceptor = interceptor;
+    return () => {
+      if ((window as any).__erp_back_interceptor === interceptor) {
+        (window as any).__erp_back_interceptor = undefined;
+      }
+    };
+  }, [view, setIsDirty]);
 
   const refreshList = () => {
     setProducts([...getProducts()]);
@@ -273,17 +289,26 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50/50">
+    <div className="flex flex-col h-full bg-slate-50/50 p-2 md:p-0">
 
       {/* Controls Header (No Print) */}
       <div className="p-4 mb-4 bg-white border border-slate-200 rounded-xl shadow-sm no-print flex flex-col md:flex-row justify-between items-center gap-4">
-        <div className="flex items-center space-x-4 w-full md:w-auto">
-          <button onClick={onBack} className="text-slate-400 hover:text-slate-600">
-            <ArrowLeft size={20} />
-          </button>
-          <h2 className="text-lg font-bold text-slate-800">Inventory Status Report</h2>
-        </div>
+        <div className="flex items-center gap-3 w-full md:w-auto">
+           {/* MOBILE BACK BUTTON */}
+           <button 
+             onClick={onBack}
+             className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all"
+           >
+             <ArrowLeft size={20} strokeWidth={3} />
+           </button>
 
+          <div className="flex items-center space-x-4">
+            <button onClick={onBack} className="hidden md:block text-slate-400 hover:text-slate-600">
+              <ArrowLeft size={20} strokeWidth={2.5} />
+            </button>
+            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Stock Report</h2>
+          </div>
+        </div>
         <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
@@ -352,93 +377,113 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
       </div>
 
       {/* Report Content */}
-      <div className="flex-1 overflow-auto">
-        <div className="bg-white max-w-5xl mx-auto shadow-lg border border-slate-200 print:shadow-none print:border-none print:w-full min-h-[800px] relative flex flex-col">
+      <div className="flex-1 overflow-auto p-2 md:p-0">
+        <div className="bg-white max-w-5xl mx-auto shadow-lg border border-slate-200 print:shadow-none print:border-none print:w-full min-h-screen md:min-h-[800px] relative flex flex-col rounded-2xl md:rounded-none overflow-hidden">
 
           {/* Report Header */}
-          <div className="p-8 pb-4 border-b border-slate-100">
-            <div className="flex justify-between items-start">
+          <div className="p-4 md:p-8 pb-4 border-b border-slate-100">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
               <div>
                 <img
                   src={company.logoUrl || "/logo.png"}
                   alt="Logo"
-                  className="h-12 mb-2 object-contain"
+                  className="h-8 md:h-12 mb-2 object-contain"
                   onError={(e: any) => e.target.style.display = 'none'}
                 />
-                <h1 className="text-xl font-bold text-slate-900">{company.name}</h1>
-                <div className="text-xs text-slate-500">{company.address}</div>
+                <h1 className="text-base md:text-xl font-bold text-slate-900">{company.name}</h1>
+                <div className="text-[10px] text-slate-500">{company.address}</div>
               </div>
-              <div className="text-right">
-                <h2 className="text-2xl font-bold text-slate-800 uppercase tracking-wide">Stock Valuation</h2>
-                <p className="text-slate-400 text-xs font-bold mt-1 uppercase">Generated: {new Date().toLocaleDateString()}</p>
+              <div className="text-left md:text-right">
+                <h2 className="text-lg md:text-2xl font-bold text-slate-800 uppercase tracking-wide">Stock Valuation</h2>
+                <p className="text-slate-400 text-[10px] font-bold mt-1 uppercase">Generated: {new Date().toLocaleDateString()}</p>
               </div>
             </div>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-3 gap-4 mt-6">
-              <div className="bg-blue-50 p-3 rounded-3xl border border-blue-100">
-                <div className="text-[10px] font-bold text-blue-500 uppercase">Total Items</div>
-                <div className="text-lg font-bold text-slate-800">{filtered.length}</div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4 mt-6">
+              <div className="bg-blue-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-blue-100">
+                <div className="text-[8px] md:text-[10px] font-bold text-blue-500 uppercase">Items</div>
+                <div className="text-sm md:text-lg font-bold text-slate-800">{filtered.length}</div>
               </div>
-              <div className="bg-emerald-50 p-3 rounded-3xl border border-emerald-100">
-                <div className="text-[10px] font-bold text-emerald-600 uppercase">Total Stock Value (Cost)</div>
-                <div className="text-lg font-bold text-slate-800">Rs. {totalCostValue.toLocaleString()}</div>
+              <div className="bg-emerald-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-emerald-100">
+                <div className="text-[8px] md:text-[10px] font-bold text-emerald-600 uppercase">Valuation (Cost)</div>
+                <div className="text-sm md:text-lg font-bold text-slate-800">Rs. {totalCostValue.toLocaleString()}</div>
               </div>
-              <div className="bg-indigo-50 p-3 rounded-3xl border border-indigo-100">
-                <div className="text-[10px] font-bold text-indigo-600 uppercase">Total Retail Value</div>
-                <div className="text-lg font-bold text-slate-800">Rs. {totalSalesValue.toLocaleString()}</div>
+              <div className="bg-indigo-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-indigo-100 col-span-2 md:col-span-1">
+                <div className="text-[8px] md:text-[10px] font-bold text-indigo-600 uppercase">Retail Value</div>
+                <div className="text-sm md:text-lg font-bold text-slate-800">Rs. {totalSalesValue.toLocaleString()}</div>
               </div>
             </div>
           </div>
 
-          {/* Table */}
+          {/* Table Container */}
           <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-sm border-collapse min-w-[800px]">
+            <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                  <th className="py-3 px-6 text-left w-24">Item Code</th>
-                  <th className="py-3 px-6 text-left">Item Name</th>
-                  <th className="py-3 px-6 text-left">Brand</th>
-                  <th className="py-3 px-6 text-right">Cost Price</th>
-                  <th className="py-3 px-6 text-right">Sale Price</th>
-                  <th className="py-3 px-6 text-center">Stock</th>
-                  <th className="py-3 px-6 text-right bg-slate-100">Total Value</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[7px] md:text-[10px] tracking-wider">
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-left">Code</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-left">Name</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-left hidden sm:table-cell">Brand</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-right">Cost</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-right">Sale</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-center">Stock</th>
+                  <th className="py-2 md:py-3 px-1 md:px-6 text-right bg-slate-100">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 text-[8px] md:text-sm">
                 {filtered.length === 0 ? (
                   <tr><td colSpan={7} className="py-12 text-center text-slate-400 italic">No items found matching criteria.</td></tr>
                 ) : (
-                  filtered.map((item, idx) => (
+                  filtered.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-6 font-mono text-xs font-bold text-slate-600">{item.sku}</td>
-                      <td className="py-3 px-6 font-medium text-slate-800">
-                        {item.name}
-                        <div className="text-[10px] text-slate-400 font-normal">{item.category}</div>
+                      <td className="py-2 md:py-3 px-1 md:px-6 font-mono font-bold text-slate-600">{item.sku}</td>
+                      <td className="py-2 md:py-3 px-1 md:px-6 font-medium text-slate-800">
+                        <div className="truncate max-w-[50px] md:max-w-none">{item.name}</div>
+                        <div className="text-[7px] text-slate-400 sm:hidden">{item.brand}</div>
                       </td>
-                      <td className="py-3 px-6 text-slate-600">{item.brand}</td>
-                      <td className="py-3 px-6 text-right font-mono text-slate-500">{item.purchasePrice.toLocaleString()}</td>
-                      <td className="py-3 px-6 text-right font-mono text-slate-500">{item.salesPrice.toLocaleString()}</td>
-                      <td className="py-3 px-6 text-center">
-                        <span className={`px-2 py-0.5 rounded text-xs font-bold ${item.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                      <td className="py-2 md:py-3 px-1 md:px-6 text-slate-600 hidden sm:table-cell">{item.brand}</td>
+                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-mono text-slate-500">{item.purchasePrice.toLocaleString()}</td>
+                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-mono text-slate-500">{item.salesPrice.toLocaleString()}</td>
+                      <td className="py-2 md:py-3 px-1 md:px-6 text-center">
+                        <span className={`px-1 py-0.5 rounded text-[8px] md:text-xs font-bold ${item.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                           {item.stockQuantity}
                         </span>
                       </td>
-                      <td className="py-3 px-6 text-right font-bold text-slate-900 font-mono bg-slate-50">
+                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-bold text-slate-900 font-mono bg-slate-50">
                         {(item.stockQuantity * item.purchasePrice).toLocaleString()}
                       </td>
                     </tr>
                   ))
                 )}
               </tbody>
-              <tfoot className="bg-slate-900 text-white border-t-2 border-slate-800 text-sm">
+              <tfoot className="bg-slate-900 text-white border-t-2 border-slate-800 text-[8px] md:text-sm">
                 <tr>
-                  <td colSpan={5} className="py-4 px-6 text-right font-bold uppercase tracking-wider text-slate-400">Inventory Totals</td>
-                  <td className="py-4 px-6 text-center font-bold">{totalStock} Units</td>
-                  <td className="py-4 px-6 text-right font-bold text-lg">Rs. {totalCostValue.toLocaleString()}</td>
+                  <td colSpan={2} className="py-3 px-1 md:px-6 text-right font-bold uppercase tracking-wider text-slate-400">Totals</td>
+                  <td className="hidden sm:table-cell"></td>
+                  <td className="hidden md:table-cell"></td>
+                  <td className="hidden md:table-cell"></td>
+                  <td className="py-3 px-1 md:px-6 text-center font-bold">{totalStock}</td>
+                  <td className="py-3 px-1 md:px-6 text-right font-bold text-[10px] md:text-lg text-primary">Rs. {totalCostValue.toLocaleString()}</td>
                 </tr>
               </tfoot>
             </table>
+          </div>
+
+          {/* Report Footer Summary */}
+          <div className="bg-slate-900 text-white p-4 md:p-6 mt-auto">
+             <div className="flex justify-between items-center">
+                <div className="hidden md:block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Inventory Cumulative Totals</div>
+                <div className="flex gap-4 md:gap-12 w-full md:w-auto justify-between md:justify-end">
+                   <div className="text-right">
+                      <div className="text-[8px] md:text-[10px] font-black text-slate-500 uppercase">Stock Count</div>
+                      <div className="text-sm md:text-xl font-black">{totalStock} Units</div>
+                   </div>
+                   <div className="text-right">
+                      <div className="text-[8px] md:text-[10px] font-black text-primary uppercase">Valuation (Cost)</div>
+                      <div className="text-sm md:text-xl font-black text-primary">Rs. {totalCostValue.toLocaleString()}</div>
+                   </div>
+                </div>
+             </div>
           </div>
 
           {/* Report Footer */}
@@ -477,6 +522,15 @@ const InventoryList = ({
   const hasLowStock = lowStockItems.length > 0;
 
   const { showNotification } = useNotification();
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [stockFilter, setStockFilter] = useState<'ALL' | 'LOW' | 'OUT' | 'NEGATIVE'>('ALL');
+
+  const toggleExpand = (id: string) => {
+    const next = new Set(expandedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setExpandedIds(next);
+  };
 
   const handleDownloadTemplate = () => {
     const headers = ["Item Code", "Item Name", "Item Series", "Company (Brand)", "Plates", "Sale Price", "Purchase Price", "Category", "Unit", "Item Weight", "Stock Quantity", "Retail Price", "Fix Price", "Description"];
@@ -579,6 +633,12 @@ const InventoryList = ({
     if (initialFilter === 'NEGATIVE' && p.stockQuantity >= 0) return false;
 
     const term = searchTerm.toLowerCase();
+    
+    // 2. Stock Filter
+    if (stockFilter === 'LOW' && p.stockQuantity > 10) return false;
+    if (stockFilter === 'OUT' && p.stockQuantity !== 0) return false;
+    if (stockFilter === 'NEGATIVE' && p.stockQuantity >= 0) return false;
+
     return (
       p.name.toLowerCase().includes(term) ||
       p.sku.toLowerCase().includes(term) ||
@@ -613,41 +673,49 @@ const InventoryList = ({
 
       {/* Header */}
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white border border-slate-200 rounded-3xl p-6 md:p-8 no-print gap-6 shadow-premium mb-8">
-        <div className="flex items-center space-x-5">
-          <div className="bg-slate-900 p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
-            <Package size={28} strokeWidth={2.5} />
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white border border-slate-200 rounded-3xl p-4 md:p-8 no-print gap-6 shadow-premium mb-8">
+        <div className="flex items-center space-x-3 md:space-x-5 w-full md:w-auto">
+          {/* MOBILE BACK BUTTON */}
+          <button 
+            onClick={() => (window as any).navigateTo('DASHBOARD')}
+            className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all"
+          >
+            <ArrowLeft size={20} strokeWidth={3} />
+          </button>
+
+          <div className="bg-slate-900 p-2.5 md:p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
+            <Package size={22} className="md:w-7 md:h-7" strokeWidth={2.5} />
           </div>
           <div>
-            <h2 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight leading-none">Inventory Vault</h2>
-            <p className="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Stock Intelligence & Product Assets</p>
+            <h2 className="text-lg md:text-3xl font-black text-slate-800 tracking-tight leading-none uppercase">Warehouse Matrix</h2>
+            <p className="hidden md:block text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Stock Intelligence & Product Assets</p>
           </div>
         </div>
         
         <div className="flex flex-wrap items-center justify-end gap-2 w-full lg:w-auto">
           <button 
             onClick={() => window.print()} 
-            className="h-10 w-10 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-400 hover:text-slate-900 hover:border-slate-300 hover:shadow-md transition-all active:scale-90 shadow-sm group"
+            className="h-9 w-9 flex items-center justify-center bg-white border border-slate-200 rounded-full text-slate-400 hover:text-slate-900 hover:border-slate-300 hover:shadow-md transition-all active:scale-90 shadow-sm group"
           >
-            <Printer size={18} className="group-hover:scale-110 transition-transform" />
+            <Printer size={16} className="group-hover:scale-110 transition-transform" />
           </button>
           
           <div className="flex items-center gap-2">
             <button 
               onClick={handleDownloadTemplate} 
-              className="h-10 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
+              className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
             >
               <Download size={14} strokeWidth={3} />
               <span className="hidden sm:inline">Template</span>
             </button>
-            <label className="h-10 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer text-slate-600 hover:text-slate-900">
+            <label className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer text-slate-600 hover:text-slate-900">
               <Upload size={14} strokeWidth={3} />
               <span className="hidden sm:inline">Upload</span>
               <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleFileUpload} />
             </label>
             <button
               onClick={onPriceFormClick}
-              className="h-10 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
+              className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
             >
               <Calculator size={14} strokeWidth={3} />
               <span className="hidden sm:inline">Matrix</span>
@@ -656,11 +724,11 @@ const InventoryList = ({
           
           <button
             onClick={onCreateClick}
-            className="h-10 px-6 bg-slate-900 text-white rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-slate-900/20 hover:shadow-slate-900/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2 group overflow-hidden relative"
+            className="h-9 px-6 bg-[#9146ff] text-white rounded-full text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-[#9146ff]/20 hover:shadow-[#9146ff]/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2 group overflow-hidden relative"
           >
             <Plus size={18} strokeWidth={3} className="group-hover:rotate-90 transition-transform duration-500" />
             <span>New Product</span>
-            <div className="absolute inset-x-0 bottom-0 h-[2px] bg-primary/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+            <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
           </button>
         </div>
       </div>
@@ -679,65 +747,58 @@ const InventoryList = ({
               onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
-          <div className="flex space-x-2 w-full md:w-auto justify-end">
-            <button className="p-2 border border-slate-200 rounded-full bg-white text-slate-500 hover:bg-slate-50 shadow-sm transition-all active:scale-90 shrink-0">
-              <Filter size={16} />
-            </button>
+          <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+             <div className="relative group">
+               <select 
+                 className="h-9 pl-10 pr-8 bg-white border border-slate-200 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer shadow-sm hover:bg-slate-50 transition-all font-mono py-0 leading-tight"
+                 value={stockFilter}
+                 onChange={(e) => setStockFilter(e.target.value as any)}
+               >
+                 <option value="ALL">All Products</option>
+                 <option value="LOW">Low Stock</option>
+                 <option value="OUT">Out of Stock</option>
+                 <option value="NEGATIVE">Negative Stock</option>
+               </select>
+               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-hover:text-indigo-500" size={14} />
+               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" size={12} />
+             </div>
           </div>
         </div>
 
         {/* Table */}
-        <div className="erp-table-wrapper flex-1 custom-scrollbar">
-          <table className="erp-table">
+        <div className="erp-table-wrapper flex-1 custom-scrollbar no-scroll-mobile">
+          <table className="erp-table min-w-full">
             <thead>
-              <tr>
-                <th>Item Code</th>
-                <th>Item Name</th>
-                <th>Series</th>
-                <th>Category</th>
-                <th>Brand</th>
-                <th className="text-right">Sale Price</th>
-                <th className="text-right">Stock</th>
-                <th className="text-center no-print">Actions</th>
+              <tr className="text-[7px] md:text-xs">
+                <th className="px-1 md:px-6">Code</th>
+                <th className="px-1 md:px-6">Name</th>
+                <th className="px-1 md:px-6 hidden sm:table-cell">Brand</th>
+                <th className="px-1 md:px-6 text-right">Cost</th>
+                <th className="px-1 md:px-6 text-right">Sale</th>
+                <th className="px-1 md:px-6 text-center">Stock</th>
+                <th className="px-1 md:px-6 text-center no-print">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-indigo-50/30 transition-colors group">
-                  <td className="px-6 py-4 text-sm font-mono font-medium text-indigo-600">{p.sku}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-800">
-                    {p.name}
-                    <div className="text-[10px] text-gray-400 font-normal">{p.description}</div>
+                <tr key={p.id} className="hover:bg-slate-50 transition-colors group border-b border-slate-100 text-[8px] md:text-sm">
+                  <td className="px-1 md:px-6 py-2 md:py-4 font-mono font-bold text-indigo-600 truncate max-w-[40px] md:max-w-none">{p.sku}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 font-medium text-gray-800">
+                    <div className="truncate max-w-[60px] md:max-w-none">{p.name}</div>
+                    <div className="text-[7px] text-gray-400 sm:hidden">{p.brand}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-600 font-bold">{p.series || '-'}</td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                      {p.category || '-'}
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-gray-600 hidden sm:table-cell">{p.brand || '-'}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-mono text-slate-500">{p.purchasePrice.toLocaleString()}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-medium text-gray-900">{p.salesPrice.toLocaleString()}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-center">
+                    <span className={`px-1 py-0.5 rounded-full text-[7px] md:text-xs font-bold ${p.stockQuantity < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                      {p.stockQuantity}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">{p.brand || '-'}</td>
-                  <td className="px-6 py-4 text-sm text-right font-medium text-gray-900">Rs. {p.salesPrice.toLocaleString()}</td>
-                  <td className="px-6 py-4 text-sm text-right">
-                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${p.stockQuantity < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                      {p.stockQuantity} {p.unit}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-center no-print">
-                    <div className="flex justify-center space-x-1">
-                      <button
-                        onClick={() => onEditClick(p)}
-                        className="text-gray-400 hover:text-indigo-600 p-2 rounded-full hover:bg-indigo-50 transition-colors"
-                        title="Edit Item"
-                      >
-                        <Edit2 size={16} />
-                      </button>
-                      <button
-                        onClick={() => onDeleteClick(p.id)}
-                        className="text-gray-400 hover:text-red-600 p-2 rounded-full hover:bg-red-50 transition-colors"
-                        title="Delete Item"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-center no-print">
+                    <div className="flex justify-center gap-0.5 md:gap-1">
+                      <button onClick={() => onEditClick(p)} className="text-gray-400 hover:text-indigo-600 p-1 rounded-full hover:bg-indigo-50 transition-colors"><Edit2 size={10} className="md:w-3.5 md:h-3.5" /></button>
+                      <button onClick={() => onDeleteClick(p.id)} className="text-gray-400 hover:text-red-600 p-1 rounded-full hover:bg-red-50 transition-colors"><Trash2 size={10} className="md:w-3.5 md:h-3.5" /></button>
                     </div>
                   </td>
                 </tr>
@@ -781,6 +842,12 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
     stockQuantity: 0,
     description: '',
     ...initialData
+  });
+
+  const [mobileSections, setMobileSections] = useState({
+    basic: true,
+    pricing: false,
+    stock: false
   });
 
   // FETCH BRANDS
@@ -843,28 +910,28 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
     <div className="flex flex-col h-full bg-slate-50">
 
       {/* Top Header Bar */}
-      <div className="bg-sky-50 border-b border-sky-100 px-6 py-4 flex justify-between items-center shadow-sm">
-        <div className="flex items-center">
-          <button onClick={onBack} className="mr-4 text-slate-500 hover:text-slate-700">
-            <ArrowLeft size={20} />
+      <div className="bg-sky-50 border-b border-sky-100 px-4 py-3 md:px-6 md:py-4 flex justify-between items-center shadow-sm sticky top-0 z-[50]">
+        <div className="flex items-center min-w-0">
+          <button onClick={onBack} className="mr-3 md:mr-4 text-slate-500 hover:text-slate-700 shrink-0">
+            <ArrowLeft size={18} />
           </button>
-          <div>
-            <h2 className="text-xl font-bold text-slate-800">{initialData ? 'Edit Item' : 'Create Item'}</h2>
-            <p className="text-xs text-slate-500 font-medium uppercase tracking-wide">Items – Primary Information</p>
+          <div className="truncate">
+            <h2 className="text-sm md:text-xl font-bold text-slate-800 truncate">{initialData ? 'Edit Item' : 'Create Item'}</h2>
+            <p className="text-[9px] md:text-xs text-slate-500 font-bold uppercase tracking-wide truncate">Primary Details</p>
           </div>
         </div>
         <div className="flex items-center gap-2 md:gap-3">
           <button
             onClick={onBack}
-            className="erp-button erp-button-outline px-4 md:px-5 py-2 text-xs md:text-sm"
+            className="erp-button erp-button-outline"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="erp-button erp-button-primary px-5 md:px-6 py-2 md:py-2.5 text-xs md:text-sm active:scale-95"
+            className="erp-button erp-button-primary"
           >
-            <Save size={16} className="mr-1.5 md:mr-2" />
+            <Save size={14} />
             {initialData ? 'Update' : 'Create'}
           </button>
         </div>
@@ -880,267 +947,279 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
             <h3 className="font-bold text-gray-700 text-sm uppercase">General Details</h3>
           </div>
 
-          <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="p-4 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            
+            {/* SECTION 1: BASIC INFO */}
+            <div className="bg-slate-50/50 md:bg-transparent p-4 md:p-0 rounded-2xl md:rounded-none">
+              <button 
+                onClick={() => setMobileSections(prev => ({ ...prev, basic: !prev.basic }))}
+                className="w-full flex md:hidden items-center justify-between mb-4"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                  <span className="text-xs font-black text-slate-800 uppercase tracking-widest">Primary Identity</span>
+                </div>
+                <ChevronDown size={18} className={`text-slate-400 transition-transform ${mobileSections.basic ? 'rotate-180' : ''}`} />
+              </button>
+              
+              <div className={`space-y-6 ${mobileSections.basic ? 'block' : 'hidden md:block'}`}>
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
+                    Item Code <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.sku}
+                    onChange={e => handleChange('sku', e.target.value)}
+                    className="erp-input text-sm font-medium"
+                    placeholder="BAT-001"
+                    autoFocus={!initialData}
+                  />
+                </div>
 
-            {/* COLUMN 1 */}
-            <div className="space-y-6">
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Item Code <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.sku}
-                  onChange={e => handleChange('sku', e.target.value)}
-                  className="erp-input text-sm font-medium"
-                  placeholder="BAT-001"
-                  autoFocus={!initialData}
-                />
-              </div>
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
+                    Item Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={e => handleChange('name', e.target.value)}
+                    className="erp-input text-sm font-medium"
+                    placeholder="N100 Plus"
+                  />
+                </div>
 
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Category
-                </label>
-                <div className="relative">
-                  <select
-                    value={form.category}
-                    onChange={e => handleChange('category', e.target.value)}
-                    className="erp-input text-sm bg-white appearance-none"
-                  >
-                    <option value="Car Battery">Car Battery</option>
-                    <option value="UPS Battery">UPS Battery</option>
-                    <option value="Solar Battery">Solar Battery</option>
-                    <option value="Inverter Battery">Inverter Battery</option>
-                  </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
-                    <Filter size={14} />
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
+                    Company (Brand) <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.brand}
+                      onChange={e => handleChange('brand', e.target.value)}
+                      className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all appearance-none"
+                    >
+                      <option value="" disabled>-- Select Brand --</option>
+                      {brands.length > 0 ? (
+                        brands.map(b => (
+                          <option key={b.id} value={b.name}>{b.name}</option>
+                        ))
+                      ) : (
+                        <option value="Local Brand">Local Brand (Default)</option>
+                      )}
+                    </select>
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+                      <ChevronDown size={14} />
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Sale Price <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">Rs.</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.salesPrice}
-                    onChange={e => handleChange('salesPrice', parseFloat(e.target.value))}
-                    className="erp-input pl-10 pr-3 py-2.5 text-sm font-bold"
-                  />
-                </div>
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Purchase Price <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">Rs.</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.purchasePrice}
-                    onChange={e => handleChange('purchasePrice', parseFloat(e.target.value))}
-                    className="erp-input pl-10 pr-3 py-2.5 text-sm font-bold"
-                  />
-                </div>
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Minimum Fix Price
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">Rs.</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.fixPrice}
-                    onChange={e => handleChange('fixPrice', parseFloat(e.target.value))}
-                    className="w-full border border-gray-300 rounded-3xl pl-8 pr-3 py-2.5 text-sm font-medium text-gray-800 focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-                  />
                 </div>
               </div>
             </div>
 
-            {/* COLUMN 2 */}
-            <div className="space-y-6">
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Item Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={e => handleChange('name', e.target.value)}
-                  className="erp-input text-sm font-medium"
-                  placeholder="N100 Plus"
-                />
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Item Series
-                </label>
-                <input
-                  type="text"
-                  value={form.series}
-                  onChange={e => handleChange('series', e.target.value)}
-                  className="erp-input text-sm font-medium placeholder:text-gray-300"
-                  placeholder="NS40 / N50"
-                />
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Plates
-                </label>
-                <input
-                  type="number"
-                  value={form.plates}
-                  onChange={e => handleChange('plates', e.target.value)}
-                  className="erp-input text-sm"
-                  placeholder="17"
-                />
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Retail Price (RP)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">Rs.</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.retailPrice}
-                    onChange={e => handleChange('retailPrice', parseFloat(e.target.value))}
-                    className="w-full border border-gray-300 rounded-3xl pl-8 pr-3 py-2.5 text-sm font-bold text-gray-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-                  />
+            {/* SECTION 2: PRICING & CLASSIFICATION */}
+            <div className="bg-slate-50/50 md:bg-transparent p-4 md:p-0 rounded-2xl md:rounded-none">
+              <button 
+                onClick={() => setMobileSections(prev => ({ ...prev, pricing: !prev.pricing }))}
+                className="w-full flex md:hidden items-center justify-between mb-4"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                  <span className="text-xs font-black text-slate-800 uppercase tracking-widest">Financial & Spec</span>
                 </div>
-              </div>
+                <ChevronDown size={18} className={`text-slate-400 transition-transform ${mobileSections.pricing ? 'rotate-180' : ''}`} />
+              </button>
 
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.description}
-                  onChange={e => handleChange('description', e.target.value)}
-                  className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-none"
-                  placeholder="Additional details..."
-                />
-              </div>
-            </div>
-
-            {/* COLUMN 3 */}
-            <div className="space-y-6">
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Company (Brand) <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    value={form.brand}
-                    onChange={e => handleChange('brand', e.target.value)}
-                    className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all appearance-none"
-                  >
-                    <option value="" disabled>-- Select Brand --</option>
-                    {brands.length > 0 ? (
-                      brands.map(b => (
-                        <option key={b.id} value={b.name}>{b.name}</option>
-                      ))
-                    ) : (
-                      <option value="Local Brand">Local Brand (Default)</option>
-                    )}
-                  </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
-                    <ChevronDown size={14} />
+              <div className={`space-y-6 ${mobileSections.pricing ? 'block' : 'hidden md:block'}`}>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="group">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Sale Price *</label>
+                    <div className="currency-input-container">
+                      <span className="currency-symbol">Rs.</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={form.salesPrice}
+                        onChange={e => handleChange('salesPrice', parseFloat(e.target.value))}
+                        onFocus={(e) => e.target.select()}
+                        className="erp-input erp-input-with-symbol font-bold text-xs"
+                      />
+                    </div>
+                  </div>
+                  <div className="group">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Purch. Price *</label>
+                    <div className="currency-input-container">
+                      <span className="currency-symbol">Rs.</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={form.purchasePrice}
+                        onChange={e => handleChange('purchasePrice', parseFloat(e.target.value))}
+                        onFocus={(e) => e.target.select()}
+                        className="erp-input erp-input-with-symbol font-bold text-xs"
+                      />
+                    </div>
                   </div>
                 </div>
-                {brands.length === 0 && <p className="text-[10px] text-red-500 mt-1">No brands found. Please add brands in Inventory &gt; Brands.</p>}
-              </div>
 
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Measuring Unit
-                </label>
-                <select
-                  value={form.unit}
-                  onChange={e => handleChange('unit', e.target.value)}
-                  className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
-                >
-                  <option value="pcs">Pieces (Pcs)</option>
-                  <option value="kg">Kilogram (Kg)</option>
-                  <option value="ltr">Liter (Ltr)</option>
-                  <option value="box">Box</option>
-                </select>
-              </div>
-
-              <div className="group">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                  Item Weight (KG)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={form.weight}
-                  onChange={e => handleChange('weight', parseFloat(e.target.value))}
-                  className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-                  placeholder="0.0"
-                />
-              </div>
-
-              <div className="flex space-x-4">
-                <div className="group w-1/2">
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">GST %</label>
-                  <input
-                    type="number"
-                    value={form.taxRate}
-                    onChange={e => handleChange('taxRate', parseFloat(e.target.value))}
-                    className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500"
-                  />
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Category</label>
+                  <div className="relative">
+                    <select
+                      value={form.category}
+                      onChange={e => handleChange('category', e.target.value)}
+                      className="erp-input text-sm bg-white appearance-none"
+                    >
+                      <option value="Car Battery">Car Battery</option>
+                      <option value="UPS Battery">UPS Battery</option>
+                      <option value="Solar Battery">Solar Battery</option>
+                      <option value="Inverter Battery">Inverter Battery</option>
+                    </select>
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+                      <Filter size={14} />
+                    </div>
+                  </div>
                 </div>
-                <div className="group w-1/2">
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Add. Tax %</label>
-                  <input
-                    type="number"
-                    value={form.saleTaxPercent}
-                    onChange={e => handleChange('saleTaxPercent', parseFloat(e.target.value))}
-                    className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
 
-              <div className="pt-4 mt-auto">
-                <div className="bg-blue-50 border border-blue-100 rounded-3xl p-4">
-                  <h4 className="text-blue-800 font-bold text-xs uppercase mb-2">Stock Summary</h4>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm text-blue-600">Current Qty</span>
-                    {/* Manual Stock Adjustment can be done here if needed, usually done via Purchase */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="group">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Series</label>
+                    <input
+                      type="text"
+                      value={form.series}
+                      onChange={e => handleChange('series', e.target.value)}
+                      className="erp-input text-sm font-medium"
+                      placeholder="NS40"
+                    />
+                  </div>
+                  <div className="group">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Plates</label>
                     <input
                       type="number"
-                      value={form.stockQuantity}
-                      onChange={e => handleChange('stockQuantity', parseFloat(e.target.value))}
-                      className="w-24 text-right border border-blue-200 rounded px-2 py-1 text-sm font-bold"
-                      title="Manual adjustment for opening stock or correction"
+                      value={form.plates}
+                      onChange={e => handleChange('plates', e.target.value)}
+                      className="erp-input text-sm"
+                      placeholder="17"
+                    />
+                  </div>
+                </div>
+
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 tracking-tightest">Min Fix Price (Optional)</label>
+                  <div className="currency-input-container">
+                    <span className="currency-symbol">Rs.</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.fixPrice}
+                      onChange={e => handleChange('fixPrice', parseFloat(e.target.value))}
+                      onFocus={(e) => e.target.select()}
+                      className="erp-input erp-input-with-symbol font-bold"
                     />
                   </div>
                 </div>
               </div>
+            </div>
 
+            {/* SECTION 3: STOCK & LOGISTICS */}
+            <div className="bg-slate-50/50 md:bg-transparent p-4 md:p-0 rounded-2xl md:rounded-none">
+              <button 
+                onClick={() => setMobileSections(prev => ({ ...prev, stock: !prev.stock }))}
+                className="w-full flex md:hidden items-center justify-between mb-4"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
+                  <span className="text-xs font-black text-slate-800 uppercase tracking-widest">Stock & Logistics</span>
+                </div>
+                <ChevronDown size={18} className={`text-slate-400 transition-transform ${mobileSections.stock ? 'rotate-180' : ''}`} />
+              </button>
+
+              <div className={`space-y-6 ${mobileSections.stock ? 'block' : 'hidden md:block'}`}>
+                <div className="group">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 tracking-tightest">Retail Price (Market Base)</label>
+                    <div className="currency-input-container">
+                      <span className="currency-symbol">Rs.</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={form.retailPrice}
+                        onChange={e => handleChange('retailPrice', parseFloat(e.target.value))}
+                        onFocus={(e) => e.target.select()}
+                        className="erp-input erp-input-with-symbol font-bold"
+                      />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="group">
+                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Unit</label>
+                      <select
+                        value={form.unit}
+                        onChange={e => handleChange('unit', e.target.value)}
+                        className="erp-input text-sm bg-white"
+                      >
+                        <option value="pcs">Pcs</option>
+                        <option value="kg">Kg</option>
+                        <option value="box">Box</option>
+                      </select>
+                    </div>
+                    <div className="group">
+                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Weight (KG)</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={form.weight}
+                        onChange={e => handleChange('weight', parseFloat(e.target.value))}
+                        className="erp-input text-sm"
+                        placeholder="0.0"
+                      />
+                    </div>
+                </div>
+
+                <div className="flex space-x-4">
+                  <div className="group w-1/2">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">GST %</label>
+                    <input
+                      type="number"
+                      value={form.taxRate}
+                      onChange={e => handleChange('taxRate', parseFloat(e.target.value))}
+                      className="erp-input text-sm font-bold"
+                    />
+                  </div>
+                  <div className="group w-1/2">
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Add. Tax %</label>
+                    <input
+                      type="number"
+                      value={form.saleTaxPercent}
+                      onChange={e => handleChange('saleTaxPercent', parseFloat(e.target.value))}
+                      className="erp-input text-sm font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-auto">
+                  <div className="bg-blue-50 border border-blue-100 rounded-[1.5rem] p-4">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <h4 className="text-blue-800 font-bold text-[10px] uppercase">Active Quantity</h4>
+                        <p className="text-[9px] text-blue-500 font-medium">Opening Stock Bal.</p>
+                      </div>
+                      <input
+                        type="number"
+                        value={form.stockQuantity}
+                        onChange={e => handleChange('stockQuantity', parseFloat(e.target.value))}
+                        className="w-20 text-right bg-white border border-blue-200 rounded-xl px-2 py-1.5 text-xs font-black text-blue-700 shadow-sm"
+                        onFocus={(e) => e.target.select()}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
           </div>
         </div>
       </div>
-
     </div>
   );
 };
@@ -1530,14 +1609,24 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
 
   return (
     <div className="flex flex-col h-full bg-slate-50/50">
-      <div className="p-6 mb-8 bg-white border border-slate-200 rounded-[2rem] shadow-premium no-print flex flex-col lg:flex-row justify-between items-center gap-6">
-        <div className="flex items-center space-x-6 w-full lg:w-auto">
-          <button onClick={onBack} className="p-3 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-[1.25rem] transition-all active:scale-95">
-            <ArrowLeft size={24} strokeWidth={2.5} />
+      <div className="p-4 md:p-6 mb-4 md:mb-8 bg-white border border-slate-200 rounded-3xl md:rounded-[2rem] shadow-premium no-print flex flex-col lg:flex-row justify-between items-center gap-4 md:gap-6">
+        <div className="flex items-center space-x-3 md:space-x-6 w-full lg:w-auto">
+          {/* MOBILE BACK BUTTON */}
+          <button 
+            onClick={onBack}
+            className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all"
+          >
+            <ArrowLeft size={20} strokeWidth={3} />
           </button>
-          <div>
-            <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Ledger Analysis</h2>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Granular Transaction Flow & Valuation Audit</p>
+
+          <div className="flex items-center space-x-3 md:space-x-6">
+            <div className="hidden md:flex p-3 text-slate-400 bg-primary/5 rounded-[1.25rem]">
+              <Package size={24} strokeWidth={2.5} />
+            </div>
+            <div>
+              <h2 className="text-lg md:text-2xl font-black text-slate-900 uppercase tracking-tight leading-none">Ledger Analysis</h2>
+              <p className="hidden md:block text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1.5">Granular Transaction Flow & Valuation Audit</p>
+            </div>
           </div>
         </div>
  
@@ -1593,143 +1682,143 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
             <p className="text-sm font-bold text-slate-400 mt-2 uppercase tracking-tight">Select specification context to initiate audit</p>
           </div>
         ) : (
-          <div className="bg-white max-w-7xl mx-auto shadow-2xl rounded-[3rem] border border-slate-200 overflow-hidden print:shadow-none print:border-none print:w-full min-h-[1000px] flex flex-col mb-12">
+          <div className="bg-white max-w-7xl mx-auto shadow-2xl rounded-2xl md:rounded-[3rem] border border-slate-200 overflow-hidden print:shadow-none print:border-none print:w-full min-h-screen md:min-h-[1000px] flex flex-col mb-12">
             
-            <div className="p-12 border-b border-slate-100 bg-slate-50/30">
-               <div className="flex justify-between items-start">
-                  <div className="flex gap-6">
+            <div className="p-4 md:p-12 border-b border-slate-100 bg-slate-50/30">
+               <div className="flex flex-col md:flex-row justify-between items-start gap-6">
+                  <div className="flex gap-4 md:gap-6">
                     <img 
                       src={company.logoUrl || "/logo.png"} 
                       alt="Logo" 
-                      className="h-20 w-auto object-contain rounded-2xl shadow-premium p-2 bg-white"
+                      className="h-12 md:h-20 w-auto object-contain rounded-xl md:rounded-2xl shadow-premium p-2 bg-white"
                       onError={(e: any) => e.target.style.display = 'none'}
                     />
                     <div>
-                       <h1 className="text-3xl font-black text-slate-900 tracking-tight">{company.name}</h1>
-                       <div className="text-xs text-slate-400 font-black uppercase tracking-[0.2em] mt-1">{company.address}</div>
-                       <div className="mt-4 flex gap-4 text-[9px] font-black uppercase">
-                          <span className="bg-slate-900 text-white px-3 py-1 rounded-full tracking-widest">Inventory Ledger</span>
-                          <span className="bg-primary/20 text-primary px-3 py-1 rounded-full tracking-widest">WAC Valuation Mode</span>
+                       <h1 className="text-xl md:text-3xl font-black text-slate-900 tracking-tight">{company.name}</h1>
+                       <div className="text-[9px] text-slate-400 font-black uppercase tracking-[0.1em] md:tracking-[0.2em] mt-1 truncate max-w-[200px] md:max-w-none">{company.address}</div>
+                       <div className="mt-4 flex gap-2 md:gap-4 text-[8px] md:text-[9px] font-black uppercase">
+                          <span className="bg-slate-900 text-white px-2 md:px-3 py-1 rounded-full tracking-widest">Inventory Ledger</span>
+                          <span className="bg-primary/20 text-primary px-2 md:px-3 py-1 rounded-full tracking-widest hidden sm:inline">WAC Mode</span>
                        </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                     <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-1">Fiscal Record Period</div>
-                     <div className="text-lg font-black text-slate-800">{new Date(fromDate).toLocaleDateString()} &mdash; {new Date(toDate).toLocaleDateString()}</div>
-                     <p className="text-primary text-[10px] font-black uppercase mt-2 tracking-widest">Audit Generated: {new Date().toLocaleDateString()}</p>
+                  <div className="text-left md:text-right">
+                     <div className="text-[9px] font-black text-slate-400 uppercase tracking-[0.1em] md:tracking-[0.3em] mb-1">Fiscal Record Period</div>
+                     <div className="text-sm md:text-lg font-black text-slate-800">{new Date(fromDate).toLocaleDateString()} &mdash; {new Date(toDate).toLocaleDateString()}</div>
+                     <p className="text-primary text-[9px] font-black uppercase mt-2 tracking-widest">Audit Generated: {new Date().toLocaleDateString()}</p>
                   </div>
                </div>
  
-               <div className="grid grid-cols-4 gap-6 mt-12">
-                  <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col group hover:border-primary transition-all">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 flex justify-between">SKU Identification <Calculator size={12} className="text-primary opacity-0 group-hover:opacity-100 transition-opacity"/></span>
-                    <span className="text-lg font-black text-slate-800 truncate">{selectedProduct?.sku}</span>
-                    <span className="text-[10px] text-slate-500 font-bold mt-1 uppercase tracking-tighter truncate">{selectedProduct?.name}</span>
+               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mt-8 md:mt-12">
+                  <div className="bg-white p-3 md:p-5 rounded-2xl md:rounded-3xl border border-slate-100 shadow-sm flex flex-col group hover:border-primary transition-all">
+                    <span className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5 md:2 flex justify-between">SKU Identification</span>
+                    <span className="text-sm md:text-lg font-black text-slate-800 truncate">{selectedProduct?.sku}</span>
+                    <span className="text-[9px] text-slate-500 font-bold mt-1 uppercase tracking-tighter truncate">{selectedProduct?.name}</span>
                   </div>
-                  <div className="bg-slate-900 p-5 rounded-3xl shadow-xl flex flex-col">
-                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Opening Quantity</span>
-                    <span className="text-2xl font-black text-white font-mono">{openingQty.toLocaleString()} <span className="text-xs font-bold text-slate-500">Units</span></span>
-                    <span className="text-[10px] text-primary font-black mt-1 uppercase tracking-wider">Historical Forward Basis</span>
+                  <div className="bg-slate-900 p-3 md:p-5 rounded-2xl md:rounded-3xl shadow-xl flex flex-col">
+                    <span className="text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5 md:2">Opening Qty</span>
+                    <span className="text-base md:text-2xl font-black text-white font-mono">{openingQty.toLocaleString()} <span className="text-[10px] font-bold text-slate-500">Units</span></span>
+                    <span className="text-[9px] text-primary font-black mt-1 uppercase tracking-wider hidden sm:inline">Historical Basis</span>
                   </div>
-                  <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col border-l-4 border-l-primary">
-                    <span className="text-[9px] font-black text-primary uppercase tracking-widest mb-2">Opening Valuation</span>
-                    <span className="text-2xl font-black text-slate-800 font-mono">Rs. {openingValue.toLocaleString()}</span>
-                    <span className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-wider">@ {openingRate.toFixed(2)} Avg</span>
+                  <div className="bg-white p-3 md:p-5 rounded-2xl md:rounded-3xl border border-slate-100 shadow-sm flex flex-col border-l-4 border-l-primary">
+                    <span className="text-[8px] md:text-[9px] font-black text-primary uppercase tracking-widest mb-1.5 md:2">Opening Value</span>
+                    <span className="text-base md:text-2xl font-black text-slate-800 font-mono">Rs. {openingValue.toLocaleString()}</span>
+                    <span className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-wider">@ {openingRate.toFixed(1)} Avg</span>
                   </div>
-                  <div className="bg-slate-50 p-5 rounded-3xl flex flex-col border border-slate-200">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Category Segment</span>
-                    <span className="text-lg font-black text-slate-800 uppercase tracking-widest italic">{selectedProduct?.category || 'General'}</span>
-                    <span className="text-[10px] text-slate-500 font-bold mt-1 uppercase tracking-widest">{selectedProduct?.brand || 'Unbranded'}</span>
+                  <div className="bg-slate-50 p-3 md:p-5 rounded-2xl md:rounded-3xl flex flex-col border border-slate-200">
+                    <span className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5 md:2">Segment</span>
+                    <span className="text-sm md:text-lg font-black text-slate-800 uppercase tracking-widest italic truncate">{selectedProduct?.category || 'General'}</span>
+                    <span className="text-[9px] text-slate-500 font-bold mt-1 uppercase tracking-widest truncate">{selectedProduct?.brand || 'Unbranded'}</span>
                   </div>
                </div>
             </div>
  
-            <div className="flex-1 overflow-x-auto custom-scrollbar">
-              <table className="erp-table w-full border-separate border-spacing-0">
+            <div className="flex-1 overflow-x-auto custom-scrollbar no-scroll-mobile">
+              <table className="erp-table w-full border-separate border-spacing-0 min-w-full md:min-w-[1200px]">
                 <thead className="sticky top-0 z-10 transition-all">
-                  <tr className="bg-slate-900 border-b border-slate-800 text-slate-400 font-black uppercase text-[9px] tracking-[0.15em]">
-                    <th className="py-5 px-6 text-left border-r border-slate-800/50">Date</th>
-                    <th className="py-5 px-4 text-center border-r border-slate-800/50">Context</th>
-                    <th className="py-5 px-4 text-left border-r border-slate-800/50">Stakeholder</th>
-                    <th className="py-5 px-4 text-left border-r border-slate-800/50">Specification</th>
-                    <th className="py-5 px-4 text-right bg-slate-800/50">Tx Rate</th>
-                    <th className="py-5 px-4 text-right border-r border-slate-800/50">Historical</th>
+                  <tr className="bg-slate-900 border-b border-slate-800 text-slate-400 font-black uppercase text-[8px] md:text-[9px] tracking-[0.1em] md:tracking-[0.15em]">
+                    <th className="py-3 md:py-5 px-3 md:px-6 text-left border-r border-slate-800/50">Date</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center border-r border-slate-800/50">Context</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-left border-r border-slate-800/50">Stakeholder</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-left border-r border-slate-800/50 hidden md:table-cell">Specification</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-slate-800/50">Rate</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-right border-r border-slate-800/50 hidden lg:table-cell">Hist.</th>
  
-                    <th className="py-5 px-4 text-center bg-emerald-900/20 text-emerald-400">IN (Qty)</th>
-                    <th className="py-5 px-4 text-right bg-emerald-900/30 text-emerald-400 border-r border-slate-800/50">Terminal IN</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center bg-emerald-900/20 text-emerald-400">IN</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-emerald-900/30 text-emerald-400 border-r border-slate-800/50 hidden md:table-cell">Val IN</th>
  
-                    <th className="py-5 px-4 text-center bg-rose-900/20 text-rose-400">OUT (Qty)</th>
-                    <th className="py-5 px-4 text-right bg-rose-900/30 text-rose-400 border-r border-slate-800/50">Terminal OUT</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center bg-rose-900/20 text-rose-400">OUT</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-rose-900/30 text-rose-400 border-r border-slate-800/50 hidden md:table-cell">Val OUT</th>
  
-                    <th className="py-5 px-4 text-right bg-primary/10 text-primary border-l border-primary/20">WAC Delta</th>
-                    <th className="py-5 px-4 text-center bg-slate-800 text-white border-l border-slate-700">BAL Qty</th>
-                    <th className="py-5 px-6 text-right bg-slate-800 text-white">Cumulative Value</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-primary/10 text-primary border-l border-primary/20">WAC</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center bg-slate-800 text-white border-l border-slate-700">BAL</th>
+                    <th className="py-3 md:py-5 px-3 md:px-6 text-right bg-slate-800 text-white">Value</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="text-[10px] md:text-xs">
                   {/* Opening Balance Row */}
                   <tr className="border-b-2 border-slate-200 bg-amber-50/40">
-                    <td className="py-6 px-6 font-mono font-black text-slate-400 italic text-[10px]">Audit Start</td>
-                    <td className="py-6 px-3 text-center"><span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[9px] font-black tracking-widest border border-amber-200">OPENING</span></td>
-                    <td className="py-6 px-4 text-slate-500 font-black italic text-xs uppercase tracking-tighter">Inventory Carry-Forward</td>
-                    <td className="py-6 px-4 text-slate-400 italic text-xs">Accumulated historical balance at start of period</td>
+                    <td className="py-4 md:py-6 px-3 md:px-6 font-mono font-black text-slate-400 italic text-[9px]">Start</td>
+                    <td className="py-4 md:py-6 px-2 text-center"><span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[8px] font-black tracking-widest border border-amber-200">OPENING</span></td>
+                    <td className="py-4 md:py-6 px-2 md:px-4 text-slate-500 font-black italic text-[10px] uppercase tracking-tighter">Inventory Carry-Forward</td>
+                    <td className="py-4 md:py-6 px-4 text-slate-400 italic text-xs hidden md:table-cell">Accumulated historical balance at start of period</td>
                     <td className="bg-slate-50/30"></td>
-                    <td className="py-6 px-4 text-right font-mono text-slate-300 font-black">---</td>
+                    <td className="py-4 md:py-6 px-4 text-right font-mono text-slate-300 font-black hidden lg:table-cell">---</td>
  
-                    <td className="bg-emerald-50/30 border-r border-slate-100/50"></td><td className="bg-emerald-50/30"></td>
-                    <td className="bg-rose-50/30 border-r border-slate-100/50"></td><td className="bg-rose-50/30"></td>
+                    <td className="bg-emerald-50/30 border-r border-slate-100/50"></td><td className="bg-emerald-50/30 hidden md:table-cell"></td>
+                    <td className="bg-rose-50/30 border-r border-slate-100/50"></td><td className="bg-rose-50/30 hidden md:table-cell"></td>
  
-                    <td className="py-6 px-4 text-right font-black font-mono bg-primary/5 text-primary border-l border-primary/20">{openingRate.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td className="py-6 px-4 text-center font-black font-mono bg-slate-900 text-white border-l border-slate-700 text-lg">{openingQty.toLocaleString()}</td>
-                    <td className="py-6 px-6 text-right font-black font-mono bg-slate-900 text-primary/50 text-lg">{openingValue.toLocaleString()}</td>
+                    <td className="py-4 md:py-6 px-2 md:px-4 text-right font-black font-mono bg-primary/5 text-primary border-l border-primary/20">{openingRate.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                    <td className="py-4 md:py-6 px-2 md:px-4 text-center font-black font-mono bg-slate-900 text-white border-l border-slate-700">{openingQty}</td>
+                    <td className="py-4 md:py-6 px-3 md:px-6 text-right font-black font-mono bg-slate-900 text-primary/50">{openingValue.toLocaleString()}</td>
                   </tr>
  
                   {ledgerData.length === 0 ? (
-                    <tr><td colSpan={13} className="py-32 text-center text-slate-300 font-black uppercase tracking-[0.3em] text-xl opacity-50">Zero Movement Detected</td></tr>
+                    <tr><td colSpan={13} className="py-20 text-center text-slate-300 font-black uppercase tracking-[0.2em] text-sm opacity-50">Zero Movement</td></tr>
                   ) : (
                     ledgerData.map((entry, idx) => {
                       return (
                         <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50/80 transition-all group">
-                          <td className="py-5 px-6 font-mono text-slate-400 font-bold text-[10px]">{new Date(entry.date).toLocaleDateString()}</td>
-                          <td className="py-5 px-3 text-center">
-                            <span className={`px-3 py-1 rounded-xl text-[9px] font-black tracking-widest border ${entry.type === 'SALE' ? 'bg-primary/5 text-primary border-primary/20' :
+                          <td className="py-3 md:py-5 px-3 md:px-6 font-mono text-slate-400 font-bold text-[9px]">{new Date(entry.date).toLocaleDateString(undefined, {month: 'numeric', day: 'numeric'})}</td>
+                          <td className="py-3 md:py-5 px-2 text-center">
+                            <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black tracking-widest border ${entry.type === 'SALE' ? 'bg-primary/5 text-primary border-primary/20' :
                               entry.type === 'PURCHASE' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
                                 entry.type === 'CLAIM' ? 'bg-orange-50 text-orange-700 border-orange-100' :
                                   entry.type === 'RECEIVED' ? 'bg-purple-50 text-purple-700 border-purple-100' :
                                     'bg-slate-100 text-slate-600 border-slate-200'
                               }`}>
-                              {entry.type}
+                              {entry.type.substring(0,4)}
                             </span>
                           </td>
-                          <td className="py-5 px-4 font-black text-slate-800 text-xs uppercase tracking-tight truncate max-w-[200px]" title={entry.entityName}>{entry.entityName}</td>
-                          <td className="py-5 px-4 text-slate-500 font-medium text-xs truncate max-w-[260px]" title={entry.description}>{entry.description}</td>
-                          <td className="py-5 px-4 text-right font-mono font-black text-slate-900 bg-slate-50/50">{entry.txRate > 0 ? entry.txRate.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="opacity-20">-</span>}</td>
-                          <td className="py-5 px-4 text-right font-mono text-slate-400 font-bold">{entry.oldRate > 0 ? entry.oldRate.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="opacity-20">-</span>}</td>
+                          <td className="py-3 md:py-5 px-2 md:px-4 font-black text-slate-800 text-[10px] uppercase tracking-tight truncate max-w-[80px] md:max-w-[200px]" title={entry.entityName}>{entry.entityName}</td>
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-slate-500 font-medium text-[10px] truncate max-w-[260px] hidden md:table-cell" title={entry.description}>{entry.description}</td>
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-right font-mono font-black text-slate-900 bg-slate-50/50">{entry.txRate > 0 ? entry.txRate.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '-'}</td>
+                          <td className="py-3 md:py-5 px-4 text-right font-mono text-slate-400 font-bold hidden lg:table-cell">{entry.oldRate > 0 ? entry.oldRate.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '-'}</td>
  
                           {/* RECEIVE */}
-                          <td className="py-5 px-4 text-center font-mono font-black text-emerald-600 bg-emerald-50/20">
-                            {entry.inQty > 0 ? entry.inQty.toLocaleString() : <span className="text-slate-200">0</span>}
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-center font-mono font-black text-emerald-600 bg-emerald-50/20">
+                            {entry.inQty > 0 ? entry.inQty : '0'}
                           </td>
-                          <td className="py-5 px-4 text-right font-mono font-black text-emerald-700 bg-emerald-50/30 border-r border-slate-100/50">
-                            {entry.inAmount > 0 ? entry.inAmount.toLocaleString() : <span className="text-slate-200">0</span>}
+                          <td className="py-3 md:py-5 px-4 text-right font-mono font-black text-emerald-700 bg-emerald-50/30 border-r border-slate-100/50 hidden md:table-cell">
+                            {entry.inAmount > 0 ? entry.inAmount.toLocaleString() : '0'}
                           </td>
  
                           {/* ISSUE */}
-                          <td className="py-5 px-4 text-center font-mono font-black text-rose-600 bg-rose-50/20">
-                            {entry.outQty > 0 ? entry.outQty.toLocaleString() : <span className="text-slate-200">0</span>}
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-center font-mono font-black text-rose-600 bg-rose-50/20">
+                            {entry.outQty > 0 ? entry.outQty : '0'}
                           </td>
-                          <td className="py-5 px-4 text-right font-mono font-black text-rose-700 bg-rose-50/30 border-r border-slate-100/50">
-                            {entry.outAmount > 0 ? entry.outAmount.toLocaleString() : <span className="text-slate-200">0</span>}
+                          <td className="py-3 md:py-5 px-4 text-right font-mono font-black text-rose-700 bg-rose-50/30 border-r border-slate-100/50 hidden md:table-cell">
+                            {entry.outAmount > 0 ? entry.outAmount.toLocaleString() : '0'}
                           </td>
  
                           {/* VALUATION RATES & BALANCES */}
-                          <td className="py-5 px-4 text-right font-mono font-black text-primary bg-primary/5 border-l border-primary/10">
-                            {entry.actualRate.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-right font-mono font-black text-primary bg-primary/5 border-l border-primary/10">
+                            {entry.actualRate.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                           </td>
-                          <td className="py-5 px-4 text-center font-mono font-black text-slate-900 bg-slate-100 border-l border-slate-200 text-sm">
-                            {entry.balQty.toLocaleString()}
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-center font-mono font-black text-slate-900 bg-slate-100 border-l border-slate-200">
+                            {entry.balQty}
                           </td>
-                          <td className="py-5 px-6 text-right font-mono font-black text-slate-900 bg-slate-100 text-sm">
+                          <td className="py-3 md:py-5 px-3 md:px-6 text-right font-mono font-black text-slate-900 bg-slate-100">
                             {entry.balVal.toLocaleString()}
                           </td>
                         </tr>
@@ -1738,13 +1827,13 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                   )}
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10 transition-all">
-                  <tr className="bg-slate-900 text-white shadow-premium border-t-4 border-primary">
-                    <td colSpan={10} className="py-8 px-10 text-right font-black uppercase tracking-[0.3em] text-slate-500 text-xs">Consolidated Perimeter Audit Result</td>
-                    <td className="py-8 px-4 text-center font-black font-mono text-3xl bg-slate-800 text-primary border-l border-slate-700 shadow-inner">
+                  <tr className="bg-slate-900 text-white shadow-premium border-t-4 border-primary text-[8px] md:text-sm">
+                    <td colSpan={10} className="py-4 md:py-8 px-2 md:px-10 text-right font-black uppercase tracking-widest text-slate-500">Audit Result</td>
+                    <td className="py-4 md:py-8 px-2 md:px-4 text-center font-black font-mono md:text-3xl bg-slate-800 text-primary border-l border-slate-700 shadow-inner">
                       {(ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balQty : openingQty).toLocaleString()}
                     </td>
-                    <td className="py-8 px-8 text-right font-black font-mono text-3xl bg-slate-800 text-white">
-                      <span className="text-xs font-black text-slate-500 mr-2">PKR</span>
+                    <td className="py-4 md:py-8 px-2 md:px-8 text-right font-black font-mono md:text-3xl bg-slate-800 text-white">
+                      <span className="text-[7px] md:text-xs font-black text-slate-500 mr-1 md:mr-2">PKR</span>
                       {(ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balVal : openingValue).toLocaleString()}
                     </td>
                   </tr>

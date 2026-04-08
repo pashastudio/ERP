@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send, User, WifiOff, Loader2 } from 'lucide-react';
-import { chatWithGemini } from '../services/aiService';
+import { chatWithAI } from '../services/aiService';
 
 interface Message {
   id: string;
@@ -68,7 +68,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
         throw new Error("Please connect to the internet to use the AI.");
       }
 
-      const aiResponseText = await chatWithGemini(userMsg.content);
+      const aiResponseText = await chatWithAI(userMsg.content);
       
       const aiMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -90,12 +90,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
+
 
   if (!isOpen) return null;
 
@@ -113,7 +108,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                 <h3 className="font-extrabold text-sm uppercase tracking-tight">Pasha AI Assistant</h3>
                 <p className="text-[9px] font-bold text-white/60 flex items-center gap-1 uppercase">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Powered by Google Gemini
+                    Powered by Groq Intelligence
                 </p>
             </div>
           </div>
@@ -246,20 +241,22 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
         </div>
 
         {/* Input Area */}
-        <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shrink-0">
+        <form 
+          onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
+          className="p-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shrink-0"
+        >
           <div className="relative flex items-center gap-2">
              <input
                 ref={inputRef}
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleKeyDown}
                 placeholder="Ask me anything..."
                 className="w-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-xl pl-4 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#9146ff]/50 transition-all placeholder:text-slate-400"
                 disabled={isLoading}
              />
              <button 
-                onClick={handleSendMessage}
+                type="submit"
                 disabled={!inputValue.trim() || isLoading}
                 className="absolute right-2 p-1.5 bg-[#9146ff] hover:bg-[#7c3ae2] text-white rounded-lg transition-colors disabled:opacity-50"
              >
@@ -271,7 +268,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                 AI can make mistakes. Please verify important information.
              </p>
           </div>
-        </div>
+        </form>
 
       </div>
     </div>

@@ -28,7 +28,8 @@ import {
   RefreshCw,
   Sparkles,
   Menu,
-  ChevronRight
+  ChevronRight,
+  ArrowLeft
 } from 'lucide-react';
 
 import { Dashboard } from './pages/Dashboard';
@@ -56,7 +57,7 @@ import {
 } from './services/erpService';
 import { getSyncStatus } from './services/syncService';
 import { NotificationProvider, useNotification } from './contexts/NotificationContext';
-import { getAIIntentFromGemini } from './services/aiService';
+import { fetchAIIntent } from './services/aiService';
 
 type Page = ModuleType;
 
@@ -78,6 +79,7 @@ const AppContent = () => {
 
   // Navigation & Dirty State Control
   const [navigationCounter, setNavigationCounter] = useState(0);
+  const [navigationHistory, setNavigationHistory] = useState<{page: Page, params: any}[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -184,7 +186,7 @@ const AppContent = () => {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, isOnline, showSearchResults]);
+  }, [searchQuery, isOnline]);
 
   // Simulated AI Intent Extractor
   // In a real app, this would be a fetch() call to a secure backend or edge function
@@ -193,8 +195,8 @@ const AppContent = () => {
 
     // 1. Online Mode: Try Gemini
     if (isOnline) {
-      const geminiResult = await getAIIntentFromGemini(query);
-      if (geminiResult) return geminiResult;
+      const groqResult = await fetchAIIntent(query);
+      if (groqResult) return groqResult;
     }
 
     // 2. Offline Mode / Fallback: Rule-based logic
@@ -379,6 +381,32 @@ const AppContent = () => {
       setIsDirty(false);
     }
 
+    const getCurrentTab = (page: Page) => {
+      if (page === 'FINANCIAL') return financialTab;
+      if (page === 'INVENTORY') return inventoryTab;
+      if (page === 'REPORTS') return reportTab;
+      if (page === 'CLAIM') return claimTab;
+      if (['SALES', 'PURCHASE', 'ACCOUNTING'].includes(page)) return salesTab;
+      return undefined;
+    };
+
+    setNavigationHistory(prev => {
+      // Prevent duplicate consecutive history entries
+      const lastEntry = prev[prev.length - 1];
+      const newTab = getCurrentTab(currentPage);
+      
+      if (lastEntry && lastEntry.page === currentPage && 
+          lastEntry.params?.tab === newTab && 
+          lastEntry.params?.entityId === salesReportEntityId) {
+        return prev;
+      }
+      
+      return [...prev, {
+        page: currentPage, 
+        params: { tab: newTab, entityId: salesReportEntityId, filter: initialFilter }
+      }];
+    });
+
     setNavigationCounter(prev => prev + 1);
     setCurrentPage(page);
     setInitialFilter(params?.filter);
@@ -420,6 +448,46 @@ const AppContent = () => {
     setIsMobileMenuOpen(false);
   };
 
+  const handleBack = () => {
+    if ((window as any).__erp_back_interceptor && typeof (window as any).__erp_back_interceptor === 'function') {
+      if ((window as any).__erp_back_interceptor()) {
+        return; // The child module handled the back navigation internally
+      }
+    }
+
+    if (isDirty) {
+      if (!window.confirm("You have unsaved changes. Are you sure you want to leave without saving?")) {
+        return;
+      }
+      setIsDirty(false);
+    }
+
+    if (navigationHistory.length > 0) {
+      const historyCopy = [...navigationHistory];
+      const previousState = historyCopy.pop()!;
+      
+      // Update history state
+      setNavigationHistory(historyCopy);
+      
+      // Navigate without pushing to history (since we are going back)
+      setNavigationCounter(prev => prev + 1);
+      setCurrentPage(previousState.page);
+      setInitialFilter(previousState.params?.filter);
+      
+      if (previousState.page === 'FINANCIAL' && previousState.params?.tab) setFinancialTab(previousState.params.tab);
+      if (previousState.page === 'INVENTORY') setInventoryTab(previousState.params?.tab || 'LIST');
+      if (previousState.page === 'REPORTS' && previousState.params?.tab) setReportTab(previousState.params.tab);
+      if (previousState.page === 'CLAIM' && previousState.params?.tab) setClaimTab(previousState.params.tab);
+      if (['SALES', 'PURCHASE', 'ACCOUNTING'].includes(previousState.page)) {
+        setSalesTab(previousState.params?.tab || 'INVOICES');
+        setSalesReportEntityId(previousState.params?.entityId || null);
+      }
+    } else {
+      // Fallback
+      setCurrentPage('DASHBOARD');
+    }
+  };
+
   (window as any).navigateTo = navigateTo;
 
   const renderPage = () => {
@@ -459,27 +527,42 @@ const AppContent = () => {
       <div className="relative group flex items-center">
         <button
           onClick={() => page !== 'NONE' && navigateTo(page)}
-          className={`flex items-center space-x-1.5 px-3 lg:px-4 py-2 rounded-full transition-all duration-300 ${isActive
-            ? 'bg-white text-[#9146ff] shadow-sm dark:bg-[#1a1a1a] dark:text-[#9146ff] scale-100'
-            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5'
+          className={`flex items-center space-x-2.5 px-4 py-2.5 rounded-xl transition-all duration-500 relative overflow-hidden ${isActive
+            ? 'text-[#9146ff] bg-white dark:bg-[#1a1a1a] shadow-[0_4px_12px_rgba(145,70,255,0.15)] ring-1 ring-[#9146ff]/10'
+            : 'text-slate-500 hover:text-[#9146ff] hover:bg-white/50 dark:text-slate-400 dark:hover:text-[#9146ff] dark:hover:bg-white/5'
             }`}
         >
-          <Icon size={16} className={`transition-transform duration-300 ${isActive ? 'scale-110 stroke-[3] text-[#9146ff]' : 'group-hover:scale-110'}`} />
-          <span className={`text-xs uppercase tracking-widest ${isActive ? 'font-black text-[#9146ff]' : 'font-semibold'}`}>{label}</span>
-          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#9146ff] ml-0.5 animate-pulse" />}
-          {subItems && !isActive && <ChevronDown size={12} className="opacity-50 group-hover:opacity-100 transition-opacity" />}
+          {/* Subtle animated highlight for active state */}
+          {isActive && (
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#9146ff]/5 to-transparent pointer-events-none"></div>
+          )}
+          
+          <Icon size={18} className={`transition-all duration-500 ${isActive ? 'scale-110 text-[#9146ff] stroke-[2.5]' : 'group-hover:scale-110 group-hover:text-[#9146ff] opacity-80'}`} />
+          <span className={`text-[10px] uppercase tracking-[0.15em] transition-all duration-500 ${isActive ? 'font-black' : 'font-extrabold'}`}>
+            {label}
+          </span>
+          
+          {subItems && (
+            <ChevronDown size={12} className={`transition-all duration-300 ${isActive ? 'text-[#9146ff]' : 'opacity-40 group-hover:opacity-100 group-hover:text-[#9146ff]'} group-hover:rotate-180`} />
+          )}
+
+          {/* Premium Bottom Indicator */}
+          <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-gradient-to-r from-[#9146ff] to-indigo-500 transition-all duration-500 rounded-full ${isActive ? 'w-2/3' : 'group-hover:w-1/3'}`}></div>
         </button>
 
         {subItems && (
-          <div className="absolute top-full left-0 pt-4 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 z-50">
-            <div className="bg-white/95 backdrop-blur-2xl rounded-2xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border border-white/60 p-2 overflow-hidden dark:bg-slate-800/95 dark:border-slate-700">
+          <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-64 opacity-0 translate-y-4 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-500 z-50">
+            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-3xl rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-slate-100 dark:border-slate-800 p-2 overflow-hidden">
+              <div className="px-3 py-2 border-b border-slate-50 dark:border-slate-800 mb-1">
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">{label} Options</span>
+              </div>
               {subItems.map((item, idx) => (
                 <button
                   key={idx}
                   onClick={(e) => { e.stopPropagation(); item.onClick(); }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-slate-600 hover:text-black hover:bg-[#9146ff]/30 rounded-xl transition-colors flex items-center group/item dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700"
+                  className="w-full text-left px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-[#9146ff] hover:bg-[#9146ff]/5 rounded-xl transition-all flex items-center group/item dark:text-slate-300 dark:hover:text-white"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#9146ff]/80 mr-2 group-hover/item:bg-[#9146ff] transition-colors shrink-0"></span>
+                  <ChevronRight size={10} className="mr-2 opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all text-[#9146ff]" />
                   {item.label}
                 </button>
               ))}
@@ -495,20 +578,25 @@ const AppContent = () => {
 
       {/* 1. PREMIUM TOP NAVIGATION */}
       <header className={`no-print sticky top-0 z-[100] transition-all duration-300 ${
-        currentPage !== 'DASHBOARD'
-          ? 'md:block hidden'  // On non-dashboard mobile: hide header entirely — full screen
-          : ''
-      } ${scrolled ? 'bg-white/80 dark:bg-[#1a1a1a]/90 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white dark:bg-[#1a1a1a] border-b border-gray-200 dark:border-neutral-900'}`}>
-        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between">
+        currentPage !== 'DASHBOARD' 
+          ? 'hidden md:flex bg-white md:dark:bg-[#1a1a1a] md:border-b md:border-slate-200 md:dark:border-neutral-900' 
+          : (scrolled ? 'bg-white/80 dark:bg-[#1a1a1a]/90 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white dark:bg-[#1a1a1a] border-b border-gray-200 dark:border-neutral-900')
+      }`}>
+        <div className={`w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between ${currentPage !== 'DASHBOARD' ? 'h-16' : 'h-14 md:h-16'}`}>
 
           {/* Brand Logo & Name - HIDDEN ON MOBILE */}
-          <div className="hidden md:flex items-center gap-3 cursor-pointer group" onClick={() => navigateTo('DASHBOARD')}>
-            <div className="relative flex-shrink-0">
+          <div className="hidden md:flex items-center gap-3 group">
+            {currentPage !== 'DASHBOARD' && (
+              <button onClick={handleBack} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-600 dark:text-slate-300 hover:bg-[#9146ff] hover:text-white transition-all shadow-sm active:scale-95">
+                <ArrowLeft size={18} strokeWidth={3} />
+              </button>
+            )}
+            <div className="relative flex-shrink-0 cursor-pointer" onClick={() => navigateTo('DASHBOARD')}>
               {companyProfile.logoUrl ? (
                 <img
                   src={companyProfile.logoUrl}
                   alt="Company Logo"
-                  className="h-12 w-auto max-w-[180px] object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="h-10 w-auto max-w-[150px] object-contain transition-transform duration-300 group-hover:scale-105"
                   onError={(e) => {
                     (e.target as HTMLImageElement).style.display = 'none';
                   }}
@@ -521,7 +609,11 @@ const AppContent = () => {
             </div>
             <div className="hidden md:block">
               <h1 className="text-lg font-extrabold font-heading text-slate-800 dark:text-white leading-tight">
-                {companyProfile.name}
+                {currentPage === 'DASHBOARD' ? companyProfile.name : 
+                  (currentPage === 'COMPANY_PROFILE' ? 'User Settings' : 
+                   currentPage === 'SYNC_SETTINGS' ? 'Cloud Sync' : 
+                   currentPage.charAt(0).toUpperCase() + currentPage.slice(1).toLowerCase().replace('_', ' '))
+                }
               </h1>
             </div>
           </div>
@@ -551,8 +643,14 @@ const AppContent = () => {
               </div>
             </div>
           ) : (
-            // On non-dashboard pages: hide mobile header content entirely (full screen)
-            <div className="md:hidden" />
+            <div className="flex md:hidden items-center w-full">
+              <button 
+                onClick={handleBack}
+                className="w-10 h-10 flex items-center justify-center bg-white/95 dark:bg-[#1a1a1a]/95 backdrop-blur-md border border-slate-200 dark:border-neutral-800 rounded-xl text-slate-800 dark:text-slate-200 active:scale-90 transition-all shadow-lg pointer-events-auto"
+              >
+                <ArrowLeft size={20} strokeWidth={3} />
+              </button>
+            </div>
           )}
 
           {/* Mobile Menu Toggle - HIDDEN ON TOP FOR MOBILE, MOVED TO BOTTOM */}
@@ -566,7 +664,7 @@ const AppContent = () => {
           </div>
 
           {/* Nav Menu */}
-          <nav className="hidden lg:flex items-center space-x-1 mx-6 bg-slate-100/80 dark:bg-[#222]/80 backdrop-blur-md p-1.5 rounded-full border border-slate-200/50 dark:border-neutral-800/50 shadow-inner">
+          <nav className="hidden lg:flex items-center space-x-1 mx-8 bg-slate-50/50 dark:bg-[#1a1a1a]/50 backdrop-blur-xl p-1 rounded-2xl border border-slate-200/40 dark:border-neutral-800/40 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]">
             <NavItem label="Dashboard" page="DASHBOARD" icon={LayoutDashboard} />
             <NavItem label="Sales" page="SALES" icon={ShoppingCart} subItems={[
               { label: 'Customers', onClick: () => navigateTo('SALES', { tab: 'PARTNERS' }) },
@@ -877,24 +975,28 @@ const AppContent = () => {
               <MobileNavItem label="Customers" onClick={() => navigateTo('SALES', { tab: 'PARTNERS' })} />
               <MobileNavItem label="Invoices" onClick={() => navigateTo('SALES', { tab: 'INVOICES' })} />
               <MobileNavItem label="Quotations" onClick={() => navigateTo('SALES', { tab: 'QUOTATIONS' })} />
-              <MobileNavItem label="Ledger" onClick={() => navigateTo('SALES', { tab: 'LEDGER' })} />
+              <MobileNavItem label="Customer Ledger" onClick={() => navigateTo('SALES', { tab: 'LEDGER' })} />
+              <MobileNavItem label="Daily Sales Report" onClick={() => navigateTo('SALES', { tab: 'DAILY_REPORT' })} />
             </MobileFolder>
 
             <MobileFolder label="Purchase" icon={Briefcase} active={currentPage === 'PURCHASE'}>
               <MobileNavItem label="Suppliers" onClick={() => navigateTo('PURCHASE', { tab: 'PARTNERS' })} />
               <MobileNavItem label="Bills" onClick={() => navigateTo('PURCHASE', { tab: 'INVOICES' })} />
-              <MobileNavItem label="Ledger" onClick={() => navigateTo('PURCHASE', { tab: 'LEDGER' })} />
+              <MobileNavItem label="Supplier Ledger" onClick={() => navigateTo('PURCHASE', { tab: 'LEDGER' })} />
+              <MobileNavItem label="Daily Purchase Report" onClick={() => navigateTo('PURCHASE', { tab: 'DAILY_REPORT' })} />
             </MobileFolder>
 
             <MobileFolder label="Claim" icon={ClipboardList} active={currentPage === 'CLAIM'}>
               <MobileNavItem label="Accounts" onClick={() => navigateTo('CLAIM', { tab: 'ACCOUNTS' })} />
               <MobileNavItem label="Customer Claim" onClick={() => navigateTo('CLAIM', { tab: 'CUSTOMER' })} />
-              <MobileNavItem label="Reports" onClick={() => navigateTo('CLAIM', { tab: 'REPORT' })} />
+              <MobileNavItem label="Company Received" onClick={() => navigateTo('CLAIM', { tab: 'RECEIVED' })} />
+              <MobileNavItem label="Claim Reports" onClick={() => navigateTo('CLAIM', { tab: 'REPORT' })} />
             </MobileFolder>
 
             <MobileFolder label="Inventory" icon={Package} active={currentPage === 'INVENTORY'}>
-              <MobileNavItem label="Stock" onClick={() => navigateTo('INVENTORY', { tab: 'LIST' })} />
-              <MobileNavItem label="Reports" onClick={() => navigateTo('INVENTORY', { tab: 'REPORT' })} />
+              <MobileNavItem label="Stock Management" onClick={() => navigateTo('INVENTORY', { tab: 'LIST' })} />
+              <MobileNavItem label="Inventory Reports" onClick={() => navigateTo('INVENTORY', { tab: 'REPORT' })} />
+              <MobileNavItem label="Item Ledger" onClick={() => navigateTo('INVENTORY', { tab: 'LEDGER' })} />
               <MobileNavItem label="Brands" onClick={() => navigateTo('INVENTORY', { tab: 'BRANDS' })} />
             </MobileFolder>
 
@@ -907,13 +1009,14 @@ const AppContent = () => {
             <MobileFolder label="Reports" icon={FileBarChart} active={currentPage === 'REPORTS'}>
               <MobileNavItem label="Balance Sheet" onClick={() => navigateTo('REPORTS', { tab: 'BS' })} />
               <MobileNavItem label="Profit & Loss" onClick={() => navigateTo('REPORTS', { tab: 'PL' })} />
+              <MobileNavItem label="Reconciliation" onClick={() => navigateTo('REPORTS', { tab: 'RECONCILIATION' })} />
             </MobileFolder>
 
             {currentUser.role === 'ADMIN' && (
               <MobileFolder label="Settings" icon={Settings} active={currentPage === 'USERS' || currentPage === 'COMPANY_PROFILE' || currentPage === 'SYNC_SETTINGS'}>
                 <MobileNavItem label="Users" onClick={() => navigateTo('USERS')} />
-                <MobileNavItem label="Company" onClick={() => navigateTo('COMPANY_PROFILE')} />
-                <MobileNavItem label="Sync" onClick={() => navigateTo('SYNC_SETTINGS')} />
+                <MobileNavItem label="Company Profile" onClick={() => navigateTo('COMPANY_PROFILE')} />
+                <MobileNavItem label="Sync Settings" onClick={() => navigateTo('SYNC_SETTINGS')} />
               </MobileFolder>
             )}
 

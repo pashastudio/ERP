@@ -42,6 +42,12 @@ html, body {
   /* Removed overflow-x: hidden to allow user zoom if needed and to prevent layout jumping */
   scroll-behavior: smooth;
   min-height: 100%;
+  /* Prevent double tap zoom */
+  touch-action: manipulation;
+  /* Disable pinch zoom more aggressively on some browsers */
+  overflow-x: hidden;
+  position: relative;
+  width: 100%;
 }
 
 
@@ -55,46 +61,78 @@ body {
 
 /* GLOBAL DARK MODE OVERRIDES */
 .dark body {
-  background-color: #1a1a1a; /* Charcoal Type Grey */
+  background-color: #0f1115; /* Deeper dark background */
   color: #f1f5f9;
 }
 
-.dark .bg-white, .dark .glass-panel {
-  background-color: #1a1a1a !important; /* Charcoal Type Grey */
-  border-color: #262626 !important; /* Neutral 800 */
+.dark .bg-white, 
+.dark .bg-slate-50, 
+.dark .bg-gray-50, 
+.dark .bg-slate-100, 
+.dark .bg-gray-100,
+.dark .glass-panel {
+  background-color: #1a1b23 !important; /* Premium dark card color */
+  border-color: #262730 !important;
   color: #f8fafc !important;
 }
 
-.dark .bg-slate-50, .dark .bg-gray-50, .dark .bg-slate-100, .dark .bg-gray-100 {
-  background-color: #1a1a1a !important; /* Charcoal Type Grey */
-  color: #cbd5e1 !important;
+.dark .bg-slate-200, .dark .bg-gray-200, .dark .bg-slate-300 {
+  background-color: #262730 !important;
+  color: #f1f5f9 !important;
 }
 
-.dark .text-slate-800, .dark .text-gray-800, .dark .text-gray-900, .dark .text-slate-900, .dark .text-slate-700, .dark .text-gray-700, .dark .text-indigo-900, .dark .text-blue-900, .dark .text-slate-950 {
+.dark .text-slate-800, 
+.dark .text-gray-800, 
+.dark .text-gray-900, 
+.dark .text-slate-900, 
+.dark .text-slate-700, 
+.dark .text-gray-700, 
+.dark .text-indigo-900, 
+.dark .text-blue-900, 
+.dark .text-slate-950,
+.dark .text-black {
   color: #f8fafc !important;
 }
 
-.dark .text-slate-600, .dark .text-gray-600, .dark .text-slate-500, .dark .text-gray-500, .dark .text-slate-400, .dark .text-gray-400, .dark .text-indigo-700, .dark .text-blue-700 {
-  color: #a1a1aa !important; /* Zinc 400 for better readability */
+.dark .text-slate-600, 
+.dark .text-gray-600, 
+.dark .text-slate-500, 
+.dark .text-gray-500, 
+.dark .text-slate-400, 
+.dark .text-gray-400, 
+.dark .text-indigo-700, 
+.dark .text-blue-700 {
+  color: #94a3b8 !important; /* Slightly lighter muted text for dark mode */
 }
 
-.dark .bg-indigo-50, .dark .bg-blue-50, .dark .bg-slate-50, .dark .bg-gray-50 {
-  background-color: #171717 !important; /* Neutral 900 for highlighting */
-  color: #f8fafc !important;
+/* Ensure icons and other high-contrast elements remain visible */
+.dark .text-white {
+  color: #ffffff !important;
 }
 
-.dark .border-slate-100, .dark .border-gray-100, .dark .border-slate-200, .dark .border-gray-200, .dark .border-slate-300, .dark .border-gray-300 {
-  border-color: #262626 !important;
+.dark .bg-indigo-50, .dark .bg-blue-50, .dark .bg-violet-50, .dark .bg-emerald-50, .dark .bg-rose-50, .dark .bg-purple-50, .dark .bg-amber-50,
+.dark .bg-indigo-100, .dark .bg-blue-100, .dark .bg-violet-100, .dark .bg-emerald-100, .dark .bg-rose-100, .dark .bg-purple-100, .dark .bg-amber-100 {
+  background-color: rgba(145, 70, 255, 0.1) !important;
+  color: #c4b5fd !important;
+}
+
+.dark .border-slate-100, 
+.dark .border-gray-100, 
+.dark .border-slate-200, 
+.dark .border-gray-200, 
+.dark .border-slate-300, 
+.dark .border-gray-300 {
+  border-color: #262730 !important;
 }
 
 .dark input, .dark select, .dark textarea {
-  background-color: #1a1a1a !important;
-  border-color: #262626 !important;
+  background-color: #1a1b23 !important;
+  border-color: #262730 !important;
   color: #f8fafc !important;
 }
 
 .dark input::placeholder {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 /* Force Login to remain Light Theme Aesthetics */
@@ -166,8 +204,14 @@ h1, h2, h3, h4, h5, h6 {
   background: #cbd5e1; 
   border-radius: 10px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8; 
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Floating Label Support */
@@ -439,13 +483,86 @@ button.bg-rose-600 * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
+  padding: 0.4rem 0.875rem; 
+  font-size: 0.7rem;     
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
+  border-radius: 9999px; /* Fully rounded buttons */
   transition: var(--transition);
   cursor: pointer;
   white-space: nowrap;
+  gap: 0.375rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* GLOBAL MOBILE BUTTON RESIZING HACK */
+@media (max-width: 767px) {
+  /* Target ERP Buttons & Primary Brand Buttons */
+  button.erp-button,
+  button.bg-blue-600,
+  button.bg-violet-600,
+  button.bg-\[\#9146ff\],
+  button.bg-\[\#7c3ae2\],
+  .primary-pill {
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+    font-size: 0.6rem !important;
+    height: auto !important;
+    min-height: 1.8rem !important;
+  }
+  
+  /* Compact buttons for mobile as requested */
+  .btn-mobile-sm {
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.55rem !important;
+    min-height: 1.5rem !important;
+  }
+
+  /* Shrink text-based Tailwind buttons that might have hardcoded tall padding */
+  button[class*="py-2"], button[class*="py-3"], button[class*="py-4"] {
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+  }
+  
+  button[class*="px-4"], button[class*="px-5"], button[class*="px-6"], button[class*="px-8"] {
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+  }
+
+  /* Proportionally shrink circular icon buttons */
+  button.w-10.h-10,
+  button.w-12.h-12,
+  button.w-11.h-11,
+  button.w-9.h-9,
+  button.w-8.h-8 {
+    width: 1.8rem !important;
+    height: 1.8rem !important;
+    padding: 0 !important;
+    min-width: 1.8rem !important;
+  }
+  
+  button.w-10.h-10 svg,
+  button.w-12.h-12 svg,
+  button.w-11.h-11 svg,
+  button.w-9.h-9 svg,
+  button.w-8.h-8 svg {
+    width: 0.9rem !important;
+    height: 0.9rem !important;
+  }
+
+  /* Auto-shrink text inside buttons */
+  button[class*="text-sm"], button[class*="text-xs"] {
+    font-size: 0.65rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .erp-button {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.75rem;
+  }
 }
 
 .erp-button-primary {
@@ -504,6 +621,31 @@ button.bg-rose-600 * {
   color: var(--text-main);
   transition: var(--transition);
   outline: none;
+  font-size: 16px;
+  line-height: 1.5; /* Ensure consistent vertical centering */
+  font-variant-numeric: tabular-nums; /* Prevent digit flickering/shifting */
+}
+
+.currency-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-symbol {
+  position: absolute;
+  left: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+.erp-input-with-symbol {
+  padding-left: 2.75rem !important;
 }
 
 .erp-input:focus {
@@ -520,10 +662,17 @@ button.bg-rose-600 * {
   background: var(--bg-card);
 }
 
+.erp-table-wrapper.no-scroll-mobile {
+  overflow-x: hidden !important;
+}
+
 .erp-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 800px; /* Minimum width to prevent squishing */
+}
+
+.erp-table.compact-on-mobile {
+  min-width: 0 !important;
 }
 
 .erp-table th {
@@ -535,9 +684,57 @@ button.bg-rose-600 * {
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-align: left;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+}
+
+@media (max-width: 1024px) {
+  .erp-table.responsive-table {
+    display: block;
+    width: 100%;
+  }
+  
+  .erp-table.responsive-table thead {
+    display: none; /* Hide real headers on mobile */
+  }
+  
+  .erp-table.responsive-table tbody, 
+  .erp-table.responsive-table tr {
+    display: block;
+    width: 100%;
+  }
+  
+  .erp-table.responsive-table tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    padding: 0.5rem;
+  }
+  
+  .erp-table.responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+    width: 100% !important;
+  }
+  
+  .erp-table.responsive-table td:last-child {
+    border-bottom: none;
+    justify-content: center;
+  }
+  
+  .erp-table.responsive-table td::before {
+    content: attr(data-label);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: left;
+    margin-right: auto;
+  }
 }
 
 .erp-table td {
@@ -635,6 +832,19 @@ button.bg-rose-600 * {
 .soft-input:focus {
   border-color: #9146ff !important;
   box-shadow: 0 0 0 4px rgba(145, 70, 255, 0.15) !important;
+}
+
+/* Global input sizing to prevent zoom on focus */
+input, select, textarea, [contenteditable] {
+  font-size: 16px !important;
+  line-height: normal !important;
+}
+
+/* More aggressive zoom prevention */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 .primary-pill {

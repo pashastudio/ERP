@@ -18,7 +18,8 @@ import {
    CheckCircle,
    XCircle,
    Database,
-   Download
+   Download,
+   ArrowLeft
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -212,18 +213,26 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
       <div className="space-y-8 animate-in fade-in duration-500 min-h-screen pb-12">
 
          {/* Header Control Panel */}
-         <div className="flex flex-col md:flex-row justify-between items-center erp-card p-5 no-print gap-4">
-            <div>
-               <div className="flex items-center space-x-3 mb-1">
-                  <div className="bg-primary/10 p-2.5 rounded-xl text-primary shrink-0 shadow-sm">
+         <div className="flex flex-col md:flex-row justify-between items-center erp-card p-4 md:p-5 no-print gap-4">
+            <div className="flex items-center gap-3 w-full md:w-auto">
+               {/* MOBILE BACK BUTTON */}
+               <button 
+                  onClick={() => (window as any).navigateTo('DASHBOARD')}
+                  className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all shadow-sm"
+               >
+                  <ArrowLeft size={20} strokeWidth={3} />
+               </button>
+
+               <div className="flex items-center space-x-3">
+                  <div className="bg-primary/10 p-2 md:p-2.5 rounded-xl text-primary shrink-0 shadow-sm">
                      <PieChart size={24} />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight">
+                  <h2 className="text-lg md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none uppercase">
                      Financial Reporting
                   </h2>
                </div>
-               <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider ml-14">Standard accounting statements & Reconciliation</p>
             </div>
+            <p className="hidden md:block text-slate-500 text-xs font-bold uppercase tracking-wider ml-14">Standard accounting statements & Reconciliation</p>
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-4 lg:space-y-0 lg:space-x-4 mt-6 lg:mt-0 w-full lg:w-auto">
                <div className="flex bg-slate-100/80 p-0.5 md:p-1 rounded-full border border-slate-200 shrink-0 mx-auto lg:mx-0">
                   <div className="flex items-center gap-0.5 md:gap-1">

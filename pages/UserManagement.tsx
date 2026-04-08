@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { User, Shield, Trash2, Plus, Check, Edit2, ChevronDown, ChevronRight } from 'lucide-react';
+import { User, Shield, Trash2, Plus, Check, Edit2, ChevronDown, ChevronRight, ArrowLeft } from 'lucide-react';
 import { getUsers, createUser, deleteUser, updateUser } from '../services/erpService';
 import { User as UserType, ModuleType } from '../types';
 import { useNotification } from '../contexts/NotificationContext';
@@ -225,14 +225,22 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between bg-white border border-slate-200 rounded-3xl p-6 md:p-8 no-print gap-6 shadow-premium mb-8">
-        <div className="flex items-center space-x-5">
-          <div className="bg-slate-900 p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
-            <Shield size={28} strokeWidth={2.5} />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between bg-white border border-slate-200 rounded-3xl p-4 md:p-8 no-print gap-6 shadow-premium mb-8">
+        <div className="flex items-center space-x-3 md:space-x-5">
+          {/* MOBILE BACK BUTTON */}
+          <button 
+            onClick={() => (window as any).navigateTo('DASHBOARD')}
+            className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all"
+          >
+            <ArrowLeft size={20} strokeWidth={3} />
+          </button>
+
+          <div className="bg-slate-900 p-2.5 md:p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
+            <Shield size={22} className="md:w-7 md:h-7" strokeWidth={2.5} />
           </div>
           <div>
-            <h2 className="text-xl md:text-3xl font-black text-slate-800 tracking-tight leading-none">Access Control Hub</h2>
-            <p className="text-[10px] md:text-sm text-slate-400 font-bold uppercase tracking-[0.2em] mt-2 italic">System privileges & operator protocols</p>
+            <h2 className="text-lg md:text-3xl font-black text-slate-800 tracking-tight leading-none uppercase">Access Control Hub</h2>
+            <p className="hidden md:block text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mt-2 italic">System privileges & operator protocols</p>
           </div>
         </div>
         <button

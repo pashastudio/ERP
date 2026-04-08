@@ -262,11 +262,11 @@ const ClaimAccountManager = ({ onViewLedger, setIsDirty }: { onViewLedger: (id: 
             </div>
             <button
                onClick={() => { setEditingId(null); setView('FORM'); }}
-               className="h-12 px-8 bg-slate-900 text-white rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-slate-900/20 hover:shadow-slate-900/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-3 group overflow-hidden relative"
+               className="h-12 px-8 bg-[#9146ff] text-white rounded-2xl text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-[#9146ff]/20 hover:shadow-[#9146ff]/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-3 group overflow-hidden relative"
             >
                <Plus size={20} className="group-hover:rotate-90 transition-transform duration-500" /> 
                <span>Establish New Account</span>
-               <div className="absolute inset-x-0 bottom-0 h-1 bg-primary/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+               <div className="absolute inset-x-0 bottom-0 h-1 bg-white/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
             </button>
          </div>
 
@@ -569,13 +569,23 @@ const CustomerClaimList = ({ claims, onCreate, onEdit }: { claims: CustomerClaim
    return (
       <div className="space-y-4">
          <div className="flex flex-col md:flex-row md:items-center justify-between erp-card p-4 no-print gap-4">
-            <div className="flex items-center space-x-3">
-               <div className="bg-orange-100 bg-opacity-20 p-2.5 rounded-xl text-orange-600 shrink-0 shadow-sm">
-                  <Zap size={24} fill="currentColor" className="text-orange-500" />
-               </div>
-               <div>
-                  <h2 className="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">Customer Claims</h2>
-                  <p className="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Warranty Returns & Replacements</p>
+            <div className="flex items-center gap-3 w-full md:w-auto">
+               {/* MOBILE BACK BUTTON */}
+               <button 
+                  onClick={() => (window as any).navigateTo('DASHBOARD')}
+                  className="md:hidden w-10 h-10 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600 active:scale-95 transition-all"
+               >
+                  <ArrowLeft size={20} strokeWidth={3} />
+               </button>
+
+               <div className="flex items-center space-x-3">
+                  <div className="bg-orange-100 bg-opacity-20 p-2.5 rounded-xl text-orange-600 shrink-0 shadow-sm">
+                     <Zap size={24} fill="currentColor" className="text-orange-500" />
+                  </div>
+                  <div>
+                     <h2 className="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">Customer Claims</h2>
+                     <p className="hidden md:block text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Warranty Returns & Replacements</p>
+                  </div>
                </div>
             </div>
             <button

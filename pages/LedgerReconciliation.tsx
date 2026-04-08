@@ -423,13 +423,23 @@ const LedgerReconciliation = () => {
 
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-             <div className="flex items-center space-x-4">
-                <div className="p-3 bg-primary/10 rounded-2xl text-primary shadow-sm">
-                   <ArrowLeftRight size={28} />
-                </div>
-                <div>
-                   <h2 className="text-xl md:text-3xl font-black text-slate-800 uppercase tracking-tight">Ledger Reconciliation</h2>
-                   <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider">Sync internal records with external statements using smart matching.</p>
+             <div className="flex items-center gap-3">
+                {/* MOBILE BACK BUTTON */}
+                <button 
+                  onClick={() => (window as any).navigateTo('DASHBOARD')}
+                  className="md:hidden w-10 h-10 flex items-center justify-center bg-white rounded-xl text-slate-600 shadow-sm active:scale-95 transition-all border border-slate-200"
+                >
+                  <ArrowLeft size={20} strokeWidth={3} />
+                </button>
+
+                <div className="flex items-center space-x-4">
+                   <div className="p-3 bg-primary/10 rounded-2xl text-primary shadow-sm">
+                      <ArrowLeftRight size={28} />
+                   </div>
+                   <div>
+                      <h2 className="text-xl md:text-3xl font-black text-slate-800 uppercase tracking-tight">Ledger Reconciliation</h2>
+                      <p className="hidden md:block text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider">Sync internal records with external statements using smart matching.</p>
+                   </div>
                 </div>
              </div>
              <div className="flex items-center space-x-4">

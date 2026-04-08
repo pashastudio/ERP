@@ -234,7 +234,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     };
   }, [activeFilter]);
 
-  const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1', '#14b8a6'];
+  const COLORS = ['#9146ff', '#a855f7', '#c084fc', '#d8b4fe', '#7c3aed', '#6d28d9', '#a78bfa', '#8b5cf6'];
 
   const totalReceivableAmount = stats.receivables.reduce((acc, curr) => acc + curr.amount, 0);
   const totalPayableAmount = stats.payables.reduce((acc, curr) => acc + curr.amount, 0);
@@ -267,18 +267,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         </div>
         
-        <div className="flex w-full lg:w-auto bg-slate-100/80 backdrop-blur-md p-1 rounded-[1.5rem] border border-slate-200 shadow-inner shrink-0 mt-2 lg:mt-0">
-          <div className="flex w-full md:w-auto gap-0.5">
+        <div className="flex w-full lg:w-auto bg-slate-100/80 dark:bg-[#222]/80 backdrop-blur-md p-1 rounded-[1.5rem] border border-slate-200 dark:border-neutral-800 shadow-inner shrink-0 mt-2 lg:mt-0 overflow-hidden">
+          <div className="flex w-full md:w-auto gap-0.5 overflow-x-auto hide-scrollbar">
             {['Today', 'This Month', 'Last Quarter', 'YTD'].map((t) => (
               <button
                 key={t}
                 onClick={() => setActiveFilter(t)}
-                className={`flex-1 md:flex-none px-2 md:px-6 py-2.5 rounded-[1.25rem] text-[8px] md:text-xs font-black uppercase tracking-wider transition-all duration-500 active:scale-95 flex items-center justify-center text-center min-w-0 ${activeFilter === t
+                className={`flex-1 md:flex-none px-3 md:px-6 py-2.5 rounded-[1.25rem] text-[9px] md:text-xs font-black uppercase tracking-wider transition-all duration-500 active:scale-95 flex items-center justify-center text-center whitespace-nowrap shrink-0 ${activeFilter === t
                   ? 'bg-[#9146ff] !text-white shadow-lg shadow-[#9146ff]/30'
-                  : 'text-slate-400 hover:text-slate-900 hover:bg-white/40'
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-white/40 dark:hover:text-white'
                   }`}
               >
-                <span className="truncate">{t}</span>
+                <span>{t}</span>
               </button>
             ))}
           </div>
@@ -316,10 +316,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <Users className="mr-2 text-[#9146ff]" size={20} />
               Top Customers
             </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">By Sales ({activeFilter})</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">By Sales ({activeFilter})</span>
           </div>
 
-          <div style={{ width: '100%', height: '350px' }} className="bg-white rounded-xl relative">
+          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
             {stats.topCustomers.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center">
                 <Users size={48} className="text-slate-200 mb-2" />
@@ -389,9 +389,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <Wallet className="mr-2 text-[#9146ff]" size={20} />
               Cash Position
             </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">Current Balance</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">Current Balance</span>
           </div>
-          <div style={{ width: '100%', height: '350px' }} className="bg-white rounded-xl relative">
+          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
             {stats.cashPosition.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center">
                 <Wallet size={48} className="text-slate-200 mb-2" />
@@ -425,7 +425,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                       shadeIntensity: 0.6
                     }
                   },
-                  colors: ['#10b981', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899'],
+                  colors: ['#9146ff', '#a855f7', '#c084fc', '#d8b4fe', '#7c3aed'],
                   tooltip: {
                     y: {
                       formatter: (val) => `Rs. ${val.toLocaleString()}`
@@ -448,9 +448,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               <Briefcase className="mr-2 text-[#9146ff]" size={20} />
               Top Items
             </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-2 py-1 rounded">By Quantity ({activeFilter})</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">By Quantity ({activeFilter})</span>
           </div>
-          <div style={{ width: '100%', height: '350px' }} className="bg-white rounded-xl relative">
+          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
             {stats.topItems.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center">
                 <Briefcase size={48} className="text-slate-200 mb-2" />
@@ -577,7 +577,7 @@ const SummaryPanel = ({ title, amount, color, onClick, label }: any) => (
         <h3 className="font-bold text-slate-800 dark:text-white text-xs md:text-lg flex items-center shrink-0">
           <div className={`w-2 md:w-3 h-6 md:h-8 bg-${color}-500 rounded-full mr-1.5 md:mr-3 shadow-lg`}></div> {title}
         </h3>
-        <div className={`hidden md:block p-2 rounded-full bg-${color}-50 text-${color}-600 group-hover:scale-110 transition-transform`}>
+        <div className={`hidden md:block p-2 rounded-full bg-${color}-50 dark:bg-${color}-900/20 text-${color}-600 dark:text-${color}-400 group-hover:scale-110 transition-transform`}>
           <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
         </div>
       </div>

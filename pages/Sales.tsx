@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-   Plus, Search, Users, FileText, Trash2, Save, X, Edit2, ChevronDown, Calendar, FileBox, Printer, BarChart3, Filter, ArrowRight, FileCheck, Eye, MessageCircle, AlertTriangle, ShieldAlert, Info, Download, Upload, Home, Settings, ShoppingCart
+   Plus, Search, Users, FileText, Trash2, Save, X, Edit2, ChevronDown, Calendar, FileBox, Printer, BarChart3, Filter, ArrowRight, FileCheck, Eye, MessageCircle, AlertTriangle, ShieldAlert, Info, Download, Upload, Home, Settings, ShoppingCart, ArrowLeft
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -59,16 +59,26 @@ const Sales: React.FC<SalesProps> = ({ type, initialTab, initialPartnerId, initi
    }
 
    return (
-      <div className="h-full flex flex-col space-y-6">
+      <div className="h-full flex flex-col space-y-4 md:space-y-6">
          {/* Dynamic Header - Tabs Removed */}
          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print border-b border-slate-200 pb-4 md:pb-6">
-            <div className="max-w-full overflow-hidden">
-               <h2 className="text-xl md:text-3xl font-heading font-extrabold text-slate-800 tracking-tight flex items-center truncate">
-                  {title}
-               </h2>
-               <p className="text-slate-500 font-medium text-[10px] md:text-sm mt-0.5 md:mt-1 truncate">
-                  {subtitle}
-               </p>
+            <div className="flex items-center gap-3 w-full md:w-auto overflow-hidden">
+               {/* MOBILE BACK BUTTON */}
+               <button 
+                  onClick={() => (window as any).navigateTo('DASHBOARD')}
+                  className="md:hidden w-10 h-10 flex items-center justify-center bg-white rounded-xl text-slate-600 shadow-sm active:scale-95 transition-all border border-slate-200 shrink-0"
+               >
+                  <ArrowLeft size={20} strokeWidth={3} />
+               </button>
+
+               <div className="truncate">
+                  <h2 className="text-lg md:text-3xl font-heading font-extrabold text-slate-800 tracking-tight flex items-center truncate">
+                     {title}
+                  </h2>
+                  <p className="text-slate-500 font-medium text-[9px] md:text-sm mt-0.5 md:mt-1 truncate">
+                     {subtitle}
+                  </p>
+               </div>
             </div>
          </div>
 
@@ -256,7 +266,7 @@ const PartnerForm = ({ type, editId, onCancel, onSuccess, setIsDirty }: any) => 
                <input type="text" value={form.name} onChange={e => updateField('name', e.target.value)} className="w-full border border-slate-300 rounded-lg p-3 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" placeholder={`Enter ${isCustomer ? 'Business' : 'Supplier'} Name`} />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Owner Name</label>
                   <input type="text" value={form.ownerName} onChange={e => updateField('ownerName', e.target.value)} className="w-full border border-slate-300 rounded-lg p-3 outline-none" placeholder="Owner Name" />
@@ -267,7 +277,7 @@ const PartnerForm = ({ type, editId, onCancel, onSuccess, setIsDirty }: any) => 
                </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">City</label>
                   <input type="text" value={form.city} onChange={e => updateField('city', e.target.value)} className="w-full border border-slate-300 rounded-lg p-3 outline-none" placeholder="Lahore" />
@@ -338,6 +348,31 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    const [view, setView] = useState<'LIST' | 'FORM'>('LIST');
    const [editingId, setEditingId] = useState<string | null>(null);
    const [searchTerm, setSearchTerm] = useState('');
+   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+
+   useEffect(() => {
+      const interceptor = () => {
+         if (view === 'FORM') {
+            setIsDirty(false);
+            setView('LIST');
+            return true;
+         }
+         return false;
+      };
+      (window as any).__erp_back_interceptor = interceptor;
+      return () => {
+         if ((window as any).__erp_back_interceptor === interceptor) {
+            (window as any).__erp_back_interceptor = undefined;
+         }
+      };
+   }, [view, setIsDirty]);
+
+   const toggleExpand = (id: string) => {
+      const next = new Set(expandedIds);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      setExpandedIds(next);
+   };
 
    const handleSuccess = () => {
       setPartners(getPartners(partnerType));
@@ -489,9 +524,10 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
             </div>
          </div>
 
-         <div className="erp-table-wrapper">
-            <table className="erp-table">
-               <thead>
+         {/* Unified Responsive Table (No Drag on Mobile) */}
+         <div className="erp-table-wrapper no-scroll-mobile">
+            <table className="erp-table min-w-full">
+               <thead className="hidden md:table-header-group">
                   <tr>
                      <th>{isSales ? 'Business Name' : 'Supplier Name'}</th>
                      <th>Owner Name</th>
@@ -501,36 +537,97 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                      <th className="text-center">Action</th>
                   </tr>
                </thead>
-                  <tbody className="divide-y divide-slate-100">
-                     {filteredPartners.length === 0 ? (
-                        <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-400 italic">No partners found.</td></tr>
-                     ) : filteredPartners.map(p => {
-                        const bal = getPartnerBalance(p.id);
-                        return (
-                           <tr key={p.id} className="hover:bg-blue-50/30 transition-colors group">
+               <tbody className="divide-y divide-slate-100">
+                  {filteredPartners.length === 0 ? (
+                     <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-400 italic bg-white rounded-xl">No partners found.</td></tr>
+                  ) : filteredPartners.map(p => {
+                     const bal = getPartnerBalance(p.id);
+                     return (
+                        <React.Fragment key={p.id}>
+                           {/* DESKTOP ROW */}
+                           <tr className="hidden md:table-row hover:bg-blue-50/30 transition-colors group">
                               <td className="px-6 py-4 font-bold text-slate-800">{p.name}</td>
                               <td className="px-6 py-4 text-sm text-slate-600">{p.ownerName || '-'}</td>
                               <td className="px-6 py-4 text-sm text-slate-600 font-mono">{p.phone || '-'}</td>
                               <td className="px-6 py-4 text-sm text-slate-600">{p.city || '-'}</td>
                               <td className="px-6 py-4 text-right font-mono font-bold text-slate-700">
-                                 {bal !== 0 ? Math.abs(bal).toLocaleString() : '-'} <span className="text-[10px] text-slate-400 font-normal">{bal > 0 ? 'Dr' : bal < 0 ? 'Cr' : ''}</span>
+                                 <span className={bal > 0 ? 'text-red-600' : bal < 0 ? 'text-emerald-600' : ''}>
+                                    {bal !== 0 ? Math.abs(bal).toLocaleString() : '-'} 
+                                    <span className="text-[10px] text-slate-400 font-normal ml-1">{bal > 0 ? 'Dr' : bal < 0 ? 'Cr' : ''}</span>
+                                 </span>
                               </td>
                               <td className="px-6 py-4 text-center">
-                                 <div className="flex justify-center space-x-2">
-                                    <button onClick={() => handleEdit(p.id)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors hover:bg-blue-50 rounded-lg" title="Edit">
-                                       <Edit2 size={16} />
-                                    </button>
-                                    <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors hover:bg-red-50 rounded-lg" title="Delete">
-                                       <Trash2 size={16} />
+                                 <div className="flex justify-center lg:justify-center space-x-2">
+                                    <button onClick={() => handleEdit(p.id)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors hover:bg-blue-50 rounded-lg" title="Edit"><Edit2 size={16} /></button>
+                                    <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-400 hover:text-red-600 transition-colors hover:bg-red-50 rounded-lg" title="Delete"><Trash2 size={16} /></button>
+                                 </div>
+                              </td>
+                           </tr>
+
+                           {/* MOBILE ROW (Name Only) */}
+                           <tr className="md:hidden hover:bg-slate-50 transition-colors border-b border-slate-100 flex flex-col">
+                              <td className="px-5 py-4 w-full">
+                                 <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                       <div className={`w-2 h-2 rounded-full ${bal > 0 ? 'bg-amber-400' : bal < 0 ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
+                                       <span className="font-bold text-slate-800 text-sm tracking-tight">{p.name}</span>
+                                    </div>
+                                    <button 
+                                       onClick={() => toggleExpand(p.id)}
+                                       className="w-10 h-10 flex items-center justify-center bg-blue-50 text-blue-600 rounded-2xl active:scale-95 transition-all"
+                                    >
+                                       <ChevronDown size={18} className={`transition-transform duration-500 ${expandedIds.has(p.id) ? 'rotate-180' : ''}`} />
                                     </button>
                                  </div>
                               </td>
                            </tr>
-                        );
-                     })}
-                  </tbody>
-               </table>
-            </div>
+
+                           {/* MOBILE EXPANDED CARD */}
+                           {expandedIds.has(p.id) && (
+                              <tr className="md:hidden bg-blue-50/20 border-b border-blue-50 flex flex-col">
+                                 <td className="p-0 w-full">
+                                    <div className="px-6 py-6 space-y-5 animate-in slide-in-from-top-4 duration-500">
+                                       <div className="grid grid-cols-2 gap-6">
+                                          <div>
+                                             <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Owner / Contact</div>
+                                             <div className="text-xs font-bold text-slate-800 leading-tight">{p.ownerName || 'N/A'}</div>
+                                          </div>
+                                          <div>
+                                             <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Phone Number</div>
+                                             <div className="text-xs font-black text-slate-600 font-mono tracking-tighter">{p.phone || 'No Phone'}</div>
+                                          </div>
+                                          <div>
+                                             <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">City & Area</div>
+                                             <div className="text-xs font-bold text-slate-600">{p.city || '-'} &bull; {p.area || '-'}</div>
+                                          </div>
+                                          <div>
+                                             <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Ledger Balance</div>
+                                             <div className={`text-[13px] font-black ${bal > 0 ? 'text-red-600' : bal < 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
+                                                Rs. {Math.abs(bal).toLocaleString()} 
+                                                <span className="text-[9px] font-normal ml-1">{bal > 0 ? 'DEBIT' : bal < 0 ? 'CREDIT' : ''}</span>
+                                             </div>
+                                          </div>
+                                       </div>
+
+                                       <div>
+                                          <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Full Address</div>
+                                          <div className="text-xs text-slate-500 italic">{p.address || 'Address not provided'}</div>
+                                       </div>
+
+                                       <div className="flex justify-end gap-3 pt-5 border-t border-blue-100">
+                                          <button onClick={() => handleEdit(p.id)} className="px-6 h-10 flex items-center justify-center bg-blue-600 text-white rounded-full shadow-lg shadow-blue-100 active:scale-90 transition-all font-bold text-xs uppercase tracking-widest">Edit Profile</button>
+                                          <button onClick={() => handleDelete(p.id)} className="w-11 h-10 flex items-center justify-center bg-rose-500 text-white rounded-full shadow-lg shadow-rose-100 active:scale-90 transition-all"><Trash2 size={18} /></button>
+                                       </div>
+                                    </div>
+                                 </td>
+                              </tr>
+                           )}
+                        </React.Fragment>
+                     );
+                  })}
+               </tbody>
+            </table>
+         </div>
          </div>
       ) : (
       <PartnerForm type={partnerType} editId={editingId} onCancel={() => { setIsDirty(false); setView('LIST'); }} onSuccess={handleSuccess} setIsDirty={setIsDirty} />
@@ -678,11 +775,11 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
          {/* Controls Header */}
          <div className="p-6 mb-6 bg-white border border-slate-200 rounded-xl shadow-sm no-print">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-               <div className="flex flex-wrap items-end gap-3 w-full">
-                  <div className="w-full md:w-64">
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">{isSales ? 'Customer' : 'Supplier'}</label>
+                <div className="flex flex-wrap items-end gap-2 w-full">
+                  <div className="w-full md:w-56">
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">Source {isSales ? 'Customer' : 'Supplier'}</label>
                      <select
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-0 text-xs font-bold outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none h-9 leading-tight"
                         value={selectedPartner}
                         onChange={(e) => { setSelectedPartner(e.target.value); setGenerated(false); }}
                      >
@@ -691,24 +788,24 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                      </select>
                   </div>
                   <div>
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">From</label>
-                     <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">From</label>
+                     <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs font-bold outline-none h-9" />
                   </div>
                   <div>
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">To</label>
-                     <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">To</label>
+                     <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs font-bold outline-none h-9" />
                   </div>
-                  <div>
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">Search</label>
+                  <div className="relative group flex-1 md:flex-none md:w-40">
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">Search</label>
                      <div className="relative">
                         <input
                            type="text"
-                           placeholder="Desc or Amount..."
+                           placeholder="Filter..."
                            value={searchTerm}
                            onChange={e => setSearchTerm(e.target.value)}
-                           className="bg-white border border-slate-300 rounded-lg pl-8 pr-3 py-2 text-sm font-medium outline-none w-40"
+                           className="bg-slate-50 border border-slate-200 rounded-full pl-9 pr-3 py-2 text-xs font-bold outline-none w-full h-9"
                         />
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                      </div>
                   </div>
                   <button onClick={() => handleGenerate()} className="bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white p-2.5 rounded-full shadow-[0_4px_10px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95">
@@ -925,9 +1022,9 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
    const { showNotification } = useNotification();
 
    const company = getCompanyProfile();
+   const [statusFilter, setStatusFilter] = useState('ALL');
 
    const handleGenerate = () => {
-      setGenerated(true);
       const allInvoices = getInvoices(type);
       const fromTime = new Date(fromDate).getTime();
       const toTime = new Date(toDate).getTime();
@@ -936,10 +1033,12 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
          const invTime = new Date(inv.date).getTime();
          const dateMatch = invTime >= fromTime && invTime <= toTime;
          const partnerMatch = selectedPartner ? inv.partnerId === selectedPartner : true;
-         return dateMatch && partnerMatch;
+         const statusMatch = statusFilter === 'ALL' || inv.status === statusFilter;
+         return dateMatch && partnerMatch && statusMatch;
       });
 
       setSalesData(filtered);
+      setGenerated(true);
    };
 
    const handleWhatsAppShare = () => {
@@ -957,11 +1056,11 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
          {/* Controls Header */}
          <div className="p-6 mb-6 bg-white border border-slate-200 rounded-xl shadow-sm no-print">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-               <div className="flex flex-wrap items-end gap-3 w-full">
-                  <div className="w-full md:w-64">
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">{isSales ? 'Customer' : 'Supplier'}</label>
+               <div className="flex flex-wrap items-end gap-2 w-full">
+                  <div className="w-full md:w-56">
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">{isSales ? 'Customer' : 'Supplier'}</label>
                      <select
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-0 text-xs font-bold outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none h-9 leading-tight"
                         value={selectedPartner}
                         onChange={(e) => { setSelectedPartner(e.target.value); setGenerated(false); }}
                      >
@@ -970,15 +1069,29 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
                      </select>
                   </div>
                   <div>
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">From</label>
-                     <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">From</label>
+                     <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs font-bold outline-none h-9" />
                   </div>
                   <div>
-                     <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">To</label>
-                     <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">To</label>
+                     <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs font-bold outline-none h-9" />
                   </div>
-                  <button onClick={handleGenerate} className="bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white p-2.5 rounded-full shadow-[0_4px_10px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95">
-                     <Search size={20} />
+                  <div className="relative group">
+                     <label className="text-[10px] font-black text-slate-400 uppercase mb-1.5 block px-1">Show Status</label>
+                     <select
+                        className="w-full md:w-32 bg-slate-50 border border-slate-200 rounded-full px-8 py-0 text-xs font-bold outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none h-9 leading-tight"
+                        value={statusFilter}
+                        onChange={e => { setStatusFilter(e.target.value); setGenerated(false); }}
+                     >
+                        <option value="ALL">All Status</option>
+                        <option value="PAID">PAID</option>
+                        <option value="OPEN">OPEN</option>
+                     </select>
+                     <Filter className="absolute left-3 top-[34px] text-slate-300 pointer-events-none" size={12} />
+                     <ChevronDown className="absolute right-3 top-[34px] text-slate-300 pointer-events-none" size={12} />
+                  </div>
+                  <button onClick={handleGenerate} className="bg-gradient-to-r from-[#9146ff] to-[#7c3ae2] text-white w-9 h-9 rounded-full shadow-[0_4px_10px_rgba(145, 70, 255, 0.4)] transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center shrink-0">
+                     <Search size={16} />
                   </button>
                   {generated && (
                      <div className="flex space-x-2">
@@ -1122,6 +1235,23 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    const [readOnlyMode, setReadOnlyMode] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
 
+   useEffect(() => {
+      const interceptor = () => {
+         if (view === 'FORM') {
+            setIsDirty(false);
+            setView('LIST');
+            return true;
+         }
+         return false;
+      };
+      (window as any).__erp_back_interceptor = interceptor;
+      return () => {
+         if ((window as any).__erp_back_interceptor === interceptor) {
+            (window as any).__erp_back_interceptor = undefined;
+         }
+      };
+   }, [view, setIsDirty]);
+
    // Pagination State
    const [currentPage, setCurrentPage] = useState(1);
    const [pageSize] = useState(25);
@@ -1137,6 +1267,17 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    const [toDate, setToDate] = useState(new Date().toISOString().split('T')[0]);
 
    const { showNotification } = useNotification();
+
+   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+   const [statusFilter, setStatusFilter] = useState('ALL');
+
+   const toggleExpand = (id: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      const newExpanded = new Set(expandedIds);
+      if (newExpanded.has(id)) newExpanded.delete(id);
+      else newExpanded.add(id);
+      setExpandedIds(newExpanded);
+   };
 
    const fetchData = async () => {
       setIsLoading(true);
@@ -1204,6 +1345,9 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
          if (!hasHighDisc) return false;
       }
 
+      // 2. Status Filter
+      if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
+
       const term = searchTerm.toLowerCase();
       return (
          inv.invoiceNo.toLowerCase().includes(term) ||
@@ -1216,9 +1360,9 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
    return view === 'LIST' ? (
       // ... existing list code ...
       <div className="space-y-4">
-         <div className="flex flex-col md:flex-row md:items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print gap-4">
+         <div className="flex flex-col lg:flex-row lg:items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print gap-4">
             <div className="flex flex-col md:flex-row flex-1 items-stretch md:items-center gap-3 w-full">
-               <div className="relative w-full md:w-72">
+               <div className="relative w-full md:w-64">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                   <input
                      type="text"
@@ -1235,7 +1379,7 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                      onChange={e => { setFromDate(e.target.value); setCurrentPage(1); }}
                      className="flex-1 bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
                   />
-                  <span className="text-slate-400 font-bold text-xs uppercase">to</span>
+                  <span className="text-slate-400 font-bold text-[10px] uppercase">to</span>
                   <input
                      type="date"
                      value={toDate}
@@ -1243,26 +1387,42 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                      className="flex-1 bg-slate-100 border-none rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
+               <div className="relative group">
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+                  <select
+                     value={statusFilter}
+                     onChange={(e) => setStatusFilter(e.target.value)}
+                     className="w-full md:w-auto pl-9 pr-8 py-2 bg-slate-100 border-none rounded-lg text-xs font-bold appearance-none focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+                  >
+                     <option value="ALL">All Status</option>
+                     <option value="PAID">Paid Only</option>
+                     <option value="PARTIAL">Partial</option>
+                     <option value="OPEN">Open (Unpaid)</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+               </div>
             </div>
             <button 
                onClick={handleCreate} 
-               className="h-10 px-6 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-[#9146ff] !text-white rounded-full shadow-lg shadow-[#9146ff]/30 hover:shadow-[#9146ff]/40 hover:-translate-y-0.5 active:scale-95 transition-all group overflow-hidden shrink-0"
+               className="erp-button erp-button-primary group overflow-hidden shrink-0 h-10 px-6 rounded-full"
             >
-               <Plus size={18} className="group-hover:rotate-180 transition-transform duration-700" />
-               <span>New {getLabel()}</span>
+               <Plus size={16} className="group-hover:rotate-180 transition-transform duration-700" />
+               <span className="hidden md:inline">New {getLabel()}</span>
+               <span className="md:hidden">New Entry</span>
                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 -translate-x-[100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
             </button>
          </div>
 
-         <div className="erp-table-wrapper">
+         <div className="erp-table-wrapper no-scroll-mobile rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <table className="erp-table">
                <thead>
-                  <tr>
-                     <th>Ref No</th>
-                     <th>Date</th>
-                     <th>{isSales || isQuotation ? 'Customer' : 'Supplier'}</th>
-                     <th className="text-right">Total Amount</th>
-                     <th className="text-center">Status</th>
+                  <tr className="bg-slate-50">
+                     <th className="hidden md:table-cell">Ref No</th>
+                     <th className="md:table-cell">Details</th>
+                     <th className="hidden md:table-cell">Date</th>
+                     <th className="hidden md:table-cell">{isSales || isQuotation ? 'Customer' : 'Supplier'}</th>
+                     <th className="hidden md:table-cell text-right">Total Amount</th>
+                     <th className="hidden md:table-cell text-center">Status</th>
                      <th className="text-center no-print">Actions</th>
                   </tr>
                </thead>
@@ -1270,66 +1430,150 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                      {isLoading ? (
                         <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400 italic">Loading records...</td></tr>
                      ) : filteredInvoices.length === 0 ? (
-                        <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-400 italic">No {getLabel().toLowerCase()}s found.</td></tr>
+                        <tr><td colSpan={7} className="px-6 py-8 text-center text-slate-400 italic font-bold uppercase tracking-widest bg-slate-50/50">No {getLabel().toLowerCase()}s found.</td></tr>
                      ) : filteredInvoices.map(inv => (
-                        <tr key={inv.id} className="hover:bg-blue-50/30 transition-colors group cursor-pointer" onClick={() => handleEdit(inv.id)}>
-                           <td className="px-6 py-4 font-mono text-xs font-bold text-blue-600">{inv.invoiceNo}</td>
-                           <td className="px-6 py-4 text-sm text-slate-600">{inv.date}</td>
-                           <td className="px-6 py-4 text-sm font-semibold text-slate-800">{inv.partnerName}</td>
-                           <td className="px-6 py-4 text-sm text-center font-mono text-slate-500">{inv.totalQty}</td>
-                           <td className="px-6 py-4 text-sm font-bold text-slate-900 text-right">Rs. {inv.grandTotal.toLocaleString()}</td>
-                           <td className="px-6 py-4 text-center">
-                              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide 
-                              ${inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
-                                    inv.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
-                                       'bg-amber-100 text-amber-700'}`}>
-                                 {inv.status}
-                              </span>
-                           </td>
-                           <td className="px-6 py-4 text-center no-print">
-                              <div className="flex justify-center space-x-1" onClick={(e) => e.stopPropagation()}>
-                                 <button
-                                    onClick={() => handleView(inv.id)}
-                                    className="p-2 text-slate-400 hover:text-teal-600 transition-colors bg-white hover:bg-teal-50 rounded-lg border border-transparent hover:border-teal-100"
-                                    title="View Details"
-                                 >
-                                    <Eye size={16} />
-                                 </button>
-                                 <button
-                                    onClick={() => handleEdit(inv.id)}
-                                    className="p-2 text-slate-400 hover:text-blue-600 transition-colors bg-white hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-100"
-                                    title="Edit"
-                                 >
-                                    <Edit2 size={16} />
-                                 </button>
-                                 <button
-                                    onClick={() => generateInvoicePDF(inv, getCompanyProfile(), 'print')}
-                                    className="p-2 text-slate-400 hover:text-indigo-600 transition-colors bg-white hover:bg-indigo-50 rounded-lg border border-transparent hover:border-indigo-100"
-                                    title="Print"
-                                 >
-                                    <Printer size={16} />
-                                 </button>
-                                 <button
-                                    onClick={() => generateInvoicePDF(inv, getCompanyProfile())}
-                                    className="p-2 text-slate-400 hover:text-blue-600 transition-colors bg-white hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-100"
-                                    title="Download PDF"
-                                 >
-                                    <Download size={16} />
-                                 </button>
-                                 <button
-                                    onClick={() => handleDelete(inv.id)}
-                                    className="p-2 text-slate-400 hover:text-red-600 transition-colors bg-white hover:bg-red-50 rounded-lg border border-transparent hover:border-red-100"
-                                    title="Delete"
-                                 >
-                                    <Trash2 size={16} />
-                                 </button>
-                              </div>
-                           </td>
-                        </tr>
+                        <React.Fragment key={inv.id}>
+                           {/* Main Row */}
+                           <tr 
+                              className={`hover:bg-blue-50/30 transition-colors group cursor-pointer ${expandedIds.has(inv.id) ? 'bg-blue-50/20' : ''}`} 
+                              onClick={() => handleEdit(inv.id)}
+                           >
+                              <td className="hidden md:table-cell px-6 py-4 font-mono text-xs font-bold text-blue-600">{inv.invoiceNo}</td>
+                              
+                              <td className="md:table-cell px-4 py-3 md:px-6 md:py-4">
+                                 <div className="flex items-center gap-3">
+                                    <button 
+                                       onClick={(e) => toggleExpand(inv.id, e)}
+                                       className="md:hidden p-1.5 hover:bg-white rounded-lg transition-colors text-slate-400"
+                                    >
+                                       <ChevronDown size={18} className={`transition-transform duration-300 ${expandedIds.has(inv.id) ? 'rotate-180' : ''}`} />
+                                    </button>
+                                    <div className="flex flex-col">
+                                       <span className="font-mono text-xs font-bold text-blue-600 md:hidden">{inv.invoiceNo}</span>
+                                       <span className="font-semibold text-slate-800 text-sm md:hidden">{inv.partnerName}</span>
+                                       <span className="text-[10px] text-slate-400 font-bold uppercase md:hidden">{inv.date}</span>
+                                       
+                                       <span className="hidden md:inline font-semibold text-slate-800 text-sm">{inv.partnerName}</span>
+                                    </div>
+                                 </div>
+                              </td>
+
+                              <td className="hidden md:table-cell px-6 py-4 text-sm text-slate-600">{inv.date}</td>
+                              <td className="hidden md:table-cell px-6 py-4 text-sm font-semibold text-slate-800">{inv.partnerName}</td>
+                              
+                              <td className="px-6 py-4 text-sm font-bold text-slate-900 text-right">
+                                 <div className="flex flex-col items-end">
+                                    <span className="text-sm md:text-base">Rs. {inv.grandTotal.toLocaleString()}</span>
+                                    <span className={`md:hidden mt-0.5 px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wide 
+                                       ${inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
+                                          inv.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
+                                             'bg-amber-100 text-amber-700'}`}>
+                                       {inv.status}
+                                    </span>
+                                 </div>
+                              </td>
+
+                              <td className="hidden md:table-cell px-6 py-4 text-center">
+                                 <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide 
+                                 ${inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
+                                       inv.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
+                                          'bg-amber-100 text-amber-700'}`}>
+                                    {inv.status}
+                                 </span>
+                              </td>
+                              <td className="px-4 py-3 md:px-6 md:py-4 text-center no-print">
+                                 <div className="flex justify-center space-x-1" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                       onClick={() => handleView(inv.id)}
+                                       className="p-2 text-slate-400 hover:text-teal-600 transition-colors bg-white hover:bg-teal-50 rounded-lg border border-slate-200 md:border-transparent"
+                                       title="View Details"
+                                    >
+                                       <Eye size={16} />
+                                    </button>
+                                    <button
+                                       onClick={() => handleEdit(inv.id)}
+                                       className="hidden md:flex p-2 text-slate-400 hover:text-blue-600 transition-colors bg-white hover:bg-blue-50 rounded-lg border border-transparent"
+                                       title="Edit"
+                                    >
+                                       <Edit2 size={16} />
+                                    </button>
+                                    <button
+                                       onClick={() => generateInvoicePDF(inv, getCompanyProfile(), 'print')}
+                                       className="p-2 text-slate-400 hover:text-indigo-600 transition-colors bg-white hover:bg-indigo-50 rounded-lg border border-slate-200 md:border-transparent"
+                                       title="Print"
+                                    >
+                                       <Printer size={16} />
+                                    </button>
+                                    <button
+                                       onClick={() => generateInvoicePDF(inv, getCompanyProfile())}
+                                       className="hidden md:flex p-2 text-slate-400 hover:text-blue-600 transition-colors bg-white hover:bg-blue-50 rounded-lg border border-transparent"
+                                       title="Download PDF"
+                                    >
+                                       <Download size={16} />
+                                    </button>
+                                    <button
+                                       onClick={() => handleDelete(inv.id)}
+                                       className="p-2 text-slate-400 hover:text-red-600 transition-colors bg-white hover:bg-red-50 rounded-lg border border-slate-200 md:border-transparent"
+                                       title="Delete"
+                                    >
+                                       <Trash2 size={16} />
+                                    </button>
+                                 </div>
+                              </td>
+                           </tr>
+
+                           {/* Mobile Expansion Row */}
+                           {expandedIds.has(inv.id) && (
+                              <tr className="md:hidden bg-slate-50/80 animate-in slide-in-from-top-1 duration-200">
+                                 <td colSpan={3} className="px-4 py-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                       <div className="flex flex-col gap-1">
+                                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Transaction Date</span>
+                                          <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                                             <Calendar size={12} className="text-slate-400" />
+                                             {inv.date}
+                                          </div>
+                                       </div>
+                                       <div className="flex flex-col gap-1">
+                                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{isSales ? 'Customer' : 'Supplier'} Name</span>
+                                          <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                                             <Users size={12} className="text-slate-400" />
+                                             {inv.partnerName}
+                                          </div>
+                                       </div>
+                                       <div className="flex flex-col gap-1">
+                                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Payment Status</span>
+                                          <div className="flex items-center gap-2 text-slate-800 font-bold text-xs">
+                                             <div className={`w-2 h-2 rounded-full ${inv.status === 'PAID' ? 'bg-emerald-500' : 'bg-blue-500'}`}></div>
+                                             {inv.status}
+                                          </div>
+                                       </div>
+                                       <div className="flex flex-col gap-1">
+                                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Quick Actions</span>
+                                          <div className="flex items-center gap-2">
+                                             <button 
+                                                onClick={() => handleEdit(inv.id)}
+                                                className="text-[10px] font-black text-blue-600 uppercase underline"
+                                             >
+                                                Edit Record
+                                             </button>
+                                             <button 
+                                                onClick={() => generateInvoicePDF(inv, getCompanyProfile())}
+                                                className="text-[10px] font-black text-indigo-600 uppercase underline"
+                                             >
+                                                Get PDF
+                                             </button>
+                                          </div>
+                                       </div>
+                                    </div>
+                                 </td>
+                              </tr>
+                           )}
+                        </React.Fragment>
                      ))}
-                  </tbody>
-               </table>
-            </div>
+               </tbody>
+            </table>
+         </div>
 
             {/* PAGINATION FOOTER */}
             <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -1542,6 +1786,7 @@ const MobileInvoiceItemCard = ({
             value={item[field] || ''}
             placeholder={placeholder || "0"}
             onChange={e => onUpdate(index, field, e.target.value)}
+            onFocus={(e) => e.target.select()}
          />
       </div>
    );
@@ -1577,7 +1822,7 @@ const MobileInvoiceItemCard = ({
                {!readOnly && (
                   <button
                      onClick={(e) => { e.stopPropagation(); onRemove(index); }}
-                     className="p-2.5 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+                     className="p-2.5 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
                   >
                      <Trash2 size={16} strokeWidth={2.5} />
                   </button>
@@ -1669,13 +1914,11 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
 
    const [header, setHeader] = useState<{
       date: string;
-      dueDate: string;
       partnerId: string;
       paymentMode: 'CASH' | 'CREDIT';
       narration: string;
    }>({
       date: new Date().toISOString().split('T')[0],
-      dueDate: new Date().toISOString().split('T')[0],
       partnerId: '',
       paymentMode: 'CREDIT',
       narration: ''
@@ -1699,7 +1942,6 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
          if (inv) {
             setHeader({
                date: inv.date,
-               dueDate: inv.dueDate || inv.date,
                partnerId: inv.partnerId,
                paymentMode: inv.paymentMode,
                narration: inv.narration || ''
@@ -1960,7 +2202,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
          partnerId: header.partnerId,
          partnerName: partners.find(p => p.id === header.partnerId)?.name || '',
          date: header.date,
-         dueDate: header.dueDate,
+         dueDate: header.date,
          paymentMode: header.paymentMode,
          type: type as any,
          items: rows.map(r => ({
@@ -1997,7 +2239,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
          partnerId: header.partnerId,
          partnerName: partners.find(p => p.id === header.partnerId)?.name || '',
          date: header.date,
-         dueDate: header.dueDate,
+         dueDate: header.date,
          paymentMode: header.paymentMode,
          type: type as any,
          items: rows.map(r => ({
@@ -2123,29 +2365,16 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                   />
                </div>
 
-               <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5 relative">
-                     <span className="text-[13px] font-medium text-slate-700 block">Document Date</span>
-                     <input
-                        disabled={readOnly}
-                        type="date"
-                        className="w-full text-[15px] font-medium h-12 rounded-full px-4 pr-10 bg-white border border-slate-100/50 shadow-sm focus:outline-none text-slate-800 appearance-none"
-                        value={header.date}
-                        onChange={e => setHeader({ ...header, date: e.target.value })}
-                     />
-                     <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={18} />
-                  </div>
-                  <div className="space-y-1.5 relative">
-                     <span className="text-[13px] font-medium text-slate-700 block">Maturity Date</span>
-                     <input
-                        disabled={readOnly}
-                        type="date"
-                        className="w-full text-[15px] font-medium h-12 rounded-full px-4 pr-10 bg-white border border-slate-100/50 shadow-sm focus:outline-none text-slate-800 appearance-none"
-                        value={header.dueDate}
-                        onChange={e => setHeader({ ...header, dueDate: e.target.value })}
-                     />
-                     <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={18} />
-                  </div>
+               <div className="space-y-1.5 relative">
+                  <span className="text-[13px] font-medium text-slate-700 block">Transaction Date</span>
+                  <input
+                     disabled={readOnly}
+                     type="date"
+                     className="w-full text-[15px] font-medium h-11 rounded-full px-4 pr-10 bg-white border border-slate-200/60 shadow-sm focus:outline-none text-slate-800 appearance-none"
+                     value={header.date}
+                     onChange={e => setHeader({ ...header, date: e.target.value })}
+                  />
+                  <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={16} />
                </div>
 
                <div className="pt-2 border-t border-slate-200/50">
@@ -2163,13 +2392,13 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
             </div>
 
             {/* Desktop Only Header Group */}
-            <div className="hidden lg:grid grid-cols-4 gap-4 mt-2 mb-2 p-4 bg-slate-50 dark:bg-neutral-800/50 rounded-xl border border-slate-200 dark:border-neutral-700">
+            <div className="hidden lg:grid grid-cols-3 gap-4 mt-2 mb-2 p-4 bg-slate-50 dark:bg-neutral-800/50 rounded-xl border border-slate-200 dark:border-neutral-700">
                <div>
-                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Document Date</label>
+                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Transaction Date</label>
                   <input
                      disabled={readOnly}
                      type="date"
-                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
+                     className="erp-input w-full h-10 px-4 rounded-full bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
                      value={header.date}
                      onChange={e => setHeader({ ...header, date: e.target.value })}
                   />
@@ -2178,7 +2407,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                   <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Payment Mode</label>
                   <select
                      disabled={readOnly}
-                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all appearance-none text-slate-800 dark:text-white"
+                     className="erp-input w-full h-10 px-4 py-0 rounded-full bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white leading-tight"
                      value={header.paymentMode}
                      onChange={e => setHeader({ ...header, paymentMode: e.target.value as 'CASH' | 'CREDIT' })}
                   >
@@ -2187,21 +2416,11 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                   </select>
                </div>
                <div>
-                  <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Due Date</label>
-                  <input
-                     disabled={readOnly}
-                     type="date"
-                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
-                     value={header.dueDate}
-                     onChange={e => setHeader({ ...header, dueDate: e.target.value })}
-                  />
-               </div>
-               <div>
                   <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Reference</label>
                   <input
                      disabled={readOnly}
                      type="text"
-                     className="erp-input w-full h-11 px-4 rounded-lg bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
+                     className="erp-input w-full h-10 px-4 rounded-full bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-slate-800 dark:text-white"
                      placeholder="Notes..."
                      value={header.narration}
                      onChange={e => setHeader({ ...header, narration: e.target.value })}
@@ -2237,7 +2456,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                               )}
                               {/* S# indicator and Metadata tags enlarged */}
                               <div className="flex items-center gap-3 mb-4">
-                                 <div className="w-9 h-9 bg-gradient-to-br from-[#9146ff] to-indigo-600 text-white rounded-xl flex items-center justify-center font-black text-sm shadow-md shrink-0">
+                                 <div className="w-9 h-9 bg-gradient-to-br from-[#9146ff] to-indigo-600 text-white rounded-full flex items-center justify-center font-black text-sm shadow-md shrink-0">
                                     {i + 1}
                                  </div>
                                  <div className="flex flex-wrap gap-1.5">
@@ -2247,67 +2466,76 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                  </div>
                               </div>
 
-                              {/* Main Editable Fields - Much Larger */}
-                              <div className="flex gap-2 items-end mb-2">
-                                 <div className="w-[42%] flex flex-col gap-1.5">
-                                    <label className="text-[11px] font-black text-slate-900 uppercase tracking-tight px-1 opacity-60">Item Details</label>
-                                    <div className="h-12 bg-slate-50 border border-slate-200 shadow-inner rounded-2xl flex items-center px-3 overflow-hidden w-full focus-within:ring-2 focus-within:ring-[#9146ff]/20 transition-all">
+                              {/* Main Editable Fields - Redesigned for Mobile Spaciousness */}
+                              <div className="space-y-4 mb-4">
+                                 {/* Row 1: Full Width Item Details */}
+                                 <div className="flex flex-col gap-1.5 w-full">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Selected Product</label>
+                                    <div className="h-[52px] bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-[1.25rem] flex items-center px-4 overflow-hidden focus-within:border-[#9146ff] focus-within:ring-4 focus-within:ring-[#9146ff]/10 shadow-sm transition-all group">
                                        <select
-                                          className="text-[12px] font-black bg-transparent appearance-none w-full focus:outline-none text-slate-800 truncate py-1"
+                                          className="text-[14px] font-bold bg-transparent appearance-none w-full focus:outline-none text-slate-800 dark:text-slate-200 truncate py-1"
                                           disabled={readOnly}
                                           value={row.productId || ''}
                                           onChange={(e) => updateRow(i, 'productId', e.target.value)}
                                        >
-                                          <option value="">Item Details...</option>
+                                          <option value="">Search & Select Item...</option>
                                           {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                                        </select>
                                     </div>
                                  </div>
-                                 <div className="flex-1 flex flex-col gap-1.5">
-                                    <label className="text-[11px] font-black text-slate-900 uppercase tracking-tight text-center px-1 opacity-60">Qty</label>
-                                    <div className="h-12 bg-slate-50 border border-slate-200 shadow-inner rounded-2xl flex items-center justify-center overflow-hidden w-full focus-within:ring-2 focus-within:ring-[#9146ff]/20 transition-all">
-                                       <input
-                                          disabled={readOnly}
-                                          type="number"
-                                          className="w-full bg-transparent text-[13px] font-black text-center focus:outline-none p-0"
-                                          value={row.quantity || ''}
-                                          onChange={e => updateRow(i, 'quantity', e.target.value)}
-                                          placeholder="1"
-                                       />
+
+                                 {/* Row 2: Grid for Numbers */}
+                                 <div className="grid grid-cols-3 gap-3">
+                                    <div className="flex flex-col gap-1.5">
+                                       <label className="text-[10px] font-black text-slate-400 text-center uppercase tracking-widest">Quantity</label>
+                                       <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-400/20 transition-all">
+                                          <input
+                                             disabled={readOnly}
+                                             type="number"
+                                             className="w-full bg-transparent text-[16px] font-black text-center focus:outline-none p-0 text-slate-800 dark:text-slate-100"
+                                             value={row.quantity || ''}
+                                             onChange={e => updateRow(i, 'quantity', e.target.value)}
+                                             onFocus={(e) => e.target.select()}
+                                             placeholder="1"
+                                          />
+                                       </div>
                                     </div>
-                                 </div>
-                                 <div className="flex-1 flex flex-col gap-1.5">
-                                    <label className="text-[11px] font-black text-slate-900 uppercase tracking-tight text-center px-1 opacity-60">Disc%</label>
-                                    <div className="h-12 bg-slate-50 border border-slate-200 shadow-inner rounded-2xl flex items-center justify-center overflow-hidden w-full focus-within:ring-2 focus-within:ring-[#9146ff]/20 transition-all">
-                                       <input
-                                          disabled={readOnly}
-                                          type="number"
-                                          className="w-full bg-transparent text-[13px] font-black text-center text-[#9146ff] focus:outline-none p-0"
-                                          value={row.discountPercent || ''}
-                                          onChange={e => updateRow(i, 'discountPercent', e.target.value)}
-                                          placeholder="0"
-                                       />
+                                    <div className="flex flex-col gap-1.5">
+                                       <label className="text-[10px] font-black text-[#9146ff]/70 text-center uppercase tracking-widest">Discount %</label>
+                                       <div className="h-[52px] bg-purple-50/50 dark:bg-purple-900/10 border-2 border-purple-100/50 dark:border-purple-900/30 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-[#9146ff] focus-within:ring-4 focus-within:ring-[#9146ff]/20 transition-all">
+                                          <input
+                                             disabled={readOnly}
+                                             type="number"
+                                             className="w-full bg-transparent text-[16px] font-black text-center text-[#9146ff] focus:outline-none p-0"
+                                             value={row.discountPercent || ''}
+                                             onChange={e => updateRow(i, 'discountPercent', e.target.value)}
+                                             placeholder="0"
+                                          />
+                                       </div>
                                     </div>
-                                 </div>
-                                 <div className="flex-1 flex flex-col gap-1.5">
-                                    <label className="text-[11px] font-black text-slate-900 uppercase tracking-tight text-center px-1 opacity-60">Price</label>
-                                    <div className="h-12 bg-slate-50 border border-slate-200 shadow-inner rounded-2xl flex items-center justify-center overflow-hidden w-full focus-within:ring-2 focus-within:ring-[#9146ff]/20 transition-all">
-                                       <input
-                                          disabled={readOnly}
-                                          type="number"
-                                          className="w-full bg-transparent text-[13px] font-black text-center focus:outline-none p-0"
-                                          value={row.rate || ''}
-                                          onChange={e => updateRow(i, 'rate', e.target.value)}
-                                          placeholder="0"
-                                       />
+                                    <div className="flex flex-col gap-1.5">
+                                       <label className="text-[10px] font-black text-slate-400 text-center uppercase tracking-widest">Unit Price</label>
+                                       <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-400/20 transition-all">
+                                          <input
+                                             disabled={readOnly}
+                                             type="number"
+                                             className="w-full bg-transparent text-[16px] font-black text-center focus:outline-none p-0 text-slate-800 dark:text-slate-100"
+                                             value={row.rate || ''}
+                                             onChange={e => updateRow(i, 'rate', e.target.value)}
+                                             placeholder="0"
+                                          />
+                                       </div>
                                     </div>
                                  </div>
                               </div>
                               
                               {/* Total Output */}
-                              <div className="pt-2 border-t border-slate-100/60 mt-2 flex justify-between items-center px-1">
-                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
-                                 <span className="text-[14px] font-black text-[#A171EE]">Rs. {(row.grossAmount || 0).toLocaleString()}</span>
+                              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 flex justify-between items-center px-2">
+                                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">Line Total</span>
+                                 <span className="text-[18px] font-black text-slate-800 dark:text-white flex items-center">
+                                    <span className="text-[10px] text-slate-400 mr-1.5">PKR</span>
+                                    {(row.grossAmount || 0).toLocaleString()}
+                                 </span>
                               </div>
                            </div>
                         );
@@ -2319,10 +2547,10 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                      <div className="flex justify-start mt-3 mb-6 relative z-10 px-5">
                         <button 
                            onClick={addRow} 
-                           className="h-[44px] px-6 bg-gradient-to-r from-[#9146ff] to-indigo-600 rounded-xl text-white font-bold text-[14px] shadow-lg shadow-[#9146ff]/30 flex items-center justify-center gap-2 active:scale-95 transition-all w-auto"
+                           className="h-[34px] px-4 bg-gradient-to-r from-[#9146ff] to-indigo-600 rounded-full text-white font-black text-[11px] uppercase tracking-wider shadow-md shadow-[#9146ff]/30 flex items-center justify-center gap-1.5 active:scale-95 transition-all w-auto"
                         >
-                           <Plus size={18} strokeWidth={2.5} />
-                           <span>Add Item Row</span>
+                           <Plus size={14} strokeWidth={3} />
+                           <span>Add Item</span>
                         </button>
                      </div>
                   )}
@@ -2370,13 +2598,12 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                     placeholder="-"
                                  />
                               </td>
-                              <td className="p-0">
+                              <td className="p-0 bg-slate-50/30 dark:bg-neutral-800/20">
                                  <input
-                                    disabled={readOnly}
+                                    readOnly
                                     type="text"
-                                    className="excel-input w-full h-12 px-4 text-center bg-transparent outline-none font-mono text-slate-600 dark:text-slate-300 font-bold text-xs"
+                                    className="excel-input w-full h-12 px-4 text-center bg-transparent outline-none font-mono text-slate-600 dark:text-slate-300 font-bold text-xs cursor-default"
                                     value={row.plates || ''}
-                                    onChange={e => updateRow(i, 'plates', e.target.value)}
                                     placeholder="-"
                                  />
                               </td>
@@ -2471,26 +2698,24 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                      <span className="text-[28px] font-black text-[#9146ff] drop-shadow-sm">Rs. {(totalAmount || 0).toLocaleString()}</span>
                   </div>
                </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex gap-3 no-print pt-2">
-               <button onClick={handleDownloadPDF} className="w-14 h-14 bg-white/70 border border-white shadow-sm rounded-[20px] flex items-center justify-center active:scale-95 transition-all text-slate-600">
-                  <Download size={24} />
-               </button>
-               <button onClick={handleWhatsAppShare} className="w-14 h-14 bg-white/70 border border-white shadow-sm rounded-[20px] flex items-center justify-center active:scale-95 transition-all text-[#A171EE]">
-                  <MessageCircle size={24} />
-               </button>
-               {!readOnly && (
-                  <button 
-                     onClick={handleSave} 
-                     disabled={rows.length === 0 || !header.partnerId}
-                     className="flex-1 bg-[#9146ff] rounded-[20px] active:scale-95 transition-all text-white font-bold text-[16px] flex items-center justify-center gap-2 shadow-[0_8px_20px_-5px_rgba(145, 70, 255, 0.6)] disabled:opacity-50 border-none"
-                  >
-                     <Save size={20} strokeWidth={2.5} />
-                     <span>Save Record</span>
+               <div className="flex gap-2 no-print pt-6">
+                  <button onClick={handleDownloadPDF} className="w-10 h-10 bg-white border border-slate-200 shadow-sm rounded-full flex items-center justify-center active:scale-95 transition-all text-slate-600">
+                     <Download size={18} />
                   </button>
-               )}
+                  <button onClick={handleWhatsAppShare} className="w-10 h-10 bg-white border border-slate-200 shadow-sm rounded-full flex items-center justify-center active:scale-95 transition-all text-[#A171EE]">
+                     <MessageCircle size={18} />
+                  </button>
+                  {!readOnly && (
+                     <button 
+                        onClick={handleSave} 
+                        disabled={rows.length === 0 || !header.partnerId}
+                        className="flex-1 bg-[#9146ff] h-10 rounded-full active:scale-95 transition-all text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_4px_12px_-3px_rgba(145, 70, 255, 0.4)] disabled:opacity-50 border-none px-4"
+                     >
+                        <Save size={16} strokeWidth={2.5} />
+                        <span>Save Invoice</span>
+                     </button>
+                  )}
+               </div>
             </div>
          </div>
 
@@ -2522,18 +2747,18 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                       <span className="text-xs font-black text-slate-500 uppercase">Grand Total</span>
                       <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums leading-none">Rs. {totalAmount.toLocaleString()}</span>
                    </div>
-                   <div className="flex gap-3 pt-6 mt-4 border-t border-slate-100 dark:border-neutral-700">
-                      <button onClick={onCancel} className="w-12 h-12 flex items-center justify-center bg-slate-100 dark:bg-neutral-700 rounded-lg hover:bg-slate-200 dark:hover:bg-neutral-600 text-slate-600 dark:text-slate-200 transition-all">
-                         <X size={24} />
+                   <div className="flex gap-2 pt-6 mt-4 border-t border-slate-100 dark:border-neutral-700">
+                      <button onClick={onCancel} className="w-10 h-10 flex items-center justify-center bg-slate-100 dark:bg-neutral-700 rounded-full hover:bg-slate-200 dark:hover:bg-neutral-600 text-slate-600 dark:text-slate-200 transition-all">
+                         <X size={18} />
                       </button>
                       {!readOnly && (
-                         <button onClick={handleSave} className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold uppercase rounded-lg text-sm shadow transition-all flex items-center justify-center gap-2">
-                            <Save size={18} /> Save Record
+                         <button onClick={handleSave} className="flex-1 h-10 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest rounded-full text-[10px] shadow transition-all flex items-center justify-center gap-2">
+                            <Save size={14} /> Save Record
                          </button>
                       )}
                       {readOnly && (
-                         <button onClick={handlePrintPDF} className="flex-1 h-12 bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 font-bold uppercase rounded-lg text-sm shadow transition-all flex items-center justify-center gap-2">
-                            <Download size={18} /> Print Record
+                         <button onClick={handlePrintPDF} className="flex-1 h-10 bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 font-black uppercase tracking-widest rounded-full text-[10px] shadow transition-all flex items-center justify-center gap-2">
+                            <Download size={14} /> Print Record
                          </button>
                       )}
                    </div>

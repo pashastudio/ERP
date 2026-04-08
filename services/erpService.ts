@@ -27,7 +27,7 @@ let companyProfile: CompanyProfile = {
   email: 'pashaagfx@gmail.com',
   website: 'www.pasha-erp.com',
   taxId: 'GB123456789',
-  logoUrl: '/logo.png' 
+  logoUrl: '/pasha-studio.png' 
 };
 
 // Default Products
@@ -451,11 +451,23 @@ const loadDataFromDB = async () => {
   if (profiles.length > 0) {
     companyProfile = profiles[0];
     
+    let profileNeedsUpdate = false;
+
     // Force update if it's still showing the old default London info
     if (companyProfile.address.includes('London, UK') || companyProfile.phone === '+44 20 7946 0958') {
       companyProfile.address = 'KP AREA 51,ALIENS ADDA,PESHAWAR VEGAS';
       companyProfile.phone = '+92-3119212031';
       companyProfile.email = 'pashaagfx@gmail.com';
+      profileNeedsUpdate = true;
+    }
+
+    // Force update logo to new default if using old placeholder or missing
+    if (!companyProfile.logoUrl || companyProfile.logoUrl === '/logo.png') {
+      companyProfile.logoUrl = '/pasha-studio.png';
+      profileNeedsUpdate = true;
+    }
+
+    if (profileNeedsUpdate) {
       await updateInStore('company_profile', companyProfile);
     }
   } else {
