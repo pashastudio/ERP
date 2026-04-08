@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Save, RefreshCw, Server, Shield, Activity, Database, Download, Upload, AlertCircle } from 'lucide-react';
+import { Save, RefreshCw, Server, Shield, Activity, Database, Download, Upload, AlertCircle, ArrowLeft } from 'lucide-react';
 import { getSyncConfig, saveSyncConfig, performSync, getSyncStatus } from '../services/syncService';
 import { exportDatabase, importDatabase } from '../services/erpService';
 import { useNotification } from '../contexts/NotificationContext';

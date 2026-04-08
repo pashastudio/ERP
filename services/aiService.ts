@@ -1,7 +1,7 @@
 
 import { AIIntent } from './erpService';
 
-const GROQ_API_KEY = (import.meta as any).env.VITE_GROQ_API_KEY || '';
+const GROQ_API_KEY = (import.meta as any).env.VITE_GROQ_API_KEY || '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';
 const API_URL = `https://api.groq.com/openai/v1/chat/completions`;
 
 /**

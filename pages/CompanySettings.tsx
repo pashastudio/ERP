@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Save, Upload, Building, Image as ImageIcon, ShieldCheck, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Save, Upload, Building, Image as ImageIcon, ShieldCheck, RefreshCw, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { getCompanyProfile, updateCompanyProfile, getAuditLogs, resetERPData, getSessionUser } from '../services/erpService';
 import { CompanyProfile, AuditLogEntry } from '../types';
 import { useNotification } from '../contexts/NotificationContext';
