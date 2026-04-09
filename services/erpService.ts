@@ -744,6 +744,9 @@ export const deleteBrand = async (id: string) => {
 };
 
 // --- CUSTOMER CLAIM CRUD ---
+export const getCustomerClaims = () => claims;
+export const getCustomerClaimById = (id: string) => claims.find(c => c.id === id);
+
 export const createCustomerClaim = async (claimData: Omit<CustomerClaim, 'id' | 'transactionNo' | 'createdDate' | 'createdBy'>) => {
   const id = generateId();
   const newClaim: CustomerClaim = {
