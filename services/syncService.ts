@@ -42,7 +42,11 @@ const updateStatus = (status: Partial<SyncStatus>) => {
 // Helper to check internet connection
 const isOnline = () => navigator.onLine;
 
+let isSyncing = false;
+
 export const performSync = async () => {
+  if (isSyncing) return;
+
   if (!currentConfig || !currentConfig.apiUrl) {
     updateStatus({ message: 'Sync not configured' });
     return;
@@ -54,6 +58,7 @@ export const performSync = async () => {
   }
 
   try {
+    isSyncing = true;
     updateStatus({ status: 'SYNCING', message: 'Starting sync...' });
 
     // 1. UPLOAD CHANGES
@@ -153,8 +158,11 @@ export const performSync = async () => {
   } catch (error: any) {
     console.error("Sync Error:", error);
     updateStatus({ status: 'ERROR', message: error.message || 'Sync failed' });
+  } finally {
+    isSyncing = false;
   }
 };
 
-// Auto-Sync Loop (Optional)
-// setInterval(performSync, 60000); // Sync every minute if online
+// Auto-Sync Loop: Check for updates every 15 seconds for near-instant multi-device sync
+setInterval(performSync, 15000); 
+performSync(); // Also run once on service load

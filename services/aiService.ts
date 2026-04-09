@@ -1,8 +1,15 @@
 
 import { AIIntent } from './erpService';
 
-const GROQ_API_KEY = (import.meta as any).env.VITE_GROQ_API_KEY || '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';
-const API_URL = `https://api.groq.com/openai/v1/chat/completions`;
+const ZHIPU_API_KEY = '5c1088d9f9e64ce697623ebfd20fed4a.k39juElpOu7M4jMF';
+const API_URL = `https://open.bigmodel.cn/api/paas/v4/chat/completions`;
+
+/**
+ * Clean up AI response text by removing formatting like '**'
+ */
+function cleanAIResponse(text: string): string {
+    return text.replace(/\*\*/g, '').trim();
+}
 
 /**
  * A fallback function using a free, no-key interface (HuggingFace public)
@@ -23,7 +30,7 @@ async function chatWithFallbackAI(message: string): Promise<string> {
         if (response.ok) {
             const data = await response.json();
             if (Array.isArray(data) && data[0]?.generated_text) {
-                return data[0].generated_text;
+                return cleanAIResponse(data[0].generated_text);
             }
         }
         return "I'm having trouble connecting to my secondary brain. Please try again in a moment.";
@@ -37,20 +44,20 @@ export async function chatWithAI(message: string): Promise<string> {
     throw new Error("Please connect to the internet to use the AI Assistant.");
   }
 
-  // Use Groq API
+  // Use ZhipuAI API
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${GROQ_API_KEY}`
+        'Authorization': `Bearer ${ZHIPU_API_KEY}`
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: "glm-4",
         messages: [
             {
                 role: "system",
-                content: "You are an intelligent ERP Assistant for PASHA ERP. Your goal is to help users manage their business efficiently. Provide concise, helpful, and professional responses."
+                content: "You are an intelligent ERP Assistant for PASHA ERP. Your goal is to help users manage their business efficiently. Provide concise, helpful, and professional responses. DO NOT use markdown bolding like **text**."
             },
             {
                 role: "user",
@@ -65,19 +72,19 @@ export async function chatWithAI(message: string): Promise<string> {
     if (response.ok) {
         const data = await response.json();
         const text = data.choices?.[0]?.message?.content;
-        if (text) return text;
+        if (text) return cleanAIResponse(text);
     }
     
-    console.warn("Groq hit an issue, switching to Fallback AI...");
+    console.warn("AI Service hit an issue, switching to Fallback AI...");
   } catch (error) {
-    console.warn("Groq failed, switching to Fallback AI...");
+    console.warn("AI Service failed, switching to Fallback AI...");
   }
 
   return await chatWithFallbackAI(message);
 }
 
 export async function fetchAIIntent(query: string): Promise<{ intent: AIIntent; keyword: string } | null> {
-  if (!GROQ_API_KEY) {
+  if (!ZHIPU_API_KEY) {
     return null;
   }
 
@@ -102,13 +109,13 @@ export async function fetchAIIntent(query: string): Promise<{ intent: AIIntent; 
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${GROQ_API_KEY}`
+        'Authorization': `Bearer ${ZHIPU_API_KEY}`
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: "glm-4",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
-        response_format: { type: "json_object" }
+        // BigModel supports tools or json_object depending on model, but glm-4 works well with direct prompts too.
       })
     });
 
@@ -116,10 +123,12 @@ export async function fetchAIIntent(query: string): Promise<{ intent: AIIntent; 
     const text = data.choices?.[0]?.message?.content;
     
     if (text) {
-        return JSON.parse(text);
+        // Simple extraction in case of extra text
+        const jsonMatch = text.match(/\{.*\}/s);
+        return JSON.parse(jsonMatch ? jsonMatch[0] : text);
     }
   } catch (error) {
-    console.error("Groq Intent API Error:", error);
+    console.error("AI Intent API Error:", error);
   }
 
   return null;

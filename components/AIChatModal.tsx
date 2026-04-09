@@ -108,7 +108,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                 <h3 className="font-extrabold text-sm uppercase tracking-tight">Pasha AI Assistant</h3>
                 <p className="text-[9px] font-bold text-white/60 flex items-center gap-1 uppercase">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Powered by Groq Intelligence
+                    Powered by OpenAI
                 </p>
             </div>
           </div>

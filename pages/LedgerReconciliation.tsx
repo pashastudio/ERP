@@ -14,7 +14,8 @@ import {
    RefreshCw,
    Database,
    Wrench,
-   Sparkles
+   Sparkles,
+   ArrowLeft
 } from 'lucide-react';
 import { getAccounts, getPartners, getLedgerEntries, autoFixAccountingErrors } from '../services/erpService';
 import { useNotification } from '../contexts/NotificationContext';

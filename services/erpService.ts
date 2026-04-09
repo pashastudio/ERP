@@ -479,10 +479,15 @@ const loadDataFromDB = async () => {
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
+import { performSync } from './syncService';
+
 // --- EVENT SYSTEM ---
 const notifyDataChanged = () => {
   clearCache();
   window.dispatchEvent(new CustomEvent('erp-data-updated'));
+  
+  // TRIGGER BACKGROUND SYNC
+  performSync().catch(err => console.warn("Background Sync Failed:", err));
 };
 
 // --- CORE METHODS ---
@@ -525,7 +530,14 @@ export const createAccount = async (account: Omit<Account, 'id' | 'code'>) => {
   if (accounts.some(a => a.name.toLowerCase() === account.name.toLowerCase())) 
     throw new Error('Account Name already exists.');
 
-  const newAccount = { ...account, id: generateId(), code: nextCode.toString(), isSystem: false };
+  const newAccount = { 
+    ...account, 
+    id: generateId(), 
+    code: nextCode.toString(), 
+    isSystem: false,
+    updatedAt: new Date().toISOString(),
+    isSynced: false
+  };
   await addToStore('accounts', newAccount);
   accounts.push(newAccount);
   // Re-sort accounts by code for better UI
@@ -550,6 +562,10 @@ export const deleteAccount = async (id: string) => {
   const balance = getAccountBalance(id);
   if (Math.abs(balance) > 0) throw new Error(`Cannot delete '${account.name}' because it has an active balance of Rs. ${balance.toLocaleString()}.`);
 
+  // Instead of hard delete, we can mark as deleted if server supports it, 
+  // but STORES_TO_SYNC currently only checks for isSynced === false.
+  // The backend needs to handle deletions. For now, we delete from store.
+  // Note: Local delete won't sync to other devices unless we have a 'deleted' flag.
   await deleteFromStore('accounts', id);
   accounts = accounts.filter(a => a.id !== id);
   await logAuditAction('DELETE', 'ACCOUNTING', `Deleted Account: ${account.name} (${account.code})`, id);
@@ -569,7 +585,12 @@ export const updateAccount = async (id: string, updates: Partial<Account>) => {
     if (accounts.some(a => a.code === updates.code)) throw new Error('Account Code already exists.');
   }
 
-  const updatedAccount = { ...account, ...updates };
+  const updatedAccount = { 
+    ...account, 
+    ...updates, 
+    updatedAt: new Date().toISOString(), 
+    isSynced: false 
+  };
   await updateInStore('accounts', updatedAccount);
   accounts[accountIndex] = updatedAccount;
   
@@ -723,9 +744,6 @@ export const deleteBrand = async (id: string) => {
 };
 
 // --- CUSTOMER CLAIM CRUD ---
-export const getCustomerClaims = () => claims;
-export const getCustomerClaimById = (id: string) => claims.find(c => c.id === id);
-
 export const createCustomerClaim = async (claimData: Omit<CustomerClaim, 'id' | 'transactionNo' | 'createdDate' | 'createdBy'>) => {
   const id = generateId();
   const newClaim: CustomerClaim = {
@@ -734,7 +752,9 @@ export const createCustomerClaim = async (claimData: Omit<CustomerClaim, 'id' | 
     transactionNo: `CLM-${Date.now().toString().substr(-6)}`,
     createdDate: new Date().toISOString(),
     createdBy: sessionUser ? sessionUser.username : 'Unknown',
-    status: 'Pending'
+    status: 'Pending',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const db = getDB();
@@ -825,7 +845,9 @@ export const updateCustomerClaim = async (id: string, updatedData: Partial<Custo
     ...oldClaim,
     ...updatedData,
     modifiedDate: new Date().toISOString(),
-    modifiedBy: sessionUser ? sessionUser.username : 'Unknown'
+    modifiedBy: sessionUser ? sessionUser.username : 'Unknown',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const db = getDB();
@@ -841,6 +863,8 @@ export const updateCustomerClaim = async (id: string, updatedData: Partial<Custo
         const product = products.find(p => p.id === item.itemId);
         if (product) {
           product.stockQuantity += item.issueQty;
+          product.updatedAt = new Date().toISOString();
+          product.isSynced = false;
           productStore.put(product);
         }
       }
@@ -949,7 +973,9 @@ export const createCompanyClaim = async (claimData: Omit<CompanyClaim, 'id' | 't
     transactionNo: `COM-${Date.now().toString().substr(-6)}`,
     createdDate: new Date().toISOString(),
     createdBy: sessionUser ? sessionUser.username : 'Unknown',
-    status: claimData.status || 'Pending'
+    status: claimData.status || 'Pending',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const db = getDB();
@@ -971,6 +997,8 @@ export const createCompanyClaim = async (claimData: Omit<CompanyClaim, 'id' | 't
         const product = products.find(p => p.id === item.itemId);
         if (product) {
           product.stockQuantity -= item.submitQty;
+          product.updatedAt = new Date().toISOString();
+          product.isSynced = false;
           productStore.put(product);
 
           // ADD TO ITEM LEDGER
@@ -983,7 +1011,9 @@ export const createCompanyClaim = async (claimData: Omit<CompanyClaim, 'id' | 't
             date,
             description: `Company Claim - ${item.itemName} (Ref: ${newClaim.transactionNo})`,
             debit: 0,
-            credit: item.submitQty * product.purchasePrice // Value for accounting
+            credit: item.submitQty * product.purchasePrice, // Value for accounting
+            updatedAt: new Date().toISOString(),
+            isSynced: false
           };
           ledgerStore.add(entry);
           entries.push(entry);
@@ -1013,7 +1043,9 @@ export const updateCompanyClaim = async (id: string, updatedData: Partial<Compan
     ...oldClaim,
     ...updatedData,
     modifiedDate: new Date().toISOString(),
-    modifiedBy: sessionUser ? sessionUser.username : 'Unknown'
+    modifiedBy: sessionUser ? sessionUser.username : 'Unknown',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const db = getDB();
@@ -1029,6 +1061,8 @@ export const updateCompanyClaim = async (id: string, updatedData: Partial<Compan
         const product = products.find(p => p.id === item.itemId);
         if (product) {
           product.stockQuantity += item.submitQty;
+          product.updatedAt = new Date().toISOString();
+          product.isSynced = false;
           productStore.put(product);
         }
       }
@@ -1555,7 +1589,13 @@ export const deleteProduct = async (id: string) => {
 
 // UPDATED: Create Partner with Opening Balance offset to 3900
 export const createPartner = async (partner: Omit<BusinessPartner, 'id'>) => {
-  const newPartner = { ...partner, id: generateId(), status: 'ACTIVE' as const };
+  const newPartner: BusinessPartner = { 
+    ...partner, 
+    id: generateId(), 
+    status: 'ACTIVE' as const,
+    updatedAt: new Date().toISOString(),
+    isSynced: false
+  };
   
   if (partner.type === 'CUSTOMER' && !newPartner.accountId) newPartner.accountId = '1200'; 
   if (partner.type === 'SUPPLIER' && !newPartner.accountId) newPartner.accountId = '2000'; 
@@ -2550,7 +2590,9 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
     totalQty,
     totalWeight,
     grandTotal,
-    status: invoiceData.paymentMode === 'CASH' ? 'PAID' : 'UNPAID'
+    status: invoiceData.paymentMode === 'CASH' ? 'PAID' : 'UNPAID',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const entries: LedgerEntry[] = [];
@@ -2559,13 +2601,15 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
 
   // 1. REVENUE (CR) - Overall Invoice Amount
   entries.push({
-    id: generateId(), transactionId: id, accountId: '4000', date, description: desc, debit: 0, credit: grandTotal
+    id: generateId(), transactionId: id, accountId: '4000', date, description: desc, debit: 0, credit: grandTotal,
+    updatedAt: new Date().toISOString(), isSynced: false
   });
 
   // 2. RECEIVABLE / CASH (DR)
   if (invoiceData.paymentMode === 'CASH') {
     entries.push({
-      id: generateId(), transactionId: id, accountId: '1001', date, description: desc, debit: grandTotal, credit: 0
+      id: generateId(), transactionId: id, accountId: '1001', date, description: desc, debit: grandTotal, credit: 0,
+      updatedAt: new Date().toISOString(), isSynced: false
     });
   } else {
     // CREDIT SALE -> AR (1200) + LINK TO PARTNER ID
@@ -2577,7 +2621,8 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
       date, 
       description: desc, 
       debit: grandTotal, 
-      credit: 0
+      credit: 0,
+      updatedAt: new Date().toISOString(), isSynced: false
     });
   }
 
@@ -2592,14 +2637,16 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
         entries.push({
           id: generateId(), transactionId: id, accountId: '5000', productId: item.productId, 
           quantity: item.quantity, // NEW
-          date, description: itemDesc, debit: itemCost, credit: 0
+          date, description: itemDesc, debit: itemCost, credit: 0,
+          updatedAt: new Date().toISOString(), isSynced: false
         });
         // Cr Inventory
         entries.push({
           id: generateId(), transactionId: id, accountId: '1300', productId: item.productId, 
           quantity: item.quantity, // NEW
           date, description: `Stock Out - ${item.productName} (Inv#${newInvoice.invoiceNo})`, 
-          debit: 0, credit: itemCost
+          debit: 0, credit: itemCost,
+          updatedAt: new Date().toISOString(), isSynced: false
         });
       }
     }
@@ -2630,6 +2677,8 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
     const product = products.find(p => p.id === item.productId);
     if (product) {
       product.stockQuantity -= item.quantity;
+      product.updatedAt = new Date().toISOString();
+      product.isSynced = false;
       tx.objectStore('products').put(product);
     }
   });
@@ -2898,7 +2947,9 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
     totalQty,
     totalWeight,
     grandTotal,
-    status: invoiceData.paymentMode === 'CASH' ? 'PAID' : 'UNPAID'
+    status: invoiceData.paymentMode === 'CASH' ? 'PAID' : 'UNPAID',
+    updatedAt: new Date().toISOString(),
+    isSynced: false
   };
 
   const entries: LedgerEntry[] = [];
@@ -2913,7 +2964,8 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
         id: generateId(), transactionId: id, accountId: '1300', productId: item.productId, 
         quantity: item.quantity, // NEW
         date, description: `Stock In - ${item.productName} (Bill#${newInvoice.invoiceNo})`, 
-        debit: itemTotal, credit: 0
+        debit: itemTotal, credit: 0,
+        updatedAt: new Date().toISOString(), isSynced: false
       });
     }
   });
@@ -2921,7 +2973,8 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
   // 2. PAYABLE / CASH (CR) - Overall Bill Amount
   if (invoiceData.paymentMode === 'CASH') {
     entries.push({
-      id: generateId(), transactionId: id, accountId: '1001', date, description: desc, debit: 0, credit: grandTotal
+      id: generateId(), transactionId: id, accountId: '1001', date, description: desc, debit: 0, credit: grandTotal,
+      updatedAt: new Date().toISOString(), isSynced: false
     });
   } else {
     // CREDIT PURCHASE -> AP (2000) + LINK TO PARTNER ID
@@ -2933,7 +2986,8 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
       date, 
       description: desc, 
       debit: 0, 
-      credit: grandTotal
+      credit: grandTotal,
+      updatedAt: new Date().toISOString(), isSynced: false
     });
   }
 
@@ -2960,6 +3014,8 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
       }
 
       product.stockQuantity += newQty;
+      product.updatedAt = new Date().toISOString();
+      product.isSynced = false;
       tx.objectStore('products').put(product);
     }
   });

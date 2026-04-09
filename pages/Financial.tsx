@@ -81,7 +81,7 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
               onClick={() => setActiveTab('CASH')}
               className={`px-5 md:px-8 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all ${activeTab === 'CASH'
                   ? 'bg-primary text-white shadow-md'
-                  : 'text-slate-500 hover:text-slate-700'
+                  : 'text-slate-800 bg-transparent hover:bg-slate-200'
                 }`}
             >
               Cash
@@ -90,7 +90,7 @@ const Financial: React.FC<FinancialProps> = ({ initialTab = 'CASH', setIsDirty }
               onClick={() => setActiveTab('BANK')}
               className={`px-5 md:px-8 py-1.5 md:py-2 rounded-full text-[10px] md:text-sm font-extrabold transition-all ${activeTab === 'BANK'
                   ? 'bg-primary text-white shadow-md'
-                  : 'text-slate-500 hover:text-slate-700'
+                  : 'text-slate-800 bg-transparent hover:bg-slate-200'
                 }`}
             >
               Bank
@@ -485,17 +485,17 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
             <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Cash In (Receipts)</span>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1 relative z-10">Rs. {totalReceipts.toLocaleString()}</div>
+            <div className="text-2xl font-extrabold text-emerald-600 mt-1 relative z-10 flex items-center gap-1"><span>Rs.</span> {totalReceipts.toLocaleString()}</div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
             <div className="absolute right-0 top-0 w-24 h-24 bg-rose-50 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Cash Out (Payments)</span>
-            <div className="text-2xl font-extrabold text-rose-600 mt-1 relative z-10">Rs. {totalPayments.toLocaleString()}</div>
+            <div className="text-2xl font-extrabold text-rose-600 mt-1 relative z-10 flex items-center gap-1"><span>Rs.</span> {totalPayments.toLocaleString()}</div>
           </div>
           <div className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden md:col-span-2 xl:col-span-1">
             <div className="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full -mr-8 -mt-8 blur-xl"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Net Cash Balance</span>
-            <div className={`text-2xl font-extrabold mt-1 relative z-10 ${currentBalance < 0 ? 'text-rose-300' : 'text-white'}`}>Rs. {currentBalance.toLocaleString()}</div>
+            <div className={`text-2xl font-extrabold mt-1 relative z-10 flex items-center gap-1 ${currentBalance < 0 ? 'text-rose-300' : 'text-white'}`}><span>Rs.</span> {currentBalance.toLocaleString()}</div>
           </div>
         </div>
 
