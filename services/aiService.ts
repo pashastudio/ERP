@@ -53,7 +53,7 @@ export async function chatWithAI(message: string): Promise<string> {
         'Authorization': `Bearer ${ZHIPU_API_KEY}`
       },
       body: JSON.stringify({
-        model: "glm-4",
+        model: "glm-5-turbo",
         messages: [
             {
                 role: "system",
@@ -112,7 +112,7 @@ export async function fetchAIIntent(query: string): Promise<{ intent: AIIntent; 
         'Authorization': `Bearer ${ZHIPU_API_KEY}`
       },
       body: JSON.stringify({
-        model: "glm-4",
+        model: "glm-5-turbo",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
         // BigModel supports tools or json_object depending on model, but glm-4 works well with direct prompts too.
