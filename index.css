@@ -504,13 +504,13 @@ button.bg-rose-600 * {
   button.bg-\[\#9146ff\],
   button.bg-\[\#7c3ae2\],
   .primary-pill {
-    padding-top: 0.3rem !important;
-    padding-bottom: 0.3rem !important;
-    padding-left: 0.6rem !important;
-    padding-right: 0.6rem !important;
-    font-size: 0.6rem !important;
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+    padding-left: 0.8rem !important;
+    padding-right: 0.8rem !important;
+    font-size: 0.75rem !important;
     height: auto !important;
-    min-height: 1.8rem !important;
+    min-height: 2.2rem !important;
   }
   
   /* Compact buttons for mobile as requested */
@@ -537,10 +537,10 @@ button.bg-rose-600 * {
   button.w-11.h-11,
   button.w-9.h-9,
   button.w-8.h-8 {
-    width: 1.8rem !important;
-    height: 1.8rem !important;
+    width: 2.2rem !important; /* Larger touch target for mobile */
+    height: 2.2rem !important;
     padding: 0 !important;
-    min-width: 1.8rem !important;
+    min-width: 2.2rem !important;
   }
   
   button.w-10.h-10 svg,
@@ -548,13 +548,8 @@ button.bg-rose-600 * {
   button.w-11.h-11 svg,
   button.w-9.h-9 svg,
   button.w-8.h-8 svg {
-    width: 0.9rem !important;
-    height: 0.9rem !important;
-  }
-
-  /* Auto-shrink text inside buttons */
-  button[class*="text-sm"], button[class*="text-xs"] {
-    font-size: 0.65rem !important;
+    width: 1rem !important;
+    height: 1rem !important;
   }
 }
 

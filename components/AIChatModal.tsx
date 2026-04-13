@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send, User, WifiOff, Loader2 } from 'lucide-react';
 import { chatWithAI } from '../services/aiService';
+import { getERPSnapshotForAI } from '../services/erpService';
 
 interface Message {
   id: string;
@@ -68,7 +69,8 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
         throw new Error("Please connect to the internet to use the AI.");
       }
 
-      const aiResponseText = await chatWithAI(userMsg.content);
+      const erpData = getERPSnapshotForAI();
+      const aiResponseText = await chatWithAI(userMsg.content, erpData);
       
       const aiMsg: Message = {
         id: (Date.now() + 1).toString(),

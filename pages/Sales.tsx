@@ -550,8 +550,8 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                               <td className="px-6 py-4 text-sm text-slate-600">{p.ownerName || '-'}</td>
                               <td className="px-6 py-4 text-sm text-slate-600 font-mono">{p.phone || '-'}</td>
                               <td className="px-6 py-4 text-sm text-slate-600">{p.city || '-'}</td>
-                              <td className="px-6 py-4 text-right font-mono font-bold text-slate-700">
-                                 <span className={bal > 0 ? 'text-red-600' : bal < 0 ? 'text-emerald-600' : ''}>
+                              <td className="px-6 py-4 text-right font-mono font-bold">
+                                 <span className={bal > 0 ? 'amount-negative' : bal < 0 ? 'amount-positive' : 'amount-zero'}>
                                     {bal !== 0 ? Math.abs(bal).toLocaleString() : '-'} 
                                     <span className="text-[10px] text-slate-400 font-normal ml-1">{bal > 0 ? 'Dr' : bal < 0 ? 'Cr' : ''}</span>
                                  </span>
@@ -968,7 +968,7 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                                        <td className="py-4 text-right font-mono text-slate-600 font-medium">
                                           {entry.credit > 0 ? entry.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="text-slate-200">-</span>}
                                        </td>
-                                       <td className="py-4 text-right font-mono font-bold text-slate-900 bg-slate-50 border-l border-slate-100">
+                                       <td className={`py-4 text-right font-mono font-bold bg-slate-50 border-l border-slate-100 ${runningBalance > 0 ? 'amount-positive' : runningBalance < 0 ? 'amount-negative' : 'amount-zero'}`}>
                                           {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                        </td>
                                     </tr>
@@ -981,7 +981,7 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                               </tr>
                               <tr className="bg-[#9146ff] !text-white text-base shadow-md">
                                  <td colSpan={3} className="py-5 px-6 font-bold text-right uppercase tracking-wider text-slate-300">Closing Balance</td>
-                                 <td colSpan={3} className="py-5 px-6 font-bold font-mono text-right text-xl">
+                                 <td colSpan={3} className={`py-5 px-6 font-bold font-mono text-right text-xl ${runningBalance > 0 ? 'amount-positive' : runningBalance < 0 ? 'amount-negative' : 'amount-zero'}`}>
                                     Rs. {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                  </td>
                               </tr>
@@ -1774,20 +1774,24 @@ const MobileInvoiceItemCard = ({
    );
 
    const EditRow = ({ label, field, type = "number", placeholder }: { label: string, field: string, type?: string, placeholder?: string }) => (
-      <div className="flex flex-col space-y-1.5 py-3 border-b border-slate-50 last:border-0">
+      <div className="flex flex-col space-y-1.5 py-4 border-b border-slate-50 last:border-0">
          <div className="flex justify-between items-center px-1">
-             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</label>
+             <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{label}</label>
              {field === 'quantity' && <span className="text-[9px] font-bold text-slate-400 opacity-50 uppercase tracking-tighter">Adjust Amount</span>}
          </div>
-         <input
-            disabled={readOnly}
-            type={type}
-            className="erp-input h-11 text-xs font-black shadow-inner focus:ring-4 focus:ring-primary/20 transition-all text-right"
-            value={item[field] || ''}
-            placeholder={placeholder || "0"}
-            onChange={e => onUpdate(index, field, e.target.value)}
-            onFocus={(e) => e.target.select()}
-         />
+         <div className="relative group">
+            <input
+               disabled={readOnly}
+               type={type}
+               inputMode={type === 'number' ? 'decimal' : 'text'}
+               className="erp-input h-14 text-lg font-black shadow-inner focus:ring-4 focus:ring-primary/20 transition-all text-right font-mono tracking-tight"
+               value={item[field] || ''}
+               placeholder={placeholder || "0"}
+               onChange={e => onUpdate(index, field, e.target.value)}
+               onFocus={(e) => e.target.select()}
+            />
+            {field === 'rate' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 font-bold text-xs pointer-events-none">Rs.</span>}
+         </div>
       </div>
    );
 
@@ -2311,82 +2315,58 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                </button>
             </div>
 
-            {/* Partner Details Card */}
-            <div className="bg-white/70 backdrop-blur-md border border-white opacity-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5 lg:bg-transparent lg:shadow-none lg:border-none lg:p-0 transition-all">
-               <label className="text-[15px] font-bold text-slate-900 mb-3 block lg:hidden">Partner Details</label>
-               
-               {/* Desktop only label */}
-               <div className="hidden lg:flex justify-between items-center px-1 mb-1.5">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isSales || isQuotation ? 'Partner Details (Customer)' : 'Partner Details (Supplier)'}</label>
-                  {header.partnerId && (
-                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border shadow-sm ${currentBalance > 0 ? 'bg-red-50 text-red-600 border-red-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
-                        Bal: {currentBalance.toLocaleString()} {currentBalance > 0 ? 'Dr' : 'Cr'}
-                     </span>
-                  )}
-               </div>
-
-               <div className="relative flex items-center bg-white rounded-full p-1.5 pr-4 shadow-sm border border-slate-100/50">
-                  <div className="w-10 h-10 rounded-full bg-[#EAE8F2] flex items-center justify-center flex-shrink-0 lg:hidden">
-                     <Users className="text-slate-600" size={18} />
-                  </div>
-                  <select
-                     disabled={readOnly}
-                     className="flex-1 text-[15px] font-medium h-10 bg-transparent appearance-none focus:outline-none px-3 text-slate-800"
-                     value={header.partnerId}
-                     onChange={e => {
-                        setHeader({ ...header, partnerId: e.target.value });
-                        setCurrentBalance(getPartnerBalance(e.target.value));
-                     }}
-                  >
-                     <option value="">Choose a contact...</option>
-                     {partners.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
-                  <div className="pointer-events-none flex items-center gap-2">
-                      <Search className="text-slate-400 hidden lg:block" size={18} />
-                      <div className="w-[1px] h-4 bg-slate-200 hidden lg:block"></div>
-                      <ChevronDown className="text-slate-400" size={18} />
+            {/* Unified Document Header - Optimized for small space */}
+            <div className="bg-white/70 backdrop-blur-md border border-white opacity-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-4 lg:hidden space-y-3">
+               <div className="flex justify-between items-center pb-2 border-b border-slate-100/50">
+                  <span className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Document Setup</span>
+                  <div className={`px-2 py-0.5 rounded-lg text-[9px] font-black ${header.paymentMode === 'CREDIT' ? 'bg-purple-100 text-purple-600' : 'bg-emerald-100 text-emerald-600'}`} onClick={() => !readOnly && setHeader({ ...header, paymentMode: header.paymentMode === 'CREDIT' ? 'CASH' : 'CREDIT' })}>
+                     {header.paymentMode}
                   </div>
                </div>
-            </div>
 
-            {/* Document Details Card (Mobile Only Section) */}
-            <div className="bg-white/70 backdrop-blur-md border border-white opacity-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[24px] p-5 lg:hidden space-y-4">
-               <label className="text-[15px] font-bold text-slate-900 block">Document Details</label>
-               
-               <div className="space-y-1.5">
-                  <span className="text-[13px] font-medium text-slate-700 block">Reference / Internal Note</span>
-                  <input
-                     disabled={readOnly}
-                     type="text"
-                     className="w-full text-[15px] h-12 rounded-full px-5 bg-white border border-slate-100/50 shadow-sm focus:outline-none placeholder-slate-400 font-medium"
-                     placeholder="Optional notes..."
-                     value={header.narration}
-                     onChange={e => setHeader({ ...header, narration: e.target.value })}
-                  />
+               <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase pl-1">Partner</label>
+                  <div className="relative flex items-center bg-white rounded-xl p-1 shadow-sm border border-slate-100/50">
+                     <select
+                        disabled={readOnly}
+                        className="flex-1 text-[13px] font-bold h-9 bg-transparent appearance-none focus:outline-none px-3 text-slate-800 w-full"
+                        value={header.partnerId}
+                        onChange={e => {
+                           setHeader({ ...header, partnerId: e.target.value });
+                           setCurrentBalance(getPartnerBalance(e.target.value));
+                        }}
+                     >
+                        <option value="">Select Contact...</option>
+                        {partners.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                     </select>
+                     <ChevronDown className="absolute right-3 text-slate-400" size={14} />
+                  </div>
                </div>
 
-               <div className="space-y-1.5 relative">
-                  <span className="text-[13px] font-medium text-slate-700 block">Transaction Date</span>
-                  <input
-                     disabled={readOnly}
-                     type="date"
-                     className="w-full text-[15px] font-medium h-11 rounded-full px-4 pr-10 bg-white border border-slate-200/60 shadow-sm focus:outline-none text-slate-800 appearance-none"
-                     value={header.date}
-                     onChange={e => setHeader({ ...header, date: e.target.value })}
-                  />
-                  <Calendar className="absolute right-4 top-[32px] text-slate-400 pointer-events-none" size={16} />
-               </div>
-
-               <div className="pt-2 border-t border-slate-200/50">
-                  <label className="text-[15px] font-bold text-slate-900 block pt-1 mb-1">Payment Protocol</label>
-                  <div
-                     className="flex justify-between items-center cursor-pointer active:scale-98 transition-all px-1"
-                     onClick={() => !readOnly && setHeader({ ...header, paymentMode: header.paymentMode === 'CREDIT' ? 'CASH' : 'CREDIT' })}
-                  >
-                     <span className="text-[16px] font-bold text-[#A171EE]">
-                        {header.paymentMode === 'CREDIT' ? 'Digital Credit' : 'Liquid Cash'}
-                     </span>
-                     <ChevronDown className="text-[#A171EE]" size={20} />
+               <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                     <label className="text-[10px] font-bold text-slate-400 uppercase pl-1">Date</label>
+                     <div className="relative">
+                        <input
+                           disabled={readOnly}
+                           type="date"
+                           className="w-full text-[13px] font-bold h-9 rounded-xl px-3 bg-white border border-slate-100 shadow-sm focus:outline-none text-slate-800 appearance-none"
+                           value={header.date}
+                           onChange={e => setHeader({ ...header, date: e.target.value })}
+                        />
+                        <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+                     </div>
+                  </div>
+                  <div className="space-y-1">
+                     <label className="text-[10px] font-bold text-slate-400 uppercase pl-1">Reference</label>
+                     <input
+                        disabled={readOnly}
+                        type="text"
+                        className="w-full text-[13px] h-9 rounded-xl px-3 bg-white border border-slate-100 shadow-sm focus:outline-none placeholder-slate-300 font-bold"
+                        placeholder="Ref #"
+                        value={header.narration}
+                        onChange={e => setHeader({ ...header, narration: e.target.value })}
+                     />
                   </div>
                </div>
             </div>
@@ -2484,15 +2464,15 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                     </div>
                                  </div>
 
-                                 {/* Row 2: Grid for Numbers */}
-                                 <div className="grid grid-cols-3 gap-3">
-                                    <div className="flex flex-col gap-1.5">
-                                       <label className="text-[10px] font-black text-slate-400 text-center uppercase tracking-widest">Quantity</label>
+                                 {/* Row 2: Grid for Numbers - Optimized for Visibility */}
+                                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div className="flex flex-col gap-1.5 col-span-1">
+                                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Quantity</label>
                                        <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-400/20 transition-all">
                                           <input
                                              disabled={readOnly}
                                              type="number"
-                                             className="w-full bg-transparent text-[16px] font-black text-center focus:outline-none p-0 text-slate-800 dark:text-slate-100"
+                                             className="w-full bg-transparent text-[15px] font-black text-right px-4 focus:outline-none p-0 text-slate-800 dark:text-slate-100 font-mono"
                                              value={row.quantity || ''}
                                              onChange={e => updateRow(i, 'quantity', e.target.value)}
                                              onFocus={(e) => e.target.select()}
@@ -2500,29 +2480,35 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                           />
                                        </div>
                                     </div>
-                                    <div className="flex flex-col gap-1.5">
-                                       <label className="text-[10px] font-black text-[#9146ff]/70 text-center uppercase tracking-widest">Discount %</label>
+
+                                    <div className="flex flex-col gap-1.5 col-span-1">
+                                       <label className="text-[10px] font-black text-[#9146ff]/70 uppercase tracking-widest pl-1">Discount %</label>
                                        <div className="h-[52px] bg-purple-50/50 dark:bg-purple-900/10 border-2 border-purple-100/50 dark:border-purple-900/30 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-[#9146ff] focus-within:ring-4 focus-within:ring-[#9146ff]/20 transition-all">
                                           <input
                                              disabled={readOnly}
                                              type="number"
-                                             className="w-full bg-transparent text-[16px] font-black text-center text-[#9146ff] focus:outline-none p-0"
+                                             className="w-full bg-transparent text-[15px] font-black text-right px-4 text-[#9146ff] focus:outline-none p-0 font-mono"
                                              value={row.discountPercent || ''}
                                              onChange={e => updateRow(i, 'discountPercent', e.target.value)}
                                              placeholder="0"
                                           />
                                        </div>
                                     </div>
-                                    <div className="flex flex-col gap-1.5">
-                                       <label className="text-[10px] font-black text-slate-400 text-center uppercase tracking-widest">Unit Price</label>
-                                       <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center justify-center overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-400/20 transition-all">
+
+                                    <div className="flex flex-col gap-1.5 col-span-2 lg:col-span-1">
+                                       <div className="flex justify-between items-center px-1">
+                                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Unit Price / Rate</label>
+                                          {isSales && <span className="text-[9px] font-bold text-blue-500">Auto-calculated</span>}
+                                       </div>
+                                       <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center relative overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-400/20 transition-all">
+                                          <span className="absolute left-4 text-xs font-bold text-slate-400">Rs.</span>
                                           <input
                                              disabled={readOnly}
                                              type="number"
-                                             className="w-full bg-transparent text-[16px] font-black text-center focus:outline-none p-0 text-slate-800 dark:text-slate-100"
+                                             className="w-full bg-transparent text-[16px] font-black text-right pr-4 pl-10 focus:outline-none p-0 text-slate-800 dark:text-slate-100 font-mono"
                                              value={row.rate || ''}
                                              onChange={e => updateRow(i, 'rate', e.target.value)}
-                                             placeholder="0"
+                                             placeholder="0.00"
                                           />
                                        </div>
                                     </div>

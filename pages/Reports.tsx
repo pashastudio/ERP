@@ -19,7 +19,8 @@ import {
    XCircle,
    Database,
    Download,
-   ArrowLeft
+   ArrowLeft,
+   LayoutDashboard
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -437,34 +438,56 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
    const displayTotalEquity = data.totalEquity;
    const difference = data.suspenseAmount || 0;
 
+   const RowItem = ({ name, amount, isNegative = false }: { name: string, amount: number, isNegative?: boolean }) => (
+      <div className="flex items-center justify-between py-2 group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 rounded-lg px-2 transition-colors -mx-2">
+         <span className="font-semibold text-[13px] md:text-sm text-slate-700 dark:text-slate-300 relative pl-3 before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-1.5 before:h-1.5 before:bg-slate-200 dark:before:bg-slate-700 before:rounded-full group-hover:before:bg-indigo-400 transition-all">{name}</span>
+         <span className={`font-mono font-bold text-sm md:text-base tabular-nums ${isNegative ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
+            {isNegative ? `(${Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })})` : amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+         </span>
+      </div>
+   );
+
+   const SectionHeader = ({ title, type }: { title: string, type: 'asset'|'liab'|'equity'|'claim' }) => {
+      const colors = {
+         asset: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 ring-emerald-500/20',
+         liab: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 ring-amber-500/20',
+         equity: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 ring-purple-500/20',
+         claim: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 ring-blue-500/20'
+      };
+      
+      return (
+         <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ring-1 ring-inset ${colors[type]} mb-4`}>
+            <div className="w-1.5 h-1.5 rounded-full bg-current opacity-60"></div>
+            <h4 className="text-[10px] font-black uppercase tracking-widest">{title}</h4>
+         </div>
+      );
+   };
+
    return (
       <div className="flex flex-col space-y-8 print:space-y-4">
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 print:grid-cols-2 print:gap-x-16 border-t-4 border-slate-900 dark:border-slate-700 pt-8 print:pt-4">
+         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12 print:grid-cols-2 print:gap-x-12 mt-6">
 
             {/* LEFT COLUMN: ASSETS */}
-            <div className="flex flex-col h-full space-y-6 print:space-y-4">
-               <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Assets</h3>
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Debit (Dr)</span>
+            <div className="flex flex-col h-full bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
+               <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
+                  <div>
+                     <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500">Assets</h3>
+                     <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Resources Owned (Dr)</p>
+                  </div>
+                  <div className="h-10 w-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                     <Scale size={20} />
+                  </div>
                </div>
 
-               <div className="space-y-6 flex-1">
+               <div className="space-y-8 flex-1">
+
                   {/* Cash Section */}
                   {data.cashAccounts && data.cashAccounts.length > 0 && (
                      <div className="animate-in fade-in slide-in-from-left-2 duration-300">
-                        <h4 className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase mb-2 tracking-widest flex items-center">
-                           <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
-                           Current Assets: Cash
-                        </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-emerald-50 dark:border-emerald-900">
+                        <SectionHeader title="Liquid Assets: Cash" type="asset" />
+                        <div className="space-y-1">
                            {data.cashAccounts.map((item: any, i: number) => (
-                              <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                                    {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                 </span>
-                              </div>
+                              <RowItem key={i} name={item.accountName} amount={item.amount} />
                            ))}
                         </div>
                      </div>
@@ -472,20 +495,11 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
                   {/* Bank Section */}
                   {data.bankAccounts && data.bankAccounts.length > 0 && (
-                     <div className="animate-in fade-in slide-in-from-left-2 duration-500">
-                        <h4 className="text-[11px] font-extrabold text-blue-700 dark:text-blue-400 uppercase mb-2 tracking-widest flex items-center">
-                           <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                           Current Assets: Bank
-                        </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-blue-50 dark:border-blue-900">
+                     <div className="animate-in fade-in slide-in-from-left-2 duration-500 backdrop-blur-sm">
+                        <SectionHeader title="Liquid Assets: Bank" type="asset" />
+                        <div className="space-y-1">
                            {data.bankAccounts.map((item: any, i: number) => (
-                              <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                                    {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                 </span>
-                              </div>
+                              <RowItem key={i} name={item.accountName} amount={item.amount} />
                            ))}
                         </div>
                      </div>
@@ -493,154 +507,154 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
 
                   {/* Other Assets */}
                   <div className="animate-in fade-in slide-in-from-left-2 duration-700">
-                     <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase mb-2 tracking-widest flex items-center">
-                        <div className="w-2 h-2 bg-slate-300 dark:bg-slate-600 rounded-full mr-2"></div>
-                        Fixed & Other Assets
-                     </h4>
-                     <div className="pl-4 space-y-1.5 border-l-2 border-slate-100 dark:border-slate-800">
+                     <SectionHeader title="Fixed & Other Assets" type="asset" />
+                     <div className="space-y-1">
                         {data.assets.filter((a: any) => a.accountId !== 'ar_claim_main').map((item: any, i: number) => (
-                           <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                              <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
-                              <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
-                              <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                                 {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                              </span>
-                           </div>
+                           <RowItem key={i} name={item.accountName} amount={item.amount} />
                         ))}
                      </div>
                   </div>
 
-                  {/* Claim Receivables */}
-                  <div className="animate-in fade-in slide-in-from-left-2 duration-1000 mt-4 bg-blue-50/30 dark:bg-blue-900/10 p-3 rounded-xl border border-blue-100/50 dark:border-blue-800/30 print:bg-transparent print:border-none print:p-0">
-                     <div className="flex items-end justify-between text-sm py-1 mb-2">
-                        <span className="font-black text-blue-800 dark:text-blue-300 uppercase text-[11px] tracking-wider italic">
-                           Accounts Receivable (Claims)
+                  {/* Claim Receivables - Highlighted Card */}
+                  <div className="animate-in fade-in slide-in-from-left-2 duration-1000 mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/10 p-5 rounded-2xl border border-blue-100 dark:border-blue-800/30 print:bg-transparent print:border-none print:p-0 shadow-sm relative overflow-hidden group">
+                     {/* Decorative background element */}
+                     <div className="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-colors"></div>
+                     
+                     <div className="flex flex-col sm:flex-row sm:items-end justify-between py-1 mb-4 relative z-10 gap-2">
+                        <span className="font-black text-blue-900 dark:text-blue-300 uppercase text-xs tracking-widest flex items-center gap-2">
+                           <LayoutDashboard size={14} className="text-blue-500" /> Accounts Receivable
                         </span>
-                        <span className="font-mono font-black text-blue-900 dark:text-blue-100 bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-blue-100 dark:border-blue-900 print:shadow-none print:border-none">
-                           {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        <span className="font-mono font-black text-blue-700 dark:text-blue-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-blue-200/50 dark:border-blue-700/50">
+                           Rs. {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </span>
                      </div>
-                     <div className="pl-4 space-y-1 border-l border-blue-200 dark:border-blue-800">
+                     <div className="space-y-2 relative z-10">
                         {data.claimReceivables && data.claimReceivables.length > 0 ? (
                            data.claimReceivables.map((item: any, i: number) => (
-                              <div key={i} className="flex items-end justify-between text-[11px] text-slate-600 dark:text-slate-400">
-                                 <span className="font-medium">{item.accountName}</span>
-                                 <span className="font-mono font-bold text-blue-700 dark:text-blue-400">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                              <div key={i} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg">
+                                 <span className="font-semibold truncate pr-4">{item.accountName}</span>
+                                 <span className="font-mono font-bold">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                               </div>
                            ))
                         ) : (
-                           <div className="text-[10px] text-slate-400 italic">No active claim accounts</div>
+                           <div className="text-[11px] text-slate-400 font-medium italic bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg text-center">No active receivables</div>
                         )}
                      </div>
                   </div>
                </div>
 
-               <div className="mt-auto pt-4 border-t-4 border-slate-900 dark:border-white flex justify-between items-center px-2">
-                  <span className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tighter italic">Total Assets</span>
-                  <div className="text-right">
-                     <span className="font-mono font-black text-slate-900 dark:text-white text-2xl tabular-nums leading-none">
-                        Rs. {displayTotalAssets.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+               {/* ASSET TOTAL CHUNK */}
+               <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 dark:border-slate-800 relative overflow-hidden">
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500"></div>
+                  <span className="font-black text-slate-500 dark:text-slate-400 uppercase text-xs tracking-widest">Total Assets Position</span>
+                  <div className="text-right flex flex-col items-end">
+                     <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-2xl md:text-3xl tabular-nums leading-none tracking-tight">
+                        {displayTotalAssets.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                      </span>
-                     <div className="h-1 w-full bg-slate-900 dark:bg-white mt-1"></div>
-                     <div className="h-0.5 w-full bg-slate-900 dark:bg-white mt-0.5"></div>
+                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Calculated Total (PKR)</span>
                   </div>
                </div>
             </div>
 
             {/* RIGHT COLUMN: LIABILITIES & EQUITY */}
-            <div className="flex flex-col h-full space-y-8 print:space-y-6">
+            <div className="flex flex-col h-full space-y-6 print:space-y-6">
 
                {/* LIABILITIES SECTION */}
-               <div className="space-y-4">
-                  <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
-                     <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Liabilities</h3>
-                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Credit (Cr)</span>
+               <div className="flex flex-col bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
+                  <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
+                     <div>
+                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-500">Liabilities</h3>
+                        <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">External Obligations (Cr)</p>
+                     </div>
+                     <div className="h-10 w-10 rounded-2xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                        <TrendingDown size={20} />
+                     </div>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-6 flex-1">
                      <div>
-                        <h4 className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase mb-2 tracking-widest flex items-center">
-                           <div className="w-2 h-2 bg-slate-300 dark:bg-slate-600 rounded-full mr-2"></div>
-                           Current & Long-Term Liabilities
-                        </h4>
-                        <div className="pl-4 space-y-1.5 border-l-2 border-slate-100 dark:border-slate-800">
+                        <SectionHeader title="Current & Long-Term Liabilities" type="liab" />
+                        <div className="space-y-1">
                            {data.liabilities.filter((l: any) => l.accountId !== 'ap_claim_main').map((item: any, i: number) => (
-                              <div key={i} className="flex items-end justify-between text-sm py-0.5 group">
-                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
-                                 <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
-                                 <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                                    {item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                 </span>
-                              </div>
+                              <RowItem key={i} name={item.accountName} amount={item.amount} />
                            ))}
                         </div>
                      </div>
 
-                     {/* Claim Payables */}
-                     <div className="bg-rose-50/30 dark:bg-rose-900/10 p-3 rounded-xl border border-rose-100/50 dark:border-rose-800/30 print:bg-transparent print:border-none print:p-0">
-                        <div className="flex items-end justify-between text-sm py-1 mb-2">
-                           <span className="font-black text-rose-800 dark:text-rose-300 uppercase text-[11px] tracking-wider italic">
-                              Accounts Payable (Claims)
+                     {/* Claim Payables Highlight */}
+                     <div className="bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-900/20 dark:to-orange-900/10 p-5 rounded-2xl border border-rose-100 dark:border-rose-800/30 print:bg-transparent print:border-none print:p-0 shadow-sm relative overflow-hidden">
+                        <div className="absolute -left-6 -bottom-6 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl"></div>
+                        
+                        <div className="flex flex-col sm:flex-row sm:items-end justify-between py-1 mb-4 relative z-10 gap-2">
+                           <span className="font-black text-rose-900 dark:text-rose-300 uppercase text-xs tracking-widest flex items-center gap-2">
+                              <LayoutDashboard size={14} className="text-rose-500" /> Accounts Payable
                            </span>
-                           <span className="font-mono font-black text-rose-900 dark:text-rose-100 bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-rose-100 dark:border-rose-900 print:shadow-none print:border-none">
-                              {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                           <span className="font-mono font-black text-rose-700 dark:text-rose-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-rose-200/50 dark:border-rose-700/50">
+                              Rs. {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                            </span>
                         </div>
-                        <div className="pl-4 space-y-1 border-l border-rose-200 dark:border-rose-900">
+                        <div className="space-y-2 relative z-10">
                            {data.claimPayables && data.claimPayables.length > 0 ? (
                               data.claimPayables.map((item: any, i: number) => (
-                                 <div key={i} className="flex items-end justify-between text-[11px] text-slate-600 dark:text-slate-400">
-                                    <span className="font-medium">{item.accountName}</span>
-                                    <span className="font-mono font-bold text-rose-700 dark:text-rose-400">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                 <div key={i} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg">
+                                    <span className="font-semibold truncate pr-4">{item.accountName}</span>
+                                    <span className="font-mono font-bold">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                  </div>
                               ))
                            ) : (
-                              <div className="text-[10px] text-slate-400 dark:text-slate-500 italic">No active claim accounts</div>
+                              <div className="text-[11px] text-slate-400 font-medium italic bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg text-center">No active payables</div>
                            )}
                         </div>
                      </div>
                   </div>
 
-                  <div className="flex justify-between items-center text-xs font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700 pt-2 px-2 italic uppercase">
+                  <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
                      <span>Total Liabilities</span>
-                     <span className="font-mono font-extrabold">{displayTotalLiabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                     <span className="font-mono font-black text-lg text-amber-600 dark:text-amber-500">{displayTotalLiabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                </div>
 
                {/* EQUITY SECTION */}
-               <div className="flex-1 space-y-4">
-                  <div className="border-b-2 border-slate-800 dark:border-slate-700 pb-2 flex justify-between items-end">
-                     <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Equity</h3>
-                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Ownership Interest</span>
+               <div className="flex flex-col bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
+                  <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
+                     <div>
+                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-indigo-500">Equity</h3>
+                        <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Ownership Interest</p>
+                     </div>
+                     <div className="h-10 w-10 rounded-2xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                        <Layers size={20} />
+                     </div>
                   </div>
 
-                  <div className="space-y-1.5 pl-4 border-l-2 border-purple-50 dark:border-purple-900">
+                  <div className="space-y-1 pl-2 border-l-2 border-purple-100 dark:border-purple-900/50 pb-4 flex-1">
                      {data.equity.map((item: any, i: number) => (
-                        <div key={i} className="flex items-end justify-between text-sm py-0.5">
-                           <span className="font-semibold text-slate-700 dark:text-slate-300">{item.accountName}</span>
-                           <div className="flex-1 border-b border-dotted border-slate-200 dark:border-slate-700 mx-2 mb-1.5"></div>
-                           <span className={`font-mono font-bold tabular-nums ${item.amount < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
-                              {item.amount < 0 ? `(${Math.abs(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })})` : item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                           </span>
-                        </div>
+                        <RowItem key={i} name={item.accountName} amount={item.amount} isNegative={item.amount < 0} />
                      ))}
                   </div>
 
-                  <div className="flex justify-between items-center text-xs font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700 pt-2 px-2 italic uppercase">
-                     <span>Total Equity</span>
-                     <span className="font-mono font-extrabold">{displayTotalEquity.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <div className="mt-auto pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
+                     <span>Total Equity Valuation</span>
+                     <span className="font-mono font-black text-lg text-purple-600 dark:text-purple-500">{displayTotalEquity.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                </div>
 
-               {/* GRAND TOTAL */}
-               <div className="pt-4 border-t-4 border-slate-900 dark:border-white flex justify-between items-center px-2">
-                  <span className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tighter italic">Total Liabilities & Equity</span>
-                  <div className="text-right">
-                     <span className="font-mono font-black text-slate-900 dark:text-white text-2xl tabular-nums leading-none">
-                        Rs. {(displayTotalLiabilities + displayTotalEquity).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+               {/* L + E GRAND TOTAL */}
+               <div className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-3xl p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl translate-y-2">
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                     <div className="w-2 h-12 bg-emerald-400 rounded-full hidden sm:block"></div>
+                     <div className="flex flex-col">
+                        <span className="font-black uppercase text-xs tracking-widest opacity-80">Combined Position</span>
+                        <span className="font-semibold text-[15px] leading-tight">Liabilities + Equity</span>
+                     </div>
+                  </div>
+                  <div className="text-right w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t border-slate-700 sm:border-0">
+                     <span className="font-mono font-black text-3xl md:text-4xl tabular-nums leading-none tracking-tight block mb-1">
+                        {/* If balanced with assets, show emerald, else show white/dark */}
+                        <span className={Math.abs(difference) < 0.01 ? "text-emerald-400" : ""}>
+                           {((displayTotalLiabilities + displayTotalEquity) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </span>
                      </span>
-                     <div className="h-1 w-full bg-slate-900 dark:bg-white mt-1"></div>
-                     <div className="h-0.5 w-full bg-slate-900 dark:bg-white mt-0.5"></div>
+                     <span className="text-[9px] font-bold uppercase tracking-widest opacity-60 block">Target matches assets</span>
                   </div>
                </div>
 

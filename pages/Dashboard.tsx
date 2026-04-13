@@ -44,7 +44,7 @@ const KPICard = ({ title, amount, trendValue, onClick, icon: Icon, colorClass, b
       </div>
       <div className="relative z-10 mt-auto">
         <p className="text-black dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
-        <h3 className="text-xl md:text-3xl font-heading font-extrabold text-black dark:text-white tracking-tight group-hover:text-primary transition-colors truncate">
+        <h3 className={`text-xl md:text-3xl font-heading font-extrabold tracking-tight group-hover:text-primary transition-colors truncate ${amount > 0 ? 'amount-positive' : amount < 0 ? 'amount-negative' : 'amount-zero'}`}>
           PKR {amount > 1000000 ? (amount / 1000000).toFixed(1) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
         </h3>
         {subtitle && <p className="text-[9px] md:text-xs text-black/70 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}

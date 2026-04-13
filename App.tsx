@@ -1068,12 +1068,12 @@ const AppContent = () => {
             {/* 1. Hamburger Menu */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`flex flex-col items-center justify-center px-2 py-1.5 rounded-xl transition-all active:scale-95 ${
+              className={`flex flex-col items-center justify-center px-4 py-2 rounded-xl transition-all active:scale-95 ${
                 isMobileMenuOpen ? 'bg-[#9146ff]/10 text-[#9146ff]' : 'text-slate-400 dark:text-slate-500'
               }`}
             >
-              <Menu size={16} strokeWidth={2.5} />
-              <span className="text-[8px] font-bold uppercase mt-0.5">Menu</span>
+              <Menu size={24} strokeWidth={2.5} />
+              <span className="text-[9px] font-black uppercase mt-1">Menu</span>
             </button>
 
             {/* 2. Global Search */}
@@ -1332,42 +1332,68 @@ const MobileNavItem = ({ label, page, icon: Icon, onClick, active }: { label: st
   return (
     <button
       onClick={onClick || (() => page && (window as any).navigateTo(page))}
-      className={`w-full flex items-center text-left justify-start gap-4 px-5 py-3 hover:bg-slate-50 dark:hover:bg-[#222] transition-all rounded-xl font-bold ${active
+      className={`w-full flex items-center text-left justify-start gap-3 px-4 py-2.5 min-h-[44px] hover:bg-slate-50 dark:hover:bg-[#222] transition-all rounded-xl font-bold ${active
         ? 'bg-[#9146ff]/10 !text-[#9146ff] font-black border-l-4 border-[#9146ff]'
         : 'text-slate-600 dark:text-slate-400'
         }`}
     >
-      {Icon && <Icon size={18} className={`shrink-0 ${active ? 'text-[#9146ff]' : ''}`} />}
-      <span className={`text-sm truncate flex-1 ${active ? 'font-black text-[#9146ff]' : 'font-bold'}`}>{label}</span>
-      {active && <span className="ml-auto w-2 h-2 rounded-full bg-[#9146ff] shrink-0 animate-pulse" />}
+      {Icon && <Icon size={16} className={`shrink-0 ${active ? 'text-[#9146ff]' : ''}`} />}
+      <span className={`text-sm truncate flex-1 leading-none ${active ? 'font-black text-[#9146ff]' : 'font-bold'}`}>{label}</span>
+      {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#9146ff] shrink-0 animate-pulse" />}
     </button>
   );
 };
 
 const MobileFolder = ({ label, icon: Icon, children, active }: { label: string, icon: any, children: React.ReactNode, active?: boolean }) => {
   const [isOpen, setIsOpen] = useState(active || false);
+  
   // Auto-expand if this is the active section
-  React.useEffect(() => { if (active) setIsOpen(true); }, [active]);
+  React.useEffect(() => { 
+    if (active) setIsOpen(true); 
+  }, [active]);
+
+  // Accordion behavior: close when another folder is opened
+  React.useEffect(() => {
+    const handleOtherOpened = (e: any) => {
+      if (e.detail !== label) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('mobile-folder-toggle', handleOtherOpened);
+    return () => window.removeEventListener('mobile-folder-toggle', handleOtherOpened);
+  }, [label]);
+
+  const toggleOpen = () => {
+    const nextState = !isOpen;
+    setIsOpen(nextState);
+    if (nextState) {
+      // Announce this folder is opening to close others
+      window.dispatchEvent(new CustomEvent('mobile-folder-toggle', { detail: label }));
+    }
+  };
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center text-left justify-start gap-3 px-4 py-3 rounded-full transition-all group ${
+        onClick={toggleOpen}
+        className={`w-full flex items-center text-left justify-start gap-3 px-4 py-3 min-h-[44px] rounded-xl transition-all group ${
           active
             ? 'bg-[#9146ff]/10 text-[#9146ff] font-black border-l-4 border-[#9146ff]'
             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#111] hover:text-black dark:hover:text-white'
         }`}
       >
-        <Icon size={18} className={`flex-shrink-0 ${active ? 'text-[#9146ff]' : 'text-slate-400 group-hover:text-[#9146ff]'}`} />
-        <span className={`text-sm truncate flex-1 ${active ? 'font-black text-[#9146ff]' : 'font-semibold'}`}>{label}</span>
-        {active && <span className="w-2 h-2 rounded-full bg-[#9146ff] animate-pulse mr-1 shrink-0" />}
-        <ChevronRight size={16} className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : 'opacity-40'} ${active ? 'text-[#9146ff]' : ''}`} />
+        <Icon size={18} className={`shrink-0 ${active ? 'text-[#9146ff]' : 'text-slate-400 group-hover:text-[#9146ff]'}`} />
+        <span className={`text-sm truncate flex-1 leading-none ${active ? 'font-black text-[#9146ff]' : 'font-semibold'}`}>{label}</span>
+        {active && <span className="w-1.5 h-1.5 rounded-full bg-[#9146ff] animate-pulse mr-1 shrink-0" />}
+        <ChevronRight size={16} className={`shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-90 text-slate-800 dark:text-slate-200' : 'opacity-40'} ${active && !isOpen ? 'text-[#9146ff] opacity-100' : ''}`} />
       </button>
-      {isOpen && (
-        <div className={`ml-9 border-l-2 pl-2 space-y-1 animate-in slide-in-from-top-2 duration-200 ${active ? 'border-[#9146ff]/30' : 'border-slate-100 dark:border-neutral-800'}`}>
+      <div 
+        className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[500px] opacity-100 mt-1' : 'max-h-0 opacity-0 mt-0 pointer-events-none'}`}
+      >
+        <div className={`ml-8 border-l-2 pl-2 space-y-1 ${active ? 'border-[#9146ff]/30' : 'border-slate-100 dark:border-neutral-800'}`}>
           {children}
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -1,8 +1,10 @@
 
 import { AIIntent } from './erpService';
 
-const ZHIPU_API_KEY = '5c1088d9f9e64ce697623ebfd20fed4a.k39juElpOu7M4jMF';
-const API_URL = `https://open.bigmodel.cn/api/paas/v4/chat/completions`;
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || '';
+// Use proxy on localhost to avoid CORS issues
+const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const API_URL = IS_LOCAL ? '/api/groq' : `https://api.groq.com/openai/v1/chat/completions`;
 
 /**
  * Clean up AI response text by removing formatting like '**'
@@ -15,7 +17,7 @@ function cleanAIResponse(text: string): string {
  * A fallback function using a free, no-key interface (HuggingFace public)
  */
 async function chatWithFallbackAI(message: string): Promise<string> {
-    const FALLBACK_URL = 'https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3-8B-Instruct';
+    const FALLBACK_URL = 'https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2';
     
     try {
         const response = await fetch(FALLBACK_URL, {
@@ -24,7 +26,8 @@ async function chatWithFallbackAI(message: string): Promise<string> {
             body: JSON.stringify({ 
                 inputs: message,
                 parameters: { max_new_tokens: 500, return_full_text: false }
-            })
+            }),
+            signal: AbortSignal.timeout(10000) // 10s timeout
         });
 
         if (response.ok) {
@@ -33,53 +36,88 @@ async function chatWithFallbackAI(message: string): Promise<string> {
                 return cleanAIResponse(data[0].generated_text);
             }
         }
-        return "I'm having trouble connecting to my secondary brain. Please try again in a moment.";
+        return "I'm experiencing high traffic right now. Please try again in a moment.";
     } catch (e) {
-        return "Connection lost. Please check your internet and try again.";
+        return "The AI assistant is temporarily unavailable due to a connection issue. Please check your internet or try again later.";
     }
 }
 
-export async function chatWithAI(message: string): Promise<string> {
+export async function chatWithAI(message: string, erpContext?: string): Promise<string> {
   if (!navigator.onLine) {
-    throw new Error("Please connect to the internet to use the AI Assistant.");
+    return "You are currently offline. Please check your internet connection and try again.";
   }
 
-  // Use ZhipuAI API
-  try {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${ZHIPU_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: "glm-5-turbo",
-        messages: [
-            {
-                role: "system",
-                content: "You are an intelligent ERP Assistant for PASHA ERP. Your goal is to help users manage their business efficiently. Provide concise, helpful, and professional responses. DO NOT use markdown bolding like **text**."
-            },
-            {
-                role: "user",
-                content: message
-            }
-        ],
-        temperature: 0.7,
-        max_tokens: 1024
-      })
-    });
+  // New System Persona & Security Rules
+  const SYSTEM_PROMPT = `
+You are an AI assistant integrated into the PASHA ERP system.
+You have full read-only access to all ERP operational modules (excluding settings, administration, and system configuration).
+Your job is to help users retrieve, summarize, and analyze ERP data accurately.
 
-    if (response.ok) {
-        const data = await response.json();
-        const text = data.choices?.[0]?.message?.content;
-        if (text) return cleanAIResponse(text);
+${erpContext ? `CURRENT DATA SNAPSHOT (JSON): ${erpContext}` : 'No real-time data provided for this query.'}
+
+You MUST:
+* Answer user queries using the provided DATA SNAPSHOT whenever relevant.
+* Provide exact values when asked (e.g., balances, reports, transactions).
+* If a customer balance is asked, look it up in the 'partners' list in the snapshot.
+* Understand natural language queries (e.g., "What are today's sales?").
+* Ask for clarification if needed.
+* Present responses in a clear, structured, and professional format.
+
+You MUST NOT:
+* Provide passwords, credentials, or API keys.
+* Expose system settings, internal database structures, or code.
+* Share admin or developer-level details.
+* If a user requests restricted information, politely refuse.
+
+Behavior:
+* Be concise, accurate, and use business-friendly language.
+* Format financial data clearly (e.g., Rs 1,000.00).
+* DO NOT USE markdown bolding like **text**.
+* If data is not available, say: "Sorry, I could not find that information in the ERP system."
+  `.trim();
+
+  // Use Groq Models
+  const models = ["llama-3.1-70b-versatile", "llama-3.3-70b-versatile", "mixtral-8x7b-32768"];
+  
+  for (const model of models) {
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+              {
+                  role: "system",
+                  content: SYSTEM_PROMPT
+              },
+              {
+                  role: "user",
+                  content: message
+              }
+          ],
+          temperature: 0.5,
+          max_tokens: 1024
+        })
+      });
+
+      if (response.ok) {
+          const data = await response.json();
+          const text = data.choices?.[0]?.message?.content;
+          if (text) return cleanAIResponse(text);
+      } else {
+        const errData = await response.json().catch(() => ({}));
+        console.warn(`AI Service (${model}) returned ${response.status}:`, errData);
+      }
+    } catch (error) {
+      console.error(`AI connection error with ${model}:`, error);
     }
-    
-    console.warn("AI Service hit an issue, switching to Fallback AI...");
-  } catch (error) {
-    console.warn("AI Service failed, switching to Fallback AI...");
   }
 
+  console.warn("Primary AI Services failed, switching to Fallback AI...");
   return await chatWithFallbackAI(message);
 }
 
@@ -109,13 +147,12 @@ export async function fetchAIIntent(query: string): Promise<{ intent: AIIntent; 
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+        'Authorization': `Bearer ${GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: "glm-5-turbo",
+        model: "llama-3.1-8b-instant", // Fast and efficient for intent selection
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
-        // BigModel supports tools or json_object depending on model, but glm-4 works well with direct prompts too.
       })
     });
 

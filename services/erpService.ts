@@ -3618,3 +3618,12 @@ export const importDatabase = async (jsonString: string) => {
     tx.onabort = () => reject(new Error("Transaction aborted"));
   });
 };
+
+export const getERPSnapshotForAI = () => {
+  const activePartners = partners.map(p => ({ n: p.name, b: getPartnerBalance(p.id) }));
+  const today = new Date().toISOString().split('T')[0];
+  const todaySales = invoices.filter(i => i.type === 'SALES' && i.date === today).reduce((sum, i) => sum + (i.grandTotal || 0), 0);
+  const totalStock = products.reduce((sum, p) => sum + (p.stockQuantity || 0), 0);
+  const totalStockVal = products.reduce((sum, p) => sum + ((p.stockQuantity || 0) * (p.purchasePrice || 0)), 0);
+  return JSON.stringify({ partners: activePartners, salesToday: todaySales, stock: totalStock, stockVal: totalStockVal, date: today });
+};

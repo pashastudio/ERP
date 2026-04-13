@@ -542,7 +542,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
                         <span className="text-rose-700 font-bold">- {entry.credit.toLocaleString()}</span>
                       ) : <span className="text-slate-300">-</span>}
                     </td>
-                    <td className="text-right font-mono font-bold text-slate-700 bg-slate-50/50">
+                    <td className={`text-right font-mono font-bold bg-slate-50/50 ${entry.balance > 0 ? 'amount-positive' : entry.balance < 0 ? 'amount-negative' : 'amount-zero'}`}>
                       {entry.balance.toLocaleString()}
                     </td>
                     <td className="text-center no-print">

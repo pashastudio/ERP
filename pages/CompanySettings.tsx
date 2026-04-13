@@ -292,11 +292,11 @@ const CompanySettings: React.FC<CompanySettingsProps> = ({ onUpdate }) => {
 
        {/* Danger Zone - ADMIN ONLY */}
        {isAdmin && (
-         <div className="bg-rose-50/50 rounded-2xl border-2 border-rose-100 p-6 md:p-10 mt-12 overflow-hidden relative">
-           <div className="absolute top-0 right-0 w-32 h-32 bg-rose-100/50 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+         <div className="bg-rose-50/50 rounded-2xl border-2 border-rose-200 p-6 md:p-10 mt-12 overflow-hidden relative mb-20">
+           <div className="absolute top-0 right-0 w-32 h-32 bg-rose-200/50 rounded-full -mr-16 -mt-16 blur-2xl"></div>
            
            <div className="flex items-center space-x-4 mb-8 relative z-10">
-             <div className="bg-rose-500 p-3 rounded-2xl text-white shadow-lg shadow-rose-200 animate-pulse">
+             <div className="bg-rose-600 p-3 rounded-2xl text-white shadow-lg shadow-rose-200 animate-pulse">
                <AlertTriangle size={28} strokeWidth={3} />
              </div>
              <div>
@@ -305,12 +305,12 @@ const CompanySettings: React.FC<CompanySettingsProps> = ({ onUpdate }) => {
              </div>
            </div>
  
-           <div className="bg-white p-6 rounded-2xl border border-rose-200 shadow-sm relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+           <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl border border-rose-200 shadow-sm relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
              <div className="max-w-md text-center md:text-left">
                <h4 className="font-black text-slate-800 text-lg tracking-tight mb-2 uppercase">Complete System Purge</h4>
                <p className="text-[11px] text-slate-500 font-extrabold leading-relaxed">
                  Wipes all transactional data: Invoices, Inventory, Ledgers, and Partner records. 
-                 <span className="text-rose-500 ml-1 block mt-1 uppercase tracking-widest font-black underline underline-offset-4">This action cannot be undone.</span>
+                 <span className="text-rose-600 ml-1 block mt-1 uppercase tracking-widest font-black underline underline-offset-4">This action cannot be undone.</span>
                </p>
              </div>
              <button
@@ -329,7 +329,7 @@ const CompanySettings: React.FC<CompanySettingsProps> = ({ onUpdate }) => {
                    }
                  }
                }}
-               className="erp-button bg-rose-600 hover:bg-rose-700 text-white px-10 py-4 h-auto text-xs font-black uppercase tracking-[0.1em] shadow-xl shadow-rose-200 active:scale-95 transition-all w-full md:w-auto"
+               className="erp-button bg-rose-600 hover:bg-rose-700 text-white px-10 py-4 h-auto text-[10px] font-black uppercase tracking-[0.1em] shadow-xl shadow-rose-200 active:scale-95 transition-all w-full md:w-auto"
              >
                FACTORY RESET SYSTEM
              </button>

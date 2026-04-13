@@ -737,7 +737,7 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
                      <td className="text-right font-mono font-bold text-rose-700 bg-rose-50/20">
                        {entry.credit > 0 ? entry.credit.toLocaleString() : <span className="text-slate-300">-</span>}
                      </td>
-                     <td className="text-right font-mono font-black text-slate-900 bg-slate-50/50">
+                     <td className={`text-right font-mono font-black bg-slate-50/50 ${balance > 0 ? 'amount-positive' : balance < 0 ? 'amount-negative' : 'amount-zero'}`}>
                        {Math.abs(balance).toLocaleString()} <span className="text-[10px] text-slate-400 font-normal uppercase">{balance >= 0 ? 'Dr' : 'Cr'}</span>
                      </td>
                    </tr>

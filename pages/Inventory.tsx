@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Package, Search, Plus, Save, ArrowLeft, Filter, MoreHorizontal, Settings, FileText, Calculator, X, Printer, Tag, RefreshCw, Edit2, Layers, DollarSign, Trash2, ChevronDown, AlertTriangle, Upload, Download } from 'lucide-react';
-import { getProducts, createProduct, updateProduct, getCompanyProfile, getBrands, createBrand, deleteBrand, getPartners, deleteProduct } from '../services/erpService';
+import { Package, Search, Plus, Save, ArrowLeft, Filter, MoreHorizontal, Settings, FileText, Calculator, X, Printer, Tag, RefreshCw, Edit2, Layers, DollarSign, Trash2, ChevronDown, AlertTriangle, Upload, Download, Database, ShoppingCart } from 'lucide-react';
+import { getProducts, createProduct, updateProduct, getCompanyProfile, getBrands, createBrand, deleteBrand, getPartners, deleteProduct, getLedgerEntries } from '../services/erpService';
 import { Product, Brand } from '../types';
 import { read, utils, writeFile } from 'xlsx';
 import { useNotification } from '../contexts/NotificationContext';
@@ -399,74 +399,114 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
               </div>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4 mt-6">
-              <div className="bg-blue-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-blue-100">
-                <div className="text-[8px] md:text-[10px] font-bold text-blue-500 uppercase">Items</div>
-                <div className="text-sm md:text-lg font-bold text-slate-800">{filtered.length}</div>
+            {/* Summary Analytics Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4 mt-8">
+              <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-xl">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-lg bg-indigo-500 flex items-center justify-center text-white">
+                    <Package size={14} />
+                  </div>
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Total SKU</span>
+                </div>
+                <div className="text-xl font-black text-white">{filtered.length}</div>
               </div>
-              <div className="bg-emerald-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-emerald-100">
-                <div className="text-[8px] md:text-[10px] font-bold text-emerald-600 uppercase">Valuation (Cost)</div>
-                <div className="text-sm md:text-lg font-bold text-slate-800">Rs. {totalCostValue.toLocaleString()}</div>
+
+              <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
+                    <Database size={14} />
+                  </div>
+                  <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">Total Units</span>
+                </div>
+                <div className="text-xl font-black text-slate-800">{totalStock}</div>
               </div>
-              <div className="bg-indigo-50 p-2 md:p-3 rounded-xl md:rounded-3xl border border-indigo-100 col-span-2 md:col-span-1">
-                <div className="text-[8px] md:text-[10px] font-bold text-indigo-600 uppercase">Retail Value</div>
-                <div className="text-sm md:text-lg font-bold text-slate-800">Rs. {totalSalesValue.toLocaleString()}</div>
+
+              <div className="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-lg bg-indigo-500 flex items-center justify-center text-white">
+                    <Calculator size={14} />
+                  </div>
+                  <span className="text-[9px] font-black text-indigo-600 uppercase tracking-widest">Cost Value</span>
+                </div>
+                <div className="text-xl font-black text-slate-800">Rs. {totalCostValue.toLocaleString()}</div>
+              </div>
+
+              <div className="bg-[#9146ff]/5 p-4 rounded-2xl border border-[#9146ff]/10 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-lg bg-[#9146ff] flex items-center justify-center text-white">
+                    <ShoppingCart size={14} />
+                  </div>
+                  <span className="text-[9px] font-black text-[#9146ff] uppercase tracking-widest">Sales Value</span>
+                </div>
+                <div className="text-xl font-black text-slate-800">Rs. {totalSalesValue.toLocaleString()}</div>
               </div>
             </div>
           </div>
 
-          {/* Table Container */}
-          <div className="flex-1 overflow-x-auto">
+          {/* Desktop Table - Hidden on Mobile for best UX */}
+          <div className="hidden md:block flex-1 overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[7px] md:text-[10px] tracking-wider">
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-left">Code</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-left">Name</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-left hidden sm:table-cell">Brand</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-right">Cost</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-right">Sale</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-center">Stock</th>
-                  <th className="py-2 md:py-3 px-1 md:px-6 text-right bg-slate-100">Total</th>
+                <tr className="bg-slate-900 border-b border-slate-800 text-slate-400 font-black uppercase text-[10px] tracking-widest">
+                  <th className="py-4 px-6 text-left">Code</th>
+                  <th className="py-4 px-6 text-left">Product / Brand</th>
+                  <th className="py-4 px-6 text-right">Cost Price</th>
+                  <th className="py-4 px-6 text-right">Sale Price</th>
+                  <th className="py-4 px-6 text-center">In-Stock</th>
+                  <th className="py-4 px-6 text-right bg-black/20 text-indigo-400">Total Value</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-[8px] md:text-sm">
-                {filtered.length === 0 ? (
-                  <tr><td colSpan={7} className="py-12 text-center text-slate-400 italic">No items found matching criteria.</td></tr>
-                ) : (
-                  filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-2 md:py-3 px-1 md:px-6 font-mono font-bold text-slate-600">{item.sku}</td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 font-medium text-slate-800">
-                        <div className="truncate max-w-[50px] md:max-w-none">{item.name}</div>
-                        <div className="text-[7px] text-slate-400 sm:hidden">{item.brand}</div>
-                      </td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 text-slate-600 hidden sm:table-cell">{item.brand}</td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-mono text-slate-500">{item.purchasePrice.toLocaleString()}</td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-mono text-slate-500">{item.salesPrice.toLocaleString()}</td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 text-center">
-                        <span className={`px-1 py-0.5 rounded text-[8px] md:text-xs font-bold ${item.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                          {item.stockQuantity}
-                        </span>
-                      </td>
-                      <td className="py-2 md:py-3 px-1 md:px-6 text-right font-bold text-slate-900 font-mono bg-slate-50">
-                        {(item.stockQuantity * item.purchasePrice).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))
-                )}
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {filtered.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50 transition-colors border-b border-slate-50">
+                    <td className="py-3 px-6 font-mono font-black text-indigo-600">{item.sku}</td>
+                    <td className="py-3 px-6">
+                      <div className="font-bold text-slate-800">{item.name}</div>
+                      <div className="text-[10px] text-slate-400 font-black uppercase tracking-widest">{item.brand || 'No Brand'}</div>
+                    </td>
+                    <td className="py-3 px-6 text-right font-mono text-slate-500">{item.purchasePrice.toLocaleString()}</td>
+                    <td className="py-3 px-6 text-right font-mono text-slate-500">{item.salesPrice.toLocaleString()}</td>
+                    <td className="py-3 px-6 text-center">
+                      <span className={`px-2 py-1 rounded-lg text-[10px] font-black ${item.stockQuantity > 0 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}>
+                        {item.stockQuantity}
+                      </span>
+                    </td>
+                    <td className="py-3 px-6 text-right font-black text-slate-900 font-mono bg-slate-50">
+                      Rs. {(item.stockQuantity * item.purchasePrice).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
-              <tfoot className="bg-slate-900 text-white border-t-2 border-slate-800 text-[8px] md:text-sm">
-                <tr>
-                  <td colSpan={2} className="py-3 px-1 md:px-6 text-right font-bold uppercase tracking-wider text-slate-400">Totals</td>
-                  <td className="hidden sm:table-cell"></td>
-                  <td className="hidden md:table-cell"></td>
-                  <td className="hidden md:table-cell"></td>
-                  <td className="py-3 px-1 md:px-6 text-center font-bold">{totalStock}</td>
-                  <td className="py-3 px-1 md:px-6 text-right font-bold text-[10px] md:text-lg text-primary">Rs. {totalCostValue.toLocaleString()}</td>
-                </tr>
-              </tfoot>
             </table>
+          </div>
+
+          {/* Mobile Status Cards - Optimizing for 'small space' */}
+          <div className="md:hidden flex-1 overflow-y-auto bg-slate-50/30 p-3 space-y-3">
+             {filtered.map(item => (
+                <div key={item.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 relative">
+                   <div className="flex justify-between items-start mb-2">
+                       <div>
+                          <p className="text-[9px] font-black text-indigo-500 uppercase mb-0.5 leading-none">{item.sku}</p>
+                          <h4 className="text-[13px] font-black text-slate-800 leading-tight">{item.name}</h4>
+                          <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase leading-none">{item.brand}</p>
+                       </div>
+                       <div className={`px-2 py-1 rounded-lg text-[10px] font-black ${item.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                          {item.stockQuantity} UNITS
+                       </div>
+                   </div>
+                   
+                   <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-50 pt-3">
+                      <div>
+                         <span className="block text-[8px] font-black text-slate-400 uppercase tracking-tighter mb-0.5">Asset Value (Cost)</span>
+                         <span className="text-xs font-black text-slate-700 font-mono">Rs. {(item.stockQuantity * item.purchasePrice).toLocaleString()}</span>
+                      </div>
+                      <div className="text-right border-l border-slate-100 pl-3">
+                         <span className="block text-[8px] font-black text-[#9146ff] uppercase tracking-tighter mb-0.5">Retail Potential</span>
+                         <span className="text-xs font-black text-[#9146ff] font-mono">Rs. {(item.stockQuantity * item.salesPrice).toLocaleString()}</span>
+                      </div>
+                   </div>
+                </div>
+             ))}
           </div>
 
           {/* Report Footer Summary */}
@@ -673,8 +713,8 @@ const InventoryList = ({
 
       {/* Header */}
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white border border-slate-200 rounded-3xl p-4 md:p-8 no-print gap-6 shadow-premium mb-8">
-        <div className="flex items-center space-x-3 md:space-x-5 w-full md:w-auto">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white border border-slate-200 rounded-2xl p-3 md:p-8 no-print gap-4 shadow-sm mb-4">
+        <div className="flex items-center space-x-3 w-full md:w-auto">
           {/* MOBILE BACK BUTTON */}
           <button 
             onClick={() => (window as any).navigateTo('DASHBOARD')}
@@ -683,53 +723,48 @@ const InventoryList = ({
             <ArrowLeft size={20} strokeWidth={3} />
           </button>
 
-          <div className="bg-slate-900 p-2.5 md:p-3.5 rounded-2xl text-[#9146ff] shrink-0 shadow-2xl shadow-slate-900/20">
-            <Package size={22} className="md:w-7 md:h-7" strokeWidth={2.5} />
+          <div className="bg-slate-900 p-2 rounded-xl text-[#9146ff] shrink-0">
+            <Package size={20} />
           </div>
-          <div>
-            <h2 className="text-lg md:text-3xl font-black text-slate-800 tracking-tight leading-none uppercase">Warehouse Matrix</h2>
-            <p className="hidden md:block text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Stock Intelligence & Product Assets</p>
+          <div className="min-w-0">
+            <h2 className="text-base md:text-3xl font-black text-slate-800 tracking-tight leading-none uppercase truncate">Warehouse</h2>
+          </div>
+
+          <div className="ml-auto flex md:hidden items-center gap-2">
+            <button
+               onClick={onCreateClick}
+               className="h-10 w-10 flex items-center justify-center bg-[#9146ff] text-white rounded-xl shadow-lg active:scale-90"
+            >
+               <Plus size={22} strokeWidth={3} />
+            </button>
           </div>
         </div>
         
-        <div className="flex flex-wrap items-center justify-end gap-2 w-full lg:w-auto">
-          <button 
-            onClick={() => window.print()} 
-            className="h-9 w-9 flex items-center justify-center bg-white border border-slate-200 rounded-full text-slate-400 hover:text-slate-900 hover:border-slate-300 hover:shadow-md transition-all active:scale-90 shadow-sm group"
-          >
-            <Printer size={16} className="group-hover:scale-110 transition-transform" />
-          </button>
-          
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={handleDownloadTemplate} 
-              className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
-            >
-              <Download size={14} strokeWidth={3} />
-              <span className="inline">Template</span>
-            </button>
-            <label className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer text-slate-600 hover:text-slate-900">
-              <Upload size={14} strokeWidth={3} />
-              <span className="inline">Upload</span>
-              <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleFileUpload} />
-            </label>
-            <button
-              onClick={onPriceFormClick}
-              className="h-9 px-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full transition-all shadow-sm hover:shadow-md active:scale-95 text-slate-600 hover:text-slate-900"
-            >
-              <Calculator size={14} strokeWidth={3} />
-              <span className="inline">Matrix</span>
-            </button>
-          </div>
-          
-          <button
-            onClick={onCreateClick}
-            className="h-9 px-6 bg-[#9146ff] text-white rounded-full text-[10px] md:text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-[#9146ff]/20 hover:shadow-[#9146ff]/40 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center gap-2 group overflow-hidden relative"
-          >
-            <Plus size={18} strokeWidth={3} className="group-hover:rotate-90 transition-transform duration-500" />
-            <span>New Product</span>
-            <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/30 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
-          </button>
+        <div className="flex flex-wrap items-center justify-start md:justify-end gap-2 w-full lg:w-auto overflow-x-auto no-scrollbar pb-1">
+           <div className="flex bg-slate-100 p-1 rounded-xl">
+             <button onClick={handleDownloadTemplate} className="h-8 px-3 text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+               <Download size={14} /> Template
+             </button>
+             <label className="h-8 px-3 text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-slate-900">
+               <Upload size={14} /> Upload
+               <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleFileUpload} />
+             </label>
+             <button onClick={onPriceFormClick} className="h-8 px-3 text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 text-slate-600 hover:text-slate-900 border-l border-slate-200">
+               <Calculator size={14} /> Matrix
+             </button>
+           </div>
+           
+           <button onClick={() => window.print()} className="hidden md:flex h-9 w-9 items-center justify-center bg-white border border-slate-200 rounded-full text-slate-400 hover:text-indigo-600 shadow-sm">
+             <Printer size={16} />
+           </button>
+           
+           <button
+             onClick={onCreateClick}
+             className="hidden md:flex h-9 px-6 bg-[#9146ff] text-white rounded-full text-xs font-black uppercase tracking-widest shadow-xl shadow-[#9146ff]/20 active:scale-95 items-center gap-2"
+           >
+             <Plus size={18} strokeWidth={3} />
+             <span>New Product</span>
+           </button>
         </div>
       </div>
 
@@ -765,8 +800,8 @@ const InventoryList = ({
           </div>
         </div>
 
-        {/* Table */}
-        <div className="erp-table-wrapper flex-1 custom-scrollbar no-scroll-mobile">
+        {/* Desktop Table - Hidden on Mobile */}
+        <div className="hidden md:block erp-table-wrapper flex-1 custom-scrollbar">
           <table className="erp-table min-w-full">
             <thead>
               <tr className="text-[7px] md:text-xs">
@@ -776,29 +811,41 @@ const InventoryList = ({
                 <th className="px-1 md:px-6 text-right">Cost</th>
                 <th className="px-1 md:px-6 text-right">Sale</th>
                 <th className="px-1 md:px-6 text-center">Stock</th>
-                <th className="px-2 md:px-6 text-center no-print min-w-[60px] md:min-w-0">Actions</th>
+                <th className="px-2 md:px-6 text-center no-print min-w-[100px] md:min-w-0">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50 transition-colors group border-b border-slate-100 text-[8px] md:text-sm">
-                  <td className="px-1 md:px-6 py-2 md:py-4 font-mono font-bold text-indigo-600 truncate max-w-[40px] md:max-w-none">{p.sku}</td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 font-medium text-gray-800">
-                    <div className="truncate max-w-[60px] md:max-w-none">{p.name}</div>
+                  <td className="px-1 md:px-6 py-2 md:py-4 font-mono font-bold text-indigo-600 truncate max-w-[40px] md:max-w-none" data-label="Code">{p.sku}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 font-medium text-gray-800" data-label="Item">
+                    <div className="truncate max-w-[100px] md:max-w-none">{p.name}</div>
                     <div className="text-[7px] text-gray-400 sm:hidden">{p.brand}</div>
                   </td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 text-gray-600 hidden sm:table-cell">{p.brand || '-'}</td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-mono text-slate-500">{p.purchasePrice.toLocaleString()}</td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-medium text-gray-900">{p.salesPrice.toLocaleString()}</td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 text-center">
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-gray-600 hidden sm:table-cell" data-label="Brand">{p.brand || '-'}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-mono text-slate-500" data-label="Cost">{p.purchasePrice.toLocaleString()}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-right font-medium text-gray-900" data-label="Sale">{p.salesPrice.toLocaleString()}</td>
+                  <td className="px-1 md:px-6 py-2 md:py-4 text-center" data-label="Stock">
                     <span className={`px-1 py-0.5 rounded-full text-[7px] md:text-xs font-bold ${p.stockQuantity < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                       {p.stockQuantity}
                     </span>
                   </td>
-                  <td className="px-2 md:px-6 py-2 md:py-4 text-center no-print">
-                    <div className="flex justify-center gap-1.5 md:gap-1">
-                      <button onClick={() => onEditClick(p)} className="text-gray-400 hover:text-indigo-600 p-1.5 md:p-1 rounded-full hover:bg-indigo-50 transition-colors bg-slate-50 md:bg-transparent shadow-sm md:shadow-none"><Edit2 size={12} className="md:w-3.5 md:h-3.5" /></button>
-                      <button onClick={() => onDeleteClick(p.id)} className="text-gray-400 hover:text-red-600 p-1.5 md:p-1 rounded-full hover:bg-red-50 transition-colors bg-slate-50 md:bg-transparent shadow-sm md:shadow-none"><Trash2 size={12} className="md:w-3.5 md:h-3.5" /></button>
+                  <td className="px-2 md:px-6 py-4 md:py-4 text-center no-print">
+                    <div className="flex flex-row md:justify-center items-center gap-1 w-full justify-end">
+                      <button 
+                        onClick={() => onEditClick(p)} 
+                        className="p-2 text-gray-400 hover:text-indigo-600 rounded-full hover:bg-indigo-50 transition-all active:scale-95"
+                        title="Edit Item"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button 
+                        onClick={() => onDeleteClick(p.id)} 
+                        className="p-2 text-gray-400 hover:text-red-600 rounded-full hover:bg-red-50 transition-all active:scale-95"
+                        title="Delete Item"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -812,6 +859,58 @@ const InventoryList = ({
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Product Cards - Premium & Compact for small spaces */}
+        <div className="md:hidden flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2">
+          {filtered.length === 0 ? (
+            <div className="py-20 text-center text-slate-400 italic">No products found.</div>
+          ) : (
+            filtered.map((p) => (
+              <div key={p.id} className="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 active:bg-slate-50 transition-colors flex items-center gap-3">
+                {/* Compact Info Section */}
+                <div className="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center text-[#9146ff] shrink-0 shadow-sm">
+                  <Package size={14} />
+                </div>
+                
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between items-start mb-0.5 gap-2">
+                    <span className="text-[10px] font-black text-indigo-600 uppercase tracking-tighter truncate shrink-0">{p.sku}</span>
+                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${p.stockQuantity <= 10 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                      STK: {p.stockQuantity}
+                    </span>
+                  </div>
+                  <div className="text-[13px] font-bold text-slate-800 line-clamp-2 leading-tight">{p.name}</div>
+                  <div className="flex items-center gap-3 mt-1">
+                     <div className="flex flex-col">
+                       <span className="text-[6px] font-black text-slate-400 uppercase leading-none">Cost</span>
+                       <span className="text-[10px] font-bold text-slate-600">Rs {p.purchasePrice.toLocaleString()}</span>
+                     </div>
+                     <div className="flex flex-col">
+                       <span className="text-[6px] font-black text-[#9146ff] uppercase leading-none">Retail</span>
+                       <span className="text-[10px] font-black text-[#9146ff]">Rs {p.salesPrice.toLocaleString()}</span>
+                     </div>
+                  </div>
+                </div>
+
+                {/* Vertical Actions to save mobile width */}
+                <div className="flex flex-col gap-1 border-l border-slate-100 pl-2">
+                   <button 
+                     onClick={() => onEditClick(p)}
+                     className="w-8 h-8 flex items-center justify-center bg-indigo-50 text-indigo-600 rounded-lg active:scale-90"
+                   >
+                     <Edit2 size={12} />
+                   </button>
+                   <button 
+                     onClick={() => onDeleteClick(p.id)}
+                     className="w-8 h-8 flex items-center justify-center bg-rose-50 text-rose-600 rounded-lg active:scale-90"
+                   >
+                     <Trash2 size={12} />
+                   </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>
@@ -909,27 +1008,20 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
   return (
     <div className="flex flex-col h-full bg-slate-50">
 
-      {/* Top Header Bar */}
-      <div className="bg-sky-50 border-b border-sky-100 px-4 py-3 md:px-6 md:py-4 flex justify-between items-center shadow-sm sticky top-0 z-[50]">
+      {/* Top Header Bar - Optimized for small space */}
+      <div className="bg-sky-50 border-b border-sky-100 px-3 py-2 md:px-6 md:py-4 flex justify-between items-center shadow-sm sticky top-0 z-[50]">
         <div className="flex items-center min-w-0">
-          <button onClick={onBack} className="mr-3 md:mr-4 text-slate-500 hover:text-slate-700 shrink-0">
-            <ArrowLeft size={18} />
+          <button onClick={onBack} className="mr-2 md:mr-4 text-slate-500 hover:text-slate-700 shrink-0 p-1.5 bg-white rounded-lg shadow-sm border border-sky-100 active:scale-90">
+            <ArrowLeft size={20} />
           </button>
           <div className="truncate">
-            <h2 className="text-sm md:text-xl font-bold text-slate-800 truncate">{initialData ? 'Edit Item' : 'Create Item'}</h2>
-            <p className="text-[9px] md:text-xs text-slate-500 font-bold uppercase tracking-wide truncate">Primary Details</p>
+            <h2 className="text-xs md:text-xl font-black text-slate-800 tracking-tight leading-none uppercase truncate">{initialData ? 'Update Item' : 'Create Item'}</h2>
           </div>
         </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <button
-            onClick={onBack}
-            className="erp-button erp-button-outline"
-          >
-            Cancel
-          </button>
+        <div className="flex items-center gap-1.5 md:gap-3">
           <button
             onClick={handleSave}
-            className="erp-button erp-button-primary"
+            className="h-9 px-4 bg-[#9146ff] text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-[#9146ff]/20 active:scale-95 flex items-center gap-1.5"
           >
             <Save size={14} />
             {initialData ? 'Update' : 'Create'}
@@ -1273,49 +1365,48 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
  
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6 mb-6 no-print">
-         <div className="flex items-center space-x-4">
-            <button onClick={onBack} className="p-2.5 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-2xl transition-all">
-               <ArrowLeft size={24} />
+         <div className="flex items-center space-x-3">
+            <button onClick={onBack} className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all bg-white border border-slate-100 shadow-sm">
+               <ArrowLeft size={20} />
             </button>
             <div>
-               <h2 className="text-xl md:text-3xl font-black text-slate-800 uppercase tracking-tight">Price Matrix Engine</h2>
-               <p className="text-slate-500 text-[10px] md:text-sm font-bold uppercase tracking-wider">Dynamic valuation & bulk adjustment control center.</p>
+               <h2 className="text-lg md:text-3xl font-black text-slate-800 uppercase tracking-tight leading-none mb-1">Price Matrix</h2>
+               <p className="text-slate-500 text-[8px] md:text-sm font-bold uppercase tracking-wider leading-none">Global valuation control</p>
             </div>
          </div>
- 
-         <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center space-x-3 bg-slate-100 p-1.5 rounded-2xl shadow-inner ring-1 ring-slate-200">
-               <div className="flex items-center space-x-2 pl-3 border-r border-slate-200 pr-3">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center">
-                     <Filter size={14} className="mr-2" /> Segment
+         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+            <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-[1rem] shadow-inner ring-1 ring-slate-200 shrink-0">
+               <div className="flex items-center space-x-2 pl-2 border-r border-slate-200 pr-2">
+                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest flex items-center">
+                     <Filter size={12} className="mr-1" /> Seg.
                   </span>
                   <select
-                    className="bg-white border-0 rounded-xl py-1.5 px-4 text-xs font-black text-slate-700 focus:ring-2 focus:ring-primary outline-none shadow-sm cursor-pointer"
+                    className="bg-white border-0 rounded-lg py-1 px-2 text-[10px] font-black text-slate-700 focus:ring-1 focus:ring-primary outline-none shadow-sm cursor-pointer"
                     value={selectedBrand}
                     onChange={e => setSelectedBrand(e.target.value)}
                   >
                     {brands.map(b => <option key={b} value={b}>{b}</option>)}
                   </select>
                </div>
- 
-               <div className="flex items-center space-x-2 px-3">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center">
-                     <Tag size={14} className="mr-2" /> Global Adj.
+  
+               <div className="flex items-center space-x-2 px-2">
+                  <span className="text-[8px] font-black text-primary uppercase tracking-widest flex items-center">
+                     <Tag size={12} className="mr-1" /> Adj.
                   </span>
                   <div className="relative">
                     <input
                       type="number"
                       value={globalDiscount}
                       onChange={e => setGlobalDiscount(Number(e.target.value))}
-                      className="w-20 pl-3 pr-7 py-1.5 text-center font-black text-primary bg-white border border-primary/20 rounded-xl focus:ring-2 focus:ring-primary outline-none shadow-sm text-xs"
+                      className="w-14 pl-2 pr-5 py-1 text-center font-black text-primary bg-white border border-primary/20 rounded-lg focus:ring-1 focus:ring-primary outline-none shadow-sm text-[10px]"
                     />
-                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-primary/40">%</span>
+                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] font-black text-primary/40">%</span>
                   </div>
                </div>
             </div>
- 
-            <button onClick={() => window.print()} className="erp-button erp-button-outline px-6 py-2.5 h-auto text-[10px] font-black uppercase tracking-widest shadow-sm">
-               <Printer size={16} className="mr-2" /> Print Sheet
+  
+            <button onClick={() => window.print()} className="md:flex hidden erp-button erp-button-outline px-4 py-2 text-[10px] font-black uppercase tracking-widest shadow-sm">
+               <Printer size={14} className="mr-2" /> Print Sheet
             </button>
          </div>
       </div>
@@ -1323,18 +1414,21 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
       <div className="flex-1 overflow-auto p-0 no-print">
         <div className="erp-card bg-white rounded-[2rem] border-slate-200 overflow-hidden flex flex-col h-full shadow-2xl shadow-slate-200/50">
  
-          <div className="bg-slate-900 px-8 py-4 flex items-center justify-between text-[10px] text-slate-400 font-extrabold uppercase tracking-[0.2em]">
-            <div className="flex items-center">
-              <span className="text-primary mr-3 flex items-center"><Calculator size={14} className="mr-2" /> Core Algorithm:</span>
-              <span className="opacity-80">(Retail + (Retail × GST%)) - (Retail × Adj%) = <span className="text-white">Terminal Price</span></span>
+          <div className="bg-slate-900 px-4 md:px-8 py-3 md:py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-[9px] md:text-[10px] text-slate-400 font-extrabold uppercase tracking-[0.1em] md:tracking-[0.2em]">
+            <div className="flex items-center text-center md:text-left">
+              <span className="text-primary mr-2 md:mr-3 flex items-center shrink-0"><Calculator size={12} className="mr-1.5 md:mr-2" /> Algo:</span>
+              <span className="opacity-80 truncate">
+                <span className="hidden md:inline">(Retail + (Retail × GST%)) - (Retail × Adj%) = </span>
+                <span className="text-white ml-1">Terminal Price</span>
+              </span>
             </div>
-            <div className="flex items-center space-x-6">
-              <span className="flex items-center"><div className="w-2.5 h-2.5 rounded-full bg-primary mr-2 shadow-[0_0_8px_rgba(201,176,240,0.6)]"></div> Variable</span>
-              <span className="flex items-center"><div className="w-2.5 h-2.5 rounded-full bg-slate-600 mr-2"></div> Reference</span>
+            <div className="flex items-center space-x-4 md:space-x-6 shrink-0 border-t border-white/5 pt-2 md:pt-0 md:border-t-0 w-full md:w-auto justify-center">
+              <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-primary mr-2 shadow-[0_0_8px_rgba(201,176,240,0.6)]"></div> Variable</span>
+              <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-slate-600 mr-2"></div> Reference</span>
             </div>
           </div>
  
-          <div className="erp-table-wrapper flex-1 overflow-auto custom-scrollbar border-0 rounded-0">
+          <div className="hidden md:block erp-table-wrapper flex-1 overflow-auto custom-scrollbar border-0 rounded-0">
             <table className="erp-table border-separate border-spacing-0 w-full min-w-[600px]">
               <thead className="sticky top-0 z-20 transition-all bg-white shadow-sm">
                 <tr>
@@ -1400,6 +1494,71 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Pricing Matrix - Card Based for small spaces */}
+          <div className="md:hidden flex-1 overflow-y-auto bg-slate-50/80 p-3 space-y-3">
+             {filteredItems.map((item) => {
+                const priceWithTax = calculatePriceWithTax(item);
+                const final = calculateFinalPrice(item, globalDiscount);
+                return (
+                  <div key={item.id} className="bg-white rounded-[1.5rem] p-4 shadow-md border border-slate-200 active:scale-[0.98] transition-all">
+                     {/* Card Header: Product Identifiers & Terminal Price */}
+                     <div className="flex flex-row items-start gap-2 mb-3 pb-3 border-b border-slate-100">
+                        <div className="flex-1 min-w-0">
+                           <div className="text-[10px] font-black text-indigo-500 uppercase tracking-tight mb-0.5 truncate">{item.sku}</div>
+                           <div className="text-[13px] font-black text-slate-800 leading-tight line-clamp-2 mb-1">{item.name}</div>
+                           <div className="inline-flex px-2 py-0.5 bg-slate-100 rounded-full text-[8px] font-black text-slate-500 uppercase tracking-widest">{item.brand || 'No Brand'}</div>
+                        </div>
+                        <div className="flex flex-col items-end shrink-0">
+                           <div className="text-[8px] font-black text-primary uppercase tracking-widest mb-1">Terminal</div>
+                           <div className="text-base font-black text-primary leading-none">Rs {final.toLocaleString()}</div>
+                        </div>
+                     </div>
+
+                     {/* Core Settings: Base & GST */}
+                     <div className="grid grid-cols-2 gap-2.5 mb-3">
+                        <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+                           <label className="text-[8px] font-black text-slate-400 uppercase block mb-1 px-1">Base Price</label>
+                           <div className="relative">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-slate-400">Rs</span>
+                              <input
+                                 type="number"
+                                 value={item.retailPrice}
+                                 onChange={e => handleUpdateItem(item.id, 'retailPrice', Number(e.target.value))}
+                                 onFocus={(e) => e.target.select()}
+                                 className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-7 pr-2 text-xs font-black text-slate-800 focus:ring-2 focus:ring-primary outline-none shadow-sm transition-all"
+                              />
+                           </div>
+                        </div>
+                        <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+                           <label className="text-[8px] font-black text-slate-400 uppercase block mb-1 px-1 text-center">GST %</label>
+                           <input
+                              type="number"
+                              value={item.taxRate}
+                              onChange={e => handleUpdateItem(item.id, 'taxRate', Number(e.target.value))}
+                              onFocus={(e) => e.target.select()}
+                              className="w-full bg-white border border-slate-200 rounded-xl py-2 px-3 text-xs font-black text-slate-800 focus:ring-2 focus:ring-primary outline-none text-center shadow-sm transition-all"
+                           />
+                        </div>
+                     </div>
+
+                     {/* Footer Stats & Actions */}
+                     <div className="flex items-center justify-between mt-1 px-1">
+                        <div className="flex flex-col">
+                           <span className="text-[8px] font-black text-slate-400 uppercase leading-none mb-1">Taxed Amt</span>
+                           <span className="text-[11px] font-black text-slate-600 leading-none">Rs {priceWithTax.toLocaleString()}</span>
+                        </div>
+                        <button 
+                           onClick={() => setMatrixItem(item)}
+                           className="flex items-center gap-1.5 bg-slate-900 text-white px-3.5 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest active:scale-90 transition-all shadow-premium"
+                        >
+                           <FileText size={12} /> Matrix
+                        </button>
+                     </div>
+                  </div>
+                );
+             })}
           </div>
         </div>
       </div>
@@ -1529,7 +1688,7 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
     }
 
     // Get ALL entries for this product to calculate running weighted average from start
-    const allEntries = (window as any).getLedgerEntries()
+    const allEntries = getLedgerEntries()
       .filter((e: any) => e.productId === selectedProductId && e.accountId === '1300'); // Only Inventory Account
 
     const fromTime = new Date(fromDate).getTime();
