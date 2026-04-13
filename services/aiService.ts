@@ -1,7 +1,7 @@
 
 import { AIIntent } from './erpService';
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || '';
+const GROQ_API_KEY = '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';
 // Use proxy on localhost to avoid CORS issues
 const IS_LOCAL = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 const API_URL = IS_LOCAL ? '/api/groq' : `https://api.groq.com/openai/v1/chat/completions`;
