@@ -45,7 +45,7 @@ const KPICard = ({ title, amount, trendValue, onClick, icon: Icon, colorClass, b
       <div className="relative z-10 mt-auto">
         <p className="text-black dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
         <h3 className={`text-xl md:text-3xl font-heading font-extrabold tracking-tight group-hover:text-primary transition-colors truncate ${amount > 0 ? 'amount-positive' : amount < 0 ? 'amount-negative' : 'amount-zero'}`}>
-          PKR {amount > 1000000 ? (amount / 1000000).toFixed(1) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
+          PKR {amount.toLocaleString()}
         </h3>
         {subtitle && <p className="text-[9px] md:text-xs text-black/70 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}
       </div>
@@ -584,7 +584,7 @@ const SummaryPanel = ({ title, amount, color, onClick, label }: any) => (
       <div>
         <p className="text-slate-400 dark:text-slate-500 text-[9px] md:text-sm font-bold uppercase tracking-wider mb-0.5 md:mb-1">Total Outstanding</p>
         <div className={`text-xl md:text-4xl font-extrabold text-${color}-600 dark:text-${color}-400 tracking-tight truncate`}>
-          PKR {amount > 1000000 ? (amount / 1000000).toFixed(2) + 'M' : amount > 1000 ? (amount / 1000).toFixed(1) + 'k' : amount.toLocaleString()}
+          PKR {amount.toLocaleString()}
         </div>
       </div>
       <div className="mt-4 md:mt-6 pt-3 md:pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-500 dark:text-slate-400 font-medium text-[9px] md:text-sm group-hover:text-primary transition-colors">

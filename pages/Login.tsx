@@ -140,10 +140,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
            </form>
 
            <div className="mt-12 pt-8 border-t border-slate-100 text-center">
-              <div className="flex justify-between items-center text-[10px] text-slate-400 font-black uppercase tracking-widest mb-6 px-1">
-                <span className="flex items-center"><div className="w-2 h-2 rounded-full bg-primary/40 mr-2"></div> Node: 01-Hybrid</span>
-                <span>ID: {company.taxId || '882-X'}</span>
-              </div>
+
               <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em] mb-2">
                  Engineered by Pasha Series 4
               </p>
