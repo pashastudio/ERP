@@ -443,7 +443,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
               />
               {currentSelectionId && (
                 <div className="absolute right-0 -bottom-6 text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                  Current Balance: <span className={`${selectedBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>Rs. {selectedBalance.toLocaleString()}</span>
+                  Current Balance: <span className={`${selectedBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{selectedBalance.toLocaleString()}</span>
                 </div>
               )}
             </div>
@@ -453,7 +453,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Amount</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="text-slate-400 font-bold text-sm">Rs.</span>
+                    <span className="text-slate-400 font-bold text-sm"></span>
                   </div>
                    <input
                      type="number"
@@ -485,17 +485,17 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
             <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Cash In (Receipts)</span>
-            <div className="text-2xl font-extrabold text-emerald-600 mt-1 relative z-10 flex items-center gap-1"><span>Rs.</span> {totalReceipts.toLocaleString()}</div>
+            <div className="text-2xl font-extrabold text-emerald-600 mt-1 relative z-10 flex items-center gap-1"><span></span> {totalReceipts.toLocaleString()}</div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
             <div className="absolute right-0 top-0 w-24 h-24 bg-rose-50 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Cash Out (Payments)</span>
-            <div className="text-2xl font-extrabold text-rose-600 mt-1 relative z-10 flex items-center gap-1"><span>Rs.</span> {totalPayments.toLocaleString()}</div>
+            <div className="text-2xl font-extrabold text-rose-600 mt-1 relative z-10 flex items-center gap-1"><span></span> {totalPayments.toLocaleString()}</div>
           </div>
           <div className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden md:col-span-2 xl:col-span-1">
             <div className="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full -mr-8 -mt-8 blur-xl"></div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Net Cash Balance</span>
-            <div className={`text-2xl font-extrabold mt-1 relative z-10 flex items-center gap-1 ${currentBalance < 0 ? 'text-rose-300' : 'text-white'}`}><span>Rs.</span> {currentBalance.toLocaleString()}</div>
+            <div className={`text-2xl font-extrabold mt-1 relative z-10 flex items-center gap-1 ${currentBalance < 0 ? 'text-rose-300' : 'text-white'}`}><span></span> {currentBalance.toLocaleString()}</div>
           </div>
         </div>
 
@@ -774,7 +774,7 @@ const BankBookView = () => {
                 />
                 {bankForm.fromAccountId && (
                   <div className="absolute right-0 -bottom-5 text-[10px] font-bold text-slate-500 bg-white/80 backdrop-blur px-2 py-0.5 rounded-b-lg border-x border-b border-slate-200 shadow-sm z-0">
-                    Bal: <span className={`${fromBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>Rs. {fromBalance.toLocaleString()}</span>
+                    Bal: <span className={`${fromBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{fromBalance.toLocaleString()}</span>
                   </div>
                 )}
               </div>
@@ -798,7 +798,7 @@ const BankBookView = () => {
                 />
                 {bankForm.toAccountId && (
                   <div className="absolute right-0 -bottom-5 text-[10px] font-bold text-slate-500 bg-white/80 backdrop-blur px-2 py-0.5 rounded-b-lg border-x border-b border-slate-200 shadow-sm z-0">
-                    Bal: <span className={`${toBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>Rs. {toBalance.toLocaleString()}</span>
+                    Bal: <span className={`${toBalance < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{toBalance.toLocaleString()}</span>
                   </div>
                 )}
               </div>
@@ -809,7 +809,7 @@ const BankBookView = () => {
               <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Transfer Amount</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-blue-500">Rs.</span>
+                  <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-blue-500"></span>
                 </div>
                 <input
                   type="number"
@@ -885,7 +885,7 @@ const BankBookView = () => {
                 )}
               </select>
             </div>
-            <div className="text-4xl font-extrabold tracking-tight">Rs. {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+            <div className="text-4xl font-extrabold tracking-tight">{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
             <div className="mt-4 flex items-center space-x-2 bg-white/10 w-fit px-3 py-1.5 rounded-full text-xs text-blue-100 border border-white/10 backdrop-blur-sm">
               <Building2 size={12} />
               <span className="font-semibold">{selectedBank ? `${selectedBank.name} (${selectedBank.code})` : 'No Bank Selected'}</span>

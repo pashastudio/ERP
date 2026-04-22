@@ -651,10 +651,10 @@ const LedgerReconciliation = () => {
                                <th></th>
                                {/* Internal Cols */}
                                <th className="text-[10px] font-black text-primary/60 uppercase p-2 pl-4">Post Date</th>
-                               <th className="text-[10px] font-black text-primary/60 uppercase p-2 text-right">Value (PKR)</th>
+                               <th className="text-[10px] font-black text-primary/60 uppercase p-2 text-right">Value</th>
                                {/* External Cols */}
                                <th className="text-[10px] font-black text-emerald-600/60 uppercase p-2 pl-4 border-l border-slate-100">Post Date</th>
-                               <th className="text-[10px] font-black text-emerald-600/60 uppercase p-2 text-right">Value (PKR)</th>
+                               <th className="text-[10px] font-black text-emerald-600/60 uppercase p-2 text-right">Value</th>
                                {/* Notes */}
                                <th className="text-[10px] font-black text-slate-400 uppercase p-2 text-right">Confidence Reason</th>
                             </tr>

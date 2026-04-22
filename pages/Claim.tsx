@@ -508,7 +508,7 @@ const ClaimAccountForm = ({ editId, onCancel, onSuccess, setIsDirty }: { editId:
                         className={`w-full border border-slate-300 rounded-lg p-3 pl-8 font-mono font-bold text-slate-700 focus:ring-2 focus:ring-purple-500 outline-none ${isOpeningBalanceDisabled ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : ''}`}
                         placeholder="0"
                      />
-                     <span className={`absolute left-3 top-1/2 -translate-y-1/2 font-bold ${isOpeningBalanceDisabled ? 'text-slate-300' : 'text-slate-400'}`}>Rs.</span>
+                     <span className={`absolute left-3 top-1/2 -translate-y-1/2 font-bold ${isOpeningBalanceDisabled ? 'text-slate-300' : 'text-slate-400'}`}></span>
                   </div>
                </div>
             )}
@@ -1505,7 +1505,7 @@ const ClaimReport = () => {
                                     <td className="py-4 text-slate-800 font-bold group-hover:text-blue-700">{partnerName}</td>
                                     <td className="py-4 text-center text-slate-600 font-mono text-xs">{doc.claimType}</td>
                                     <td className="py-4 text-center text-slate-800 font-bold font-mono">{doc.items.length}</td>
-                                    {isReceived && <td className="py-4 text-right font-bold text-slate-900 font-mono">Rs. {docAmount.toLocaleString()}</td>}
+                                    {isReceived && <td className="py-4 text-right font-bold text-slate-900 font-mono">{docAmount.toLocaleString()}</td>}
                                     <td className="py-4 text-center">
                                        <span className={`text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wide border ${doc.status === 'Approved' || doc.status === 'Received'
                                           ? 'bg-emerald-100 text-emerald-700 border-emerald-200'

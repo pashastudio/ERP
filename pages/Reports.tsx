@@ -179,7 +179,7 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
           ];
           autoTable(doc, { 
               startY: 40, 
-              head: [['Account Name', 'Code', 'Amount (PKR)']], 
+              head: [['Account Name', 'Code', 'Amount']], 
               body: tableData,
               headStyles: { fillColor: [145, 70, 255] }
           });
@@ -201,7 +201,7 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
           ];
           autoTable(doc, { 
               startY: 40, 
-              head: [['Account Name', 'Code', 'Amount (PKR)']], 
+              head: [['Account Name', 'Code', 'Amount']], 
               body: tableData,
               headStyles: { fillColor: [40, 80, 200] }
           });
@@ -525,7 +525,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                            <LayoutDashboard size={14} className="text-blue-500" /> Accounts Receivable
                         </span>
                         <span className="font-mono font-black text-blue-700 dark:text-blue-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-blue-200/50 dark:border-blue-700/50">
-                           Rs. {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                           {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </span>
                      </div>
                      <div className="space-y-2 relative z-10">
@@ -551,7 +551,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-2xl md:text-3xl tabular-nums leading-none tracking-tight">
                         {displayTotalAssets.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                      </span>
-                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Calculated Total (PKR)</span>
+                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Calculated Total</span>
                   </div>
                </div>
             </div>
@@ -590,7 +590,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                               <LayoutDashboard size={14} className="text-rose-500" /> Accounts Payable
                            </span>
                            <span className="font-mono font-black text-rose-700 dark:text-rose-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-rose-200/50 dark:border-rose-700/50">
-                              Rs. {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                              {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                            </span>
                         </div>
                         <div className="space-y-2 relative z-10">
@@ -672,7 +672,7 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                      <span className="font-black text-amber-900 dark:text-amber-100 uppercase text-xs tracking-wider">Out of Balance Detected</span>
                   </div>
                   <span className="font-mono font-black text-amber-700 dark:text-amber-300 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-700">
-                     Rs. {difference.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                     {difference.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
                </div>
                <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium leading-relaxed mb-3">
@@ -788,7 +788,7 @@ const ProfitLossDesign = ({ incomeLines, cogsAmount, grossProfit, operatingExpen
             <div className="flex justify-between items-center">
                <span className="text-xl font-extrabold text-slate-900 dark:text-white uppercase tracking-widest">Net Profit / (Loss)</span>
                <span className={`font-mono text-2xl font-extrabold border-b-4 border-double border-slate-800 dark:border-white ${netProfit < 0 ? 'text-red-700 dark:text-red-400' : 'text-slate-900 dark:text-white'}`}>
-                  Rs. {netProfit.toLocaleString()}
+                  {netProfit.toLocaleString()}
                </span>
             </div>
          </div>

@@ -318,7 +318,7 @@ const PartnerForm = ({ type, editId, onCancel, onSuccess, setIsDirty }: any) => 
                         }`}
                      placeholder="0.00"
                   />
-                  <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-bold text-lg ${isOpeningBalanceDisabled ? 'text-slate-300' : 'text-blue-400'}`}>Rs.</span>
+                  <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-bold text-lg ${isOpeningBalanceDisabled ? 'text-slate-300' : 'text-blue-400'}`}></span>
                </div>
                <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
                   <Info size={14} className="text-blue-500" />
@@ -603,7 +603,7 @@ const CustomerMaster = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                                           <div>
                                              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Ledger Balance</div>
                                              <div className={`text-[13px] font-black ${bal > 0 ? 'text-red-600' : bal < 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
-                                                Rs. {Math.abs(bal).toLocaleString()} 
+                                                {Math.abs(bal).toLocaleString()} 
                                                 <span className="text-[9px] font-normal ml-1">{bal > 0 ? 'DEBIT' : bal < 0 ? 'CREDIT' : ''}</span>
                                              </div>
                                           </div>
@@ -982,7 +982,7 @@ const CustomerLedger = ({ type, initialPartnerId }: { type: 'SALES' | 'PURCHASE'
                               <tr className="bg-[#9146ff] !text-white text-base shadow-md">
                                  <td colSpan={3} className="py-5 px-6 font-bold text-right uppercase tracking-wider text-slate-300">Closing Balance</td>
                                  <td colSpan={3} className={`py-5 px-6 font-bold font-mono text-right text-xl ${runningBalance > 0 ? 'amount-positive' : runningBalance < 0 ? 'amount-negative' : 'amount-zero'}`}>
-                                    Rs. {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                    {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                  </td>
                               </tr>
                            </tfoot>
@@ -1186,7 +1186,7 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
                                              {inv.status}
                                           </span>
                                        </td>
-                                       <td className="py-4 text-right font-bold text-slate-900 font-mono">Rs. {inv.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                       <td className="py-4 text-right font-bold text-slate-900 font-mono">{inv.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     </tr>
                                  ))
                               )}
@@ -1197,7 +1197,7 @@ const DailySalesReport = ({ type }: { type: 'SALES' | 'PURCHASE' }) => {
                                  <td colSpan={3} className="py-4 px-6 text-right uppercase tracking-wide text-slate-500">Total Sales</td>
                                  <td className="py-4 px-6 text-center font-mono">{salesData.reduce((s, i) => s + i.totalQty, 0)} Units</td>
                                  <td></td>
-                                 <td className="py-4 px-6 text-right text-xl text-blue-700 font-mono">Rs. {salesData.reduce((s, i) => s + i.grandTotal, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                 <td className="py-4 px-6 text-right text-xl text-blue-700 font-mono">{salesData.reduce((s, i) => s + i.grandTotal, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                               </tr>
                            </tfoot>
                         </table>
@@ -1463,7 +1463,7 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
                               
                               <td className="px-6 py-4 text-sm font-bold text-slate-900 text-right">
                                  <div className="flex flex-col items-end">
-                                    <span className="text-sm md:text-base">Rs. {inv.grandTotal.toLocaleString()}</span>
+                                    <span className="text-sm md:text-base">{inv.grandTotal.toLocaleString()}</span>
                                     <span className={`md:hidden mt-0.5 px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wide 
                                        ${inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
                                           inv.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
@@ -1790,7 +1790,7 @@ const MobileInvoiceItemCard = ({
                onChange={e => onUpdate(index, field, e.target.value)}
                onFocus={(e) => e.target.select()}
             />
-            {field === 'rate' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 font-bold text-xs pointer-events-none">Rs.</span>}
+            {field === 'rate' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 font-bold text-xs pointer-events-none"></span>}
          </div>
       </div>
    );
@@ -1818,7 +1818,7 @@ const MobileInvoiceItemCard = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                      <span className={`text-[9px] font-bold uppercase tracking-widest ${isExpanded ? 'text-slate-500' : 'text-slate-400'}`}>Total</span>
-                     <span className={`text-sm font-black ${isExpanded ? 'text-primary' : 'text-blue-600'}`}>Rs. {(item.grossAmount || 0).toLocaleString()}</span>
+                     <span className={`text-sm font-black ${isExpanded ? 'text-primary' : 'text-blue-600'}`}>{(item.grossAmount || 0).toLocaleString()}</span>
                   </div>
                </div>
             </div>
@@ -1884,7 +1884,7 @@ const MobileInvoiceItemCard = ({
                   <div className="space-y-4 relative z-10">
                      <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                         <span>Pre-Valuation Gross</span>
-                        <span className="font-mono text-slate-400">PKR {((item.quantity || 0) * (item.rate || 0)).toLocaleString()}</span>
+                        <span className="font-mono text-slate-400">{((item.quantity || 0) * (item.rate || 0)).toLocaleString()}</span>
                      </div>
                      <div className="flex justify-between items-end pt-2 border-t border-slate-800">
                         <div className="flex flex-col">
@@ -1892,7 +1892,7 @@ const MobileInvoiceItemCard = ({
                            <span className="text-[8px] font-bold text-slate-500 italic mt-0.5">Weighted Final Calculation</span>
                         </div>
                         <div className="text-right">
-                           <span className="text-[9px] font-black text-slate-500 mr-1.5 opacity-50">PKR</span>
+                           <span className="text-[9px] font-black text-slate-500 mr-1.5 opacity-50"></span>
                            <span className="text-3xl font-black text-white font-mono tracking-tighter leading-none">
                               {(item.grossAmount || 0).toLocaleString()}
                            </span>
@@ -2501,7 +2501,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                           {isSales && <span className="text-[9px] font-bold text-blue-500">Auto-calculated</span>}
                                        </div>
                                        <div className="h-[52px] bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-100 dark:border-slate-800 rounded-xl flex items-center relative overflow-hidden w-full focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-400/20 transition-all">
-                                          <span className="absolute left-4 text-xs font-bold text-slate-400">Rs.</span>
+                                          <span className="absolute left-4 text-xs font-bold text-slate-400"></span>
                                           <input
                                              disabled={readOnly}
                                              type="number"
@@ -2519,7 +2519,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 flex justify-between items-center px-2">
                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">Line Total</span>
                                  <span className="text-[18px] font-black text-slate-800 dark:text-white flex items-center">
-                                    <span className="text-[10px] text-slate-400 mr-1.5">PKR</span>
+                                    <span className="text-[10px] text-slate-400 mr-1.5"></span>
                                     {(row.grossAmount || 0).toLocaleString()}
                                  </span>
                               </div>
@@ -2681,7 +2681,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                   </div>
                   <div className="pt-4 border-t border-purple-200/60 mt-2 flex justify-between items-center">
                      <span className="text-[16px] font-black text-slate-900 uppercase">Grand Total</span>
-                     <span className="text-[28px] font-black text-[#9146ff] drop-shadow-sm">Rs. {(totalAmount || 0).toLocaleString()}</span>
+                     <span className="text-[28px] font-black text-[#9146ff] drop-shadow-sm">{(totalAmount || 0).toLocaleString()}</span>
                   </div>
                </div>
                <div className="flex gap-2 no-print pt-6">
@@ -2731,7 +2731,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                    </div>
                    <div className="mt-4 pt-2 flex justify-between items-end">
                       <span className="text-xs font-black text-slate-500 uppercase">Grand Total</span>
-                      <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums leading-none">Rs. {totalAmount.toLocaleString()}</span>
+                      <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums leading-none">{totalAmount.toLocaleString()}</span>
                    </div>
                    <div className="flex gap-2 pt-6 mt-4 border-t border-slate-100 dark:border-neutral-700">
                       <button onClick={onCancel} className="w-10 h-10 flex items-center justify-center bg-slate-100 dark:bg-neutral-700 rounded-full hover:bg-slate-200 dark:hover:bg-neutral-600 text-slate-600 dark:text-slate-200 transition-all">

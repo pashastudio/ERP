@@ -369,7 +369,7 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Opening Amount</label>
                      <div className="relative group">
                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                         <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-primary">Rs.</span>
+                         <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-primary"></span>
                        </div>
                        <input
                          type="number"
@@ -473,7 +473,7 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                      <label className="block text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Transaction Total</label>
                      <div className="relative group">
                        <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-                         <span className="text-slate-400 font-bold text-2xl transition-colors group-focus-within:text-primary">Rs.</span>
+                         <span className="text-slate-400 font-bold text-2xl transition-colors group-focus-within:text-primary"></span>
                        </div>
                        <input
                          type="number"

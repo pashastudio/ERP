@@ -428,7 +428,7 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
                   </div>
                   <span className="text-[9px] font-black text-indigo-600 uppercase tracking-widest">Cost Value</span>
                 </div>
-                <div className="text-xl font-black text-slate-800">Rs. {totalCostValue.toLocaleString()}</div>
+                <div className="text-xl font-black text-slate-800">{totalCostValue.toLocaleString()}</div>
               </div>
 
               <div className="bg-[#9146ff]/5 p-4 rounded-2xl border border-[#9146ff]/10 shadow-sm">
@@ -438,7 +438,7 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
                   </div>
                   <span className="text-[9px] font-black text-[#9146ff] uppercase tracking-widest">Sales Value</span>
                 </div>
-                <div className="text-xl font-black text-slate-800">Rs. {totalSalesValue.toLocaleString()}</div>
+                <div className="text-xl font-black text-slate-800">{totalSalesValue.toLocaleString()}</div>
               </div>
             </div>
           </div>
@@ -498,11 +498,11 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
                    <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-50 pt-3">
                       <div>
                          <span className="block text-[8px] font-black text-slate-400 uppercase tracking-tighter mb-0.5">Asset Value (Cost)</span>
-                         <span className="text-xs font-black text-slate-700 font-mono">Rs. {(item.stockQuantity * item.purchasePrice).toLocaleString()}</span>
+                         <span className="text-xs font-black text-slate-700 font-mono">{(item.stockQuantity * item.purchasePrice).toLocaleString()}</span>
                       </div>
                       <div className="text-right border-l border-slate-100 pl-3">
                          <span className="block text-[8px] font-black text-[#9146ff] uppercase tracking-tighter mb-0.5">Retail Potential</span>
-                         <span className="text-xs font-black text-[#9146ff] font-mono">Rs. {(item.stockQuantity * item.salesPrice).toLocaleString()}</span>
+                         <span className="text-xs font-black text-[#9146ff] font-mono">{(item.stockQuantity * item.salesPrice).toLocaleString()}</span>
                       </div>
                    </div>
                 </div>
@@ -520,7 +520,7 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
                    </div>
                    <div className="text-right">
                       <div className="text-[8px] md:text-[10px] font-black text-primary uppercase">Valuation (Cost)</div>
-                      <div className="text-sm md:text-xl font-black text-primary">Rs. {totalCostValue.toLocaleString()}</div>
+                      <div className="text-sm md:text-xl font-black text-primary">{totalCostValue.toLocaleString()}</div>
                    </div>
                 </div>
              </div>
@@ -884,11 +884,11 @@ const InventoryList = ({
                   <div className="flex items-center gap-3 mt-1">
                      <div className="flex flex-col">
                        <span className="text-[6px] font-black text-slate-400 uppercase leading-none">Cost</span>
-                       <span className="text-[10px] font-bold text-slate-600">Rs {p.purchasePrice.toLocaleString()}</span>
+                       <span className="text-[10px] font-bold text-slate-600">{p.purchasePrice.toLocaleString()}</span>
                      </div>
                      <div className="flex flex-col">
                        <span className="text-[6px] font-black text-[#9146ff] uppercase leading-none">Retail</span>
-                       <span className="text-[10px] font-black text-[#9146ff]">Rs {p.salesPrice.toLocaleString()}</span>
+                       <span className="text-[10px] font-black text-[#9146ff]">{p.salesPrice.toLocaleString()}</span>
                      </div>
                   </div>
                 </div>
@@ -1127,7 +1127,7 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                   <div className="group">
                     <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Sale Price *</label>
                     <div className="currency-input-container">
-                      <span className="currency-symbol">Rs.</span>
+                      <span className="currency-symbol"></span>
                       <input
                         type="number"
                         min="0"
@@ -1141,7 +1141,7 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                   <div className="group">
                     <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Purch. Price *</label>
                     <div className="currency-input-container">
-                      <span className="currency-symbol">Rs.</span>
+                      <span className="currency-symbol"></span>
                       <input
                         type="number"
                         min="0"
@@ -1199,7 +1199,7 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                 <div className="group">
                   <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 tracking-tightest">Min Fix Price (Optional)</label>
                   <div className="currency-input-container">
-                    <span className="currency-symbol">Rs.</span>
+                    <span className="currency-symbol"></span>
                     <input
                       type="number"
                       min="0"
@@ -1230,7 +1230,7 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                 <div className="group">
                     <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 tracking-tightest">Retail Price (Market Base)</label>
                     <div className="currency-input-container">
-                      <span className="currency-symbol">Rs.</span>
+                      <span className="currency-symbol"></span>
                       <input
                         type="number"
                         min="0"
@@ -1434,7 +1434,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                 <tr>
                    <th className="w-16 px-2 text-center text-[9px]">SKU</th>
                    <th className="w-48 px-2 text-[9px]">Item</th>
-                   <th className="text-right w-24 px-2 text-[9px] bg-slate-50/10">Base (PKR)</th>
+                   <th className="text-right w-24 px-2 text-[9px] bg-slate-50/10">Base</th>
                    <th className="text-center w-16 px-2 text-[9px]">GST %</th>
                    <th className="text-right w-24 px-2 text-[9px] bg-slate-50/10 border-r border-slate-100">Taxed</th>
                    <th className="text-right w-24 px-2 text-[9px] bg-primary/5 border-l-2 border-primary/20 text-primary">Terminal</th>
@@ -1512,7 +1512,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                         </div>
                         <div className="flex flex-col items-end shrink-0">
                            <div className="text-[8px] font-black text-primary uppercase tracking-widest mb-1">Terminal</div>
-                           <div className="text-base font-black text-primary leading-none">Rs {final.toLocaleString()}</div>
+                           <div className="text-base font-black text-primary leading-none">{final.toLocaleString()}</div>
                         </div>
                      </div>
 
@@ -1521,7 +1521,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                         <div className="bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
                            <label className="text-[8px] font-black text-slate-400 uppercase block mb-1 px-1">Base Price</label>
                            <div className="relative">
-                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-slate-400">Rs</span>
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-slate-400"></span>
                               <input
                                  type="number"
                                  value={item.retailPrice}
@@ -1547,7 +1547,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                      <div className="flex items-center justify-between mt-1 px-1">
                         <div className="flex flex-col">
                            <span className="text-[8px] font-black text-slate-400 uppercase leading-none mb-1">Taxed Amt</span>
-                           <span className="text-[11px] font-black text-slate-600 leading-none">Rs {priceWithTax.toLocaleString()}</span>
+                           <span className="text-[11px] font-black text-slate-600 leading-none">{priceWithTax.toLocaleString()}</span>
                         </div>
                         <button 
                            onClick={() => setMatrixItem(item)}
@@ -1580,7 +1580,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                    <div className="flex flex-wrap gap-8 text-xs font-black uppercase tracking-widest text-slate-400 mt-4">
                      <div className="flex flex-col gap-1">
                        <span className="text-[9px] opacity-60">Base Retail</span>
-                       <span className="text-slate-800 font-mono">PKR {matrixItem.retailPrice?.toLocaleString()}</span>
+                       <span className="text-slate-800 font-mono">{matrixItem.retailPrice?.toLocaleString()}</span>
                      </div>
                      <div className="flex flex-col gap-1 border-l border-slate-200 pl-8">
                        <span className="text-[9px] opacity-60">Tax Config</span>
@@ -1588,7 +1588,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
                      </div>
                      <div className="flex flex-col gap-1 border-l border-slate-200 pl-8">
                        <span className="text-[9px] opacity-60">Taxed Base</span>
-                       <span className="text-primary font-mono text-base">PKR {calculatePriceWithTax(matrixItem).toFixed(2)}</span>
+                       <span className="text-primary font-mono text-base">{calculatePriceWithTax(matrixItem).toFixed(2)}</span>
                      </div>
                    </div>
                 </div>
@@ -1876,7 +1876,7 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                   </div>
                   <div className="bg-white p-3 md:p-5 rounded-2xl md:rounded-3xl border border-slate-100 shadow-sm flex flex-col border-l-4 border-l-primary">
                     <span className="text-[8px] md:text-[9px] font-black text-primary uppercase tracking-widest mb-1.5 md:2">Opening Value</span>
-                    <span className="text-base md:text-2xl font-black text-slate-800 font-mono">Rs. {openingValue.toLocaleString()}</span>
+                    <span className="text-base md:text-2xl font-black text-slate-800 font-mono">{openingValue.toLocaleString()}</span>
                     <span className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-wider">@ {openingRate.toFixed(1)} Avg</span>
                   </div>
                   <div className="bg-slate-50 p-3 md:p-5 rounded-2xl md:rounded-3xl flex flex-col border border-slate-200">
@@ -1987,7 +1987,7 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                       {(ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balQty : openingQty).toLocaleString()}
                     </td>
                     <td className="py-4 md:py-8 px-2 md:px-8 text-right font-black font-mono md:text-3xl bg-slate-800 text-white">
-                      <span className="text-[7px] md:text-xs font-black text-slate-500 mr-1 md:mr-2">PKR</span>
+                      <span className="text-[7px] md:text-xs font-black text-slate-500 mr-1 md:mr-2"></span>
                       {(ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balVal : openingValue).toLocaleString()}
                     </td>
                   </tr>
