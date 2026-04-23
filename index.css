@@ -1,11 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
   
   /* Brand Colors */
   --primary: #9146ff;
@@ -56,7 +59,10 @@ body {
   background-color: #f1f5f9; /* Slate 100 */
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
 }
 
 /* GLOBAL DARK MODE OVERRIDES */
@@ -189,7 +195,8 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
+  font-weight: 800;
 }
 
 /* Premium Scrollbar */
@@ -617,8 +624,10 @@ button.bg-rose-600 * {
   transition: var(--transition);
   outline: none;
   font-size: 16px;
-  line-height: 1.5; /* Ensure consistent vertical centering */
-  font-variant-numeric: tabular-nums; /* Prevent digit flickering/shifting */
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .currency-input-container {
@@ -674,10 +683,10 @@ button.bg-rose-600 * {
   padding: 0.875rem 1.5rem;
   background-color: var(--bg-app);
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
   text-align: left;
 }
 
