@@ -3515,6 +3515,7 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
                 } else if (b.partner_type === 'CLAIM' || b.claim_account_type === 'RECEIVABLE') {
                     claimReceivables.push({ accountId: 'ar_claim', accountName: 'Claim Receivables', amount: net });
                     totalClaimReceivable += net;
+                    totalAssets += net;
                 } else {
                     assets.push({ accountId: 'ar_other', accountName: 'Other Receivables', amount: net });
                     totalAssets += net;
@@ -3536,6 +3537,7 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
                 } else if (b.partner_type === 'CLAIM' || b.claim_account_type === 'PAYABLE') {
                     claimPayables.push({ accountId: 'ap_claim', accountName: 'Claim Payables', amount: effectiveLiab });
                     totalClaimPayable += effectiveLiab;
+                    totalLiabilities += effectiveLiab;
                 } else {
                     liabilities.push({ accountId: 'ap_other', accountName: 'Other Payables', amount: effectiveLiab });
                     totalLiabilities += effectiveLiab;
