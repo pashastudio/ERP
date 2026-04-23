@@ -1045,6 +1045,57 @@ export const updateCustomerClaim = async (id: string, updatedData: Partial<Custo
   return updatedClaim;
 };
 
+export const deleteCustomerClaim = async (id: string) => {
+  const index = claims.findIndex(c => c.id === id);
+  if (index === -1) throw new Error("Claim not found");
+  const claim = claims[index];
+
+  const db = getDB();
+  const tx = db.transaction(['customer_claims', 'ledger_entries', 'products'], 'readwrite');
+  
+  const ledgerStore = tx.objectStore('ledger_entries');
+  const productStore = tx.objectStore('products');
+
+  // 1. Revert Stock (if Battery)
+  if (claim.claimType === 'Battery') {
+    claim.items.forEach(item => {
+      if (item.itemId && item.issueQty > 0) {
+        const product = products.find(p => p.id === item.itemId);
+        if (product) {
+          product.stockQuantity += item.issueQty;
+          productStore.put(product);
+        }
+      }
+    });
+  }
+
+  // 2. Remove Ledger Entries
+  const idx = ledgerStore.index('voucher_id');
+  idx.openCursor(IDBKeyRange.only(id)).onsuccess = (e) => {
+    const cursor = (e.target as IDBRequest).result as IDBCursor;
+    if (cursor) {
+      cursor.delete();
+      cursor.continue();
+    }
+  };
+
+  tx.objectStore('customer_claims').delete(id);
+
+  await new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+
+  claims.splice(index, 1);
+  for (let i = ledgerEntries.length - 1; i >= 0; i--) {
+    if (ledgerEntries[i].transactionId === id) {
+      ledgerEntries.splice(i, 1);
+    }
+  }
+  await logAuditAction('DELETE', 'CLAIM', `Deleted Customer Claim #${claim.transactionNo}`, id);
+  notifyDataChanged();
+};
+
 // --- COMPANY CLAIM CRUD ---
 export const getCompanyClaims = () => companyClaims;
 export const getCompanyClaimById = (id: string) => companyClaims.find(c => c.id === id);
@@ -1254,6 +1305,59 @@ export const updateCompanyClaim = async (id: string, updatedData: Partial<Compan
   notifyDataChanged();
 
   return updatedClaim;
+};
+
+export const deleteCompanyClaim = async (id: string) => {
+  const index = companyClaims.findIndex(c => c.id === id);
+  if (index === -1) throw new Error("Company Claim not found");
+  const claim = companyClaims[index];
+
+  const db = getDB();
+  const tx = db.transaction(['company_claims', 'ledger_entries', 'products'], 'readwrite');
+  
+  const ledgerStore = tx.objectStore('ledger_entries');
+  const productStore = tx.objectStore('products');
+
+  // 1. Revert Stock (if Battery)
+  if (claim.claimType === 'Battery') {
+    claim.items.forEach(item => {
+      if (item.itemId && item.submitQty > 0) {
+        const product = products.find(p => p.id === item.itemId);
+        if (product) {
+          product.stockQuantity += item.submitQty;
+          product.updatedAt = new Date().toISOString();
+          product.isSynced = false;
+          productStore.put(product);
+        }
+      }
+    });
+  }
+
+  // 2. Remove Ledger Entries
+  const idx = ledgerStore.index('voucher_id');
+  idx.openCursor(IDBKeyRange.only(id)).onsuccess = (e) => {
+    const cursor = (e.target as IDBRequest).result as IDBCursor;
+    if (cursor) {
+      cursor.delete();
+      cursor.continue();
+    }
+  };
+
+  tx.objectStore('company_claims').delete(id);
+
+  await new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+
+  companyClaims.splice(index, 1);
+  for (let i = ledgerEntries.length - 1; i >= 0; i--) {
+    if (ledgerEntries[i].transactionId === id) {
+      ledgerEntries.splice(i, 1);
+    }
+  }
+  await logAuditAction('DELETE', 'CLAIM', `Deleted Company Claim #${claim.transactionNo}`, id);
+  notifyDataChanged();
 };
 
 // --- COMPANY RECEIVED CRUD (NEW) ---
@@ -1537,6 +1641,57 @@ export const updateCompanyReceived = async (id: string, updatedData: Partial<Com
   notifyDataChanged();
 
   return updatedRecord;
+};
+
+export const deleteCompanyReceived = async (id: string) => {
+  const index = companyReceived.findIndex(c => c.id === id);
+  if (index === -1) throw new Error("Received record not found");
+  const record = companyReceived[index];
+
+  const db = getDB();
+  const tx = db.transaction(['company_received', 'ledger_entries', 'products'], 'readwrite');
+  
+  const ledgerStore = tx.objectStore('ledger_entries');
+  const productStore = tx.objectStore('products');
+
+  // 1. Revert Stock (if Battery)
+  if (record.claimType === 'Battery') {
+    record.items.forEach(item => {
+      if (item.itemId && item.receivedQty > 0) {
+        const product = products.find(p => p.id === item.itemId);
+        if (product) {
+          product.stockQuantity -= item.receivedQty; // Subtract what was received
+          productStore.put(product);
+        }
+      }
+    });
+  }
+
+  // 2. Remove Ledger Entries
+  const idx = ledgerStore.index('voucher_id');
+  idx.openCursor(IDBKeyRange.only(id)).onsuccess = (e) => {
+    const cursor = (e.target as IDBRequest).result as IDBCursor;
+    if (cursor) {
+      cursor.delete();
+      cursor.continue();
+    }
+  };
+
+  tx.objectStore('company_received').delete(id);
+
+  await new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+
+  companyReceived.splice(index, 1);
+  for (let i = ledgerEntries.length - 1; i >= 0; i--) {
+    if (ledgerEntries[i].transactionId === id) {
+      ledgerEntries.splice(i, 1);
+    }
+  }
+  await logAuditAction('DELETE', 'CLAIM', `Deleted Company Received #${record.transactionNo}`, id);
+  notifyDataChanged();
 };
 
 // NEW HELPER: Get Partner Balance

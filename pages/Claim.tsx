@@ -7,9 +7,9 @@ import {
 } from 'lucide-react';
 import {
    getPartners, getProducts, getCustomerClaims,
-   createCustomerClaim, updateCustomerClaim,
+   createCustomerClaim, updateCustomerClaim, deleteCustomerClaim,
    getCompanyProfile,
-   getCompanyReceived, createCompanyReceived, updateCompanyReceived,
+   getCompanyReceived, createCompanyReceived, updateCompanyReceived, deleteCompanyReceived,
    createPartner, updatePartner, getPartnerBalance, getEntityLedger, deletePartner,
    getSessionUser
 } from '../services/erpService';
@@ -518,11 +518,30 @@ const CustomerClaimList = ({ claims, onCreate, onEdit }: { claims: CustomerClaim
                                     {claim.status}
                                  </span>
                               </td>
-                              <td className="text-right">
-                                 <button className="text-slate-400 hover:text-primary p-2 rounded-lg hover:bg-primary/10 transition-all">
-                                    <FileText size={16} />
-                                 </button>
-                              </td>
+                               <td className="text-right">
+                                  <div className="flex justify-end space-x-1">
+                                     <button className="text-slate-400 hover:text-primary p-2 rounded-lg hover:bg-primary/10 transition-all" title="View/Edit">
+                                        <FileText size={16} />
+                                     </button>
+                                     <button 
+                                        onClick={(e) => {
+                                           e.stopPropagation();
+                                           if (window.confirm('Are you sure you want to delete this claim? This will also revert stock and ledger entries.')) {
+                                              deleteCustomerClaim(claim.id).then(() => {
+                                                 showNotification('Claim Deleted Successfully', 'SUCCESS');
+                                                 // Trigger a refresh (since this is in the list component)
+                                                 // Usually done by parent, but here we can just reload data if needed
+                                                 window.location.reload(); 
+                                              });
+                                           }
+                                        }}
+                                        className="text-slate-300 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-all"
+                                        title="Delete Claim"
+                                     >
+                                        <Trash2 size={16} />
+                                     </button>
+                                  </div>
+                               </td>
                            </tr>
                         ))}
                      </tbody>
@@ -966,7 +985,25 @@ const CompanyReceivedList = ({ records, onCreate, onEdit }: { records: CompanyRe
                            <td className="px-6 py-4 text-slate-600">{rec.claimType}</td>
                            <td className="px-6 py-4 text-center font-bold text-slate-700">{rec.items.length}</td>
                            <td className="px-6 py-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border bg-slate-100 text-slate-600 border-slate-200`}>{rec.status}</span></td>
-                           <td className="px-6 py-4 text-right"><button className="text-slate-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-all"><Edit2 size={16} /></button></td>
+                           <td className="px-6 py-4 text-right">
+                              <div className="flex justify-end space-x-1">
+                                 <button className="text-slate-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-all"><Edit2 size={16} /></button>
+                                 <button 
+                                    onClick={(e) => {
+                                       e.stopPropagation();
+                                       if (window.confirm('Are you sure you want to delete this received record? Stock will be reverted.')) {
+                                          deleteCompanyReceived(rec.id).then(() => {
+                                             showNotification('Record Deleted Successfully', 'SUCCESS');
+                                             window.location.reload();
+                                          });
+                                       }
+                                    }}
+                                    className="text-slate-300 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-all"
+                                 >
+                                    <Trash2 size={16} />
+                                 </button>
+                              </div>
+                           </td>
                         </tr>
                      ))}
                   </tbody>
