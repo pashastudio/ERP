@@ -579,32 +579,21 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                      </div>
                   </div>
 
-                  {/* Claim Receivables - Highlighted Card */}
-                  <div className="animate-in fade-in slide-in-from-left-2 duration-1000 mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/10 p-5 rounded-2xl border border-blue-100 dark:border-blue-800/30 print:bg-transparent print:border-none print:p-0 shadow-sm relative overflow-hidden group">
-                     {/* Decorative background element */}
-                     <div className="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-colors"></div>
-
-                     <div className="flex flex-col sm:flex-row sm:items-end justify-between py-1 mb-4 relative z-10 gap-2">
-                        <span className="font-black text-blue-900 dark:text-blue-300 uppercase text-xs tracking-widest flex items-center gap-2">
-                           <LayoutDashboard size={14} className="text-blue-500" /> Accounts Receivable
-                        </span>
-                        <span className="font-mono font-black text-blue-700 dark:text-blue-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-blue-200/50 dark:border-blue-700/50">
-                           {data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                        </span>
+                  {/* Claim Receivables - Standardized */}
+                  {data.claimReceivables && data.claimReceivables.length > 0 && (
+                     <div className="animate-in fade-in slide-in-from-left-2 duration-700">
+                        <SectionHeader title="Accounts Receivable (Claims)" type="claim" />
+                        <div className="space-y-1">
+                           {data.claimReceivables.map((item: any, i: number) => (
+                              <RowItem key={i} name={item.accountName} amount={item.amount} />
+                           ))}
+                           <div className="pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">
+                              <span>Total Receivables</span>
+                              <span className="font-mono">{data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                           </div>
+                        </div>
                      </div>
-                     <div className="space-y-2 relative z-10">
-                        {data.claimReceivables && data.claimReceivables.length > 0 ? (
-                           data.claimReceivables.map((item: any, i: number) => (
-                              <div key={i} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg">
-                                 <span className="font-semibold truncate pr-4">{item.accountName}</span>
-                                 <span className="font-mono font-bold">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                              </div>
-                           ))
-                        ) : (
-                           <div className="text-[11px] text-slate-400 font-medium italic bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg text-center">No active receivables</div>
-                        )}
-                     </div>
-                  </div>
+                  )}
                </div>
 
                {/* ASSET TOTAL CHUNK */}
@@ -645,31 +634,21 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                         </div>
                      </div>
 
-                     {/* Claim Payables Highlight */}
-                     <div className="bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-900/20 dark:to-orange-900/10 p-5 rounded-2xl border border-rose-100 dark:border-rose-800/30 print:bg-transparent print:border-none print:p-0 shadow-sm relative overflow-hidden">
-                        <div className="absolute -left-6 -bottom-6 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl"></div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-end justify-between py-1 mb-4 relative z-10 gap-2">
-                           <span className="font-black text-rose-900 dark:text-rose-300 uppercase text-xs tracking-widest flex items-center gap-2">
-                              <LayoutDashboard size={14} className="text-rose-500" /> Accounts Payable
-                           </span>
-                           <span className="font-mono font-black text-rose-700 dark:text-rose-100 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-rose-200/50 dark:border-blue-700/50">
-                              {data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                           </span>
+                     {/* Claim Payables Standardized */}
+                     {data.claimPayables && data.claimPayables.length > 0 && (
+                        <div>
+                           <SectionHeader title="Accounts Payable (Claims)" type="claim" />
+                           <div className="space-y-1">
+                              {data.claimPayables.map((item: any, i: number) => (
+                                 <RowItem key={i} name={item.accountName} amount={item.amount} />
+                              ))}
+                              <div className="pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest">
+                                 <span>Total Payables</span>
+                                 <span className="font-mono">{data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                              </div>
+                           </div>
                         </div>
-                        <div className="space-y-2 relative z-10">
-                           {data.claimPayables && data.claimPayables.length > 0 ? (
-                              data.claimPayables.map((item: any, i: number) => (
-                                 <div key={i} className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg">
-                                    <span className="font-semibold truncate pr-4">{item.accountName}</span>
-                                    <span className="font-mono font-bold">{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                 </div>
-                              ))
-                           ) : (
-                              <div className="text-[11px] text-slate-400 font-medium italic bg-white/50 dark:bg-slate-900/50 px-3 py-2 rounded-lg text-center">No active payables</div>
-                           )}
-                        </div>
-                     </div>
+                     )}
                   </div>
 
                   <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
