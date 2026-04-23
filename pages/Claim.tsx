@@ -50,36 +50,6 @@ const Claim = ({ activeTab, setIsDirty }: { activeTab?: 'ACCOUNTS' | 'CUSTOMER' 
 // SHARED UI COMPONENTS
 // ==========================================
 
-               placeholder={placeholder || "Select Partner..."}
-               value={isOpen ? searchTerm : (selectedPartner?.name || '')}
-               onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
-               onClick={handleOpen}
-               onFocus={handleOpen}
-               readOnly={disabled}
-            />
-            {!isOpen && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
-         </div>
-         {isOpen && createPortal(
-            <div ref={dropdownRef} className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}>
-               {filtered.length > 0 ? filtered.map(p => (
-                  <div
-                     key={p.id}
-                     className={`px-3 py-2 text-sm cursor-pointer flex flex-col border-b border-slate-50 last:border-0 transition-colors ${selectedPartner?.id === p.id ? 'bg-blue-50' : 'hover:bg-slate-50'}`}
-                     onMouseDown={(e) => { e.preventDefault(); onChange(p.id); setIsOpen(false); setSearchTerm(p.name); }}
-                  >
-                     <div className="flex justify-between items-center">
-                        <span className={`font-bold ${selectedPartner?.id === p.id ? 'text-blue-700' : 'text-slate-700'}`}>{p.name}</span>
-                        {selectedPartner?.id === p.id && <CheckCircle2 size={14} className="text-blue-600" />}
-                     </div>
-                     <span className="text-[10px] text-slate-400 font-mono">{p.city} {p.phone ? `• ${p.phone}` : ''}</span>
-                  </div>
-               )) : <div className="p-3 text-xs text-slate-400 text-center italic">No partners found</div>}
-            </div>, document.body
-         )}
-      </div>
-   );
-};
-
 // ==========================================
 // 0️⃣ CLAIM ACCOUNT MANAGER
 // ==========================================
