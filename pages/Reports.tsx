@@ -20,7 +20,8 @@ import {
    Database,
    Download,
    ArrowLeft,
-   LayoutDashboard
+   LayoutDashboard,
+   Filter
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';

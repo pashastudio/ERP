@@ -9,7 +9,11 @@ import { ItemSearchSelect, GenericSearchSelect } from '../components/SearchableS
 import { Product, Brand, StockMovement } from '../types';
 import { read, utils, writeFile } from 'xlsx';
 import { useNotification } from '../contexts/NotificationContext';
-import { Plus, ArrowLeft, Trash2, Search, Printer, FileText, ChevronDown, ChevronUp } from 'lucide-react';
+import { 
+  Plus, ArrowLeft, Trash2, Search, Printer, FileText, ChevronDown, ChevronUp, Filter, 
+  Package, Database, Calculator, ShoppingCart, AlertTriangle, Download, Upload, 
+  Edit2, Save, Tag, Layers, X 
+} from 'lucide-react';
 
 const Inventory = ({ initialTab, initialFilter, initialEntityId, setIsDirty }: { initialTab?: 'LIST' | 'REPORT' | 'BRANDS' | 'LEDGER', initialFilter?: string, initialEntityId?: string, setIsDirty: (d: boolean) => void }) => {
   const { showNotification } = useNotification();
