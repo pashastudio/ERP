@@ -6,9 +6,9 @@ import { useNotification } from '../contexts/NotificationContext';
 
 const SyncSettings = () => {
   const [config, setConfig] = useState({
-    apiUrl: 'http://localhost:3000/api',
-    branchId: '',
-    apiKey: ''
+    supabaseUrl: '',
+    supabaseAnonKey: '',
+    branchId: ''
   });
   const [status, setStatus] = useState(getSyncStatus());
   const [isBackingUp, setIsBackingUp] = useState(false);
@@ -26,7 +26,8 @@ const SyncSettings = () => {
 
   const handleSave = () => {
     saveSyncConfig(config);
-    showNotification('Sync settings saved', 'SUCCESS');
+    showNotification('Cloud settings updated. Reconnecting...', 'SUCCESS');
+    setTimeout(() => window.location.reload(), 1000); 
   };
 
   const handleSyncNow = async () => {
@@ -104,37 +105,37 @@ const SyncSettings = () => {
         {/* Configuration Card */}
         <div className="erp-card rounded-[2rem] p-8 shadow-premium lg:col-span-1 border border-slate-100 flex flex-col">
            <h3 className="font-black text-slate-800 mb-8 flex items-center uppercase tracking-widest text-[10px]">
-             <Shield size={18} className="mr-3 text-primary" /> Server Configuration
+             <Shield size={18} className="mr-3 text-primary" /> Cloud Engine Setup
            </h3>
            <div className="space-y-6 flex-1">
              <div className="space-y-2">
-               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Central API Endpoint</label>
+               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Supabase Project URL</label>
                <input 
                  type="text" 
-                 value={config.apiUrl}
-                 onChange={e => setConfig({...config, apiUrl: e.target.value})}
+                 value={config.supabaseUrl}
+                 onChange={e => setConfig({...config, supabaseUrl: e.target.value})}
                  className="erp-input p-3.5 text-sm font-bold shadow-sm"
-                 placeholder="https://cloud.erp-system.com/api"
+                 placeholder="https://xyz.supabase.co"
                />
              </div>
              <div className="space-y-2">
-               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Primary Node / Branch ID</label>
+               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Project Anon Key (API Key)</label>
+               <input 
+                 type="password" 
+                 value={config.supabaseAnonKey}
+                 onChange={e => setConfig({...config, supabaseAnonKey: e.target.value})}
+                 className="erp-input p-3.5 text-sm font-bold shadow-sm"
+                 placeholder="your-anon-key-here"
+               />
+             </div>
+             <div className="space-y-2">
+               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Device/Branch Identifier</label>
                <input 
                  type="text" 
                  value={config.branchId}
                  onChange={e => setConfig({...config, branchId: e.target.value})}
                  className="erp-input p-3.5 text-sm font-bold shadow-sm"
-                 placeholder="HQ-WEST-01"
-               />
-             </div>
-             <div className="space-y-2">
-               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Authentication Secret</label>
-               <input 
-                 type="password" 
-                 value={config.apiKey}
-                 onChange={e => setConfig({...config, apiKey: e.target.value})}
-                 className="erp-input p-3.5 text-sm font-bold shadow-sm"
-                 placeholder="••••••••••••••••"
+                 placeholder="PC-MAIN-01"
                />
              </div>
            </div>
@@ -142,7 +143,7 @@ const SyncSettings = () => {
              onClick={handleSave}
              className="erp-button erp-button-primary w-full py-4 mt-8 shadow-xl shadow-primary/20 active:scale-95 font-black uppercase text-[10px] tracking-widest h-[55px]"
            >
-             <Save size={18} className="mr-2" strokeWidth={3} /> Save Sync Parameters
+             <Save size={18} className="mr-2" strokeWidth={3} /> Save & Connect Cloud
            </button>
         </div>
 

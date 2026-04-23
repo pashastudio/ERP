@@ -53,22 +53,58 @@ import {
   getProducts,
   globalSearch,
   SearchResult,
-  processAIIntent
+  logAuditAction,
+  getSessionUser
 } from './services/erpService';
 import { getSyncStatus } from './services/syncService';
+import { SyncStatus } from './types';
 import { NotificationProvider, useNotification } from './contexts/NotificationContext';
 import { fetchAIIntent } from './services/aiService';
 
 type Page = ModuleType;
 
 const AppContent = () => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState<Page>('DASHBOARD');
-  const [financialTab, setFinancialTab] = useState<'CASH' | 'BANK'>('CASH');
-  const [salesTab, setSalesTab] = useState<'INVOICES' | 'PARTNERS' | 'QUOTATIONS' | 'LEDGER' | 'DAILY_REPORT'>('INVOICES');
-  const [inventoryTab, setInventoryTab] = useState<'LIST' | 'REPORT' | 'BRANDS' | 'LEDGER'>('LIST');
-  const [reportTab, setReportTab] = useState<'BS' | 'PL'>('BS');
-  const [claimTab, setClaimTab] = useState<'ACCOUNTS' | 'CUSTOMER' | 'COMPANY' | 'RECEIVED' | 'REPORT'>('CUSTOMER');
+  const [currentUser, setCurrentUser] = useState<User | null>(getSessionUser());
+  const [currentPage, setCurrentPage] = useState<Page>(() => {
+    // Restore page after reload
+    const saved = localStorage.getItem('erp_reload_page');
+    if (saved) {
+      localStorage.removeItem('erp_reload_page');
+      return saved as Page;
+    }
+    return 'DASHBOARD';
+  });
+  const [financialTab, setFinancialTab] = useState<'CASH' | 'BANK'>(() => {
+    const saved = localStorage.getItem('erp_reload_tabs');
+    if (saved) { try { return JSON.parse(saved).financialTab || 'CASH'; } catch { return 'CASH'; } }
+    return 'CASH';
+  });
+  const [salesTab, setSalesTab] = useState<'INVOICES' | 'PARTNERS' | 'QUOTATIONS' | 'LEDGER' | 'DAILY_REPORT'>(() => {
+    const saved = localStorage.getItem('erp_reload_tabs');
+    if (saved) { try { return JSON.parse(saved).salesTab || 'INVOICES'; } catch { return 'INVOICES'; } }
+    return 'INVOICES';
+  });
+  const [inventoryTab, setInventoryTab] = useState<'LIST' | 'REPORT' | 'BRANDS' | 'LEDGER'>(() => {
+    const saved = localStorage.getItem('erp_reload_tabs');
+    if (saved) { try { return JSON.parse(saved).inventoryTab || 'LIST'; } catch { return 'LIST'; } }
+    return 'LIST';
+  });
+  const [reportTab, setReportTab] = useState<'BS' | 'PL'>(() => {
+    const saved = localStorage.getItem('erp_reload_tabs');
+    if (saved) { try { return JSON.parse(saved).reportTab || 'BS'; } catch { return 'BS'; } }
+    return 'BS';
+  });
+  const [claimTab, setClaimTab] = useState<'ACCOUNTS' | 'CUSTOMER' | 'COMPANY' | 'RECEIVED' | 'REPORT'>(() => {
+    const saved = localStorage.getItem('erp_reload_tabs');
+    if (saved) {
+      try {
+        const t = JSON.parse(saved).claimTab || 'CUSTOMER';
+        localStorage.removeItem('erp_reload_tabs'); // Clean up after restoring
+        return t;
+      } catch { return 'CUSTOMER'; }
+    }
+    return 'CUSTOMER';
+  });
   const [salesReportEntityId, setSalesReportEntityId] = useState<string | null>(null);
   const [initialFilter, setInitialFilter] = useState<string | undefined>(undefined);
   const [companyProfile, setCompanyProfile] = useState(getCompanyProfile());
@@ -107,6 +143,19 @@ const AppContent = () => {
   // Notification Dropdown State
   const [showNotifications, setShowNotifications] = useState(false);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Save current page before reload so it can be restored after
+  const handleReload = () => {
+    localStorage.setItem('erp_reload_page', currentPage);
+    localStorage.setItem('erp_reload_tabs', JSON.stringify({
+      financialTab,
+      salesTab,
+      inventoryTab,
+      reportTab,
+      claimTab
+    }));
+    window.location.reload();
+  };
 
   // MOBILE MENU SCROLL LOCK
   useEffect(() => {
@@ -582,7 +631,7 @@ const AppContent = () => {
           ? 'hidden md:flex bg-white md:dark:bg-[#1a1a1a] md:border-b md:border-slate-200 md:dark:border-neutral-900' 
           : (scrolled ? 'bg-white/80 dark:bg-[#1a1a1a]/90 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white dark:bg-[#1a1a1a] border-b border-gray-200 dark:border-neutral-900')
       }`}>
-        <div className={`w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between ${currentPage !== 'DASHBOARD' ? 'h-16' : 'h-14 md:h-16'}`}>
+        <div className={`w-full mx-auto px-4 sm:px-6 lg:px-16 flex items-center justify-between ${currentPage !== 'DASHBOARD' ? 'h-16' : 'h-14 md:h-16'}`}>
 
           {/* Brand Logo & Name - HIDDEN ON MOBILE */}
           <div className="hidden md:flex items-center gap-3 group">
@@ -636,19 +685,35 @@ const AppContent = () => {
                 )}
                 <span className="text-sm font-black text-slate-800 dark:text-white truncate">{companyProfile.name}</span>
               </div>
-              {/* Online/Offline indicator on mobile — Dashboard only */}
-              <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-black uppercase ${isOnline ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' : 'bg-orange-50 text-orange-500 dark:bg-orange-900/20'}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-orange-500'}`}></span>
-                {isOnline ? 'Online' : 'Offline'}
+              {/* Online/Offline indicator + Reload on mobile — Dashboard only */}
+              <div className="flex items-center gap-2">
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-black uppercase ${isOnline ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' : 'bg-orange-50 text-orange-500 dark:bg-orange-900/20'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-orange-500'}`}></span>
+                  {isOnline ? 'Online' : 'Offline'}
+                </div>
+                <button
+                  onClick={handleReload}
+                  className="p-1.5 rounded-full text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-800 active:scale-90 transition-all"
+                  title="Reload & Sync"
+                >
+                  <RefreshCw size={16} />
+                </button>
               </div>
             </div>
           ) : (
-            <div className="flex md:hidden items-center w-full">
+            <div className="flex md:hidden items-center justify-between w-full">
               <button 
                 onClick={handleBack}
                 className="w-10 h-10 flex items-center justify-center bg-white/95 dark:bg-[#1a1a1a]/95 backdrop-blur-md border border-slate-200 dark:border-neutral-800 rounded-xl text-slate-800 dark:text-slate-200 active:scale-90 transition-all shadow-lg pointer-events-auto"
               >
                 <ArrowLeft size={20} strokeWidth={3} />
+              </button>
+              <button
+                  onClick={handleReload}
+                className="w-9 h-9 flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 active:scale-90 transition-all shadow-sm"
+                title="Reload & Sync"
+              >
+                <RefreshCw size={16} />
               </button>
             </div>
           )}
@@ -720,12 +785,12 @@ const AppContent = () => {
           </nav>
 
           {/* Right Actions — HIDDEN on mobile, all controls are in bottom bar */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center gap-3 lg:gap-6 pr-2 lg:pr-4">
             {/* Sync Settings Accessible via Settings -> Sync Settings for Admins only */}
 
             {/* GLOBAL SEARCH BAR */}
-            <div className="relative flex items-center gap-2" ref={searchRef}>
-              <div className={`${(isMobileSearchActive || searchQuery) ? 'flex' : 'hidden'} md:flex xl:flex items-center ${isOnline ? 'bg-slate-100/50' : 'bg-orange-50/50'} hover:bg-slate-100 dark:bg-[#222] dark:hover:bg-[#2a2a2a] border border-transparent hover:border-slate-200 dark:border-neutral-800 rounded-full px-3 py-1.5 transition-all w-full md:w-48 xl:w-72 group`}>
+            <div className="relative flex items-center gap-2 shrink" ref={searchRef}>
+              <div className={`${(isMobileSearchActive || searchQuery) ? 'flex' : 'hidden'} md:flex xl:flex items-center ${isOnline ? 'bg-slate-100/50' : 'bg-orange-50/50'} hover:bg-slate-100 dark:bg-[#222] dark:hover:bg-[#2a2a2a] border border-transparent hover:border-slate-200 dark:border-neutral-800 rounded-full px-3 py-1.5 transition-all w-full max-w-[180px] xl:max-w-[300px] group`}>
                 <div className="relative">
                   <Search size={14} className={`${isOnline ? 'text-slate-400' : 'text-orange-400'} group-hover:text-[#9146ff] transition-colors shrink-0`} />
                   <div className={`absolute -top-1 -right-1 w-2 h-2 rounded-full border border-white ${isOnline ? 'bg-emerald-500' : 'bg-orange-500'}`} title={isOnline ? "Online" : "Offline - Local Search"}></div>
@@ -809,6 +874,9 @@ const AppContent = () => {
               )}
             </div>
 
+            {/* Action Group */}
+            <div className="flex items-center gap-2 lg:gap-4 shrink-0">
+
             {/* Theme Toggle - HIDDEN ON MOBILE TOP */}
             <button
               onClick={toggleTheme} className="hidden md:flex p-2 rounded-full text-slate-500 hover:text-amber-500 dark:text-slate-400 dark:hover:text-amber-300 transition-colors"
@@ -817,10 +885,18 @@ const AppContent = () => {
               {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
             </button>
 
+            <button
+              onClick={handleReload}
+              className="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all active:scale-95 group"
+              title="Reload Page & Sync Data"
+            >
+              <RefreshCw size={20} className="group-active:rotate-180 transition-transform duration-500" />
+            </button>
+
             <div className="hidden md:block relative" ref={notifDropdownRef}>
               <button
                 onClick={handleBellClick}
-                className="relative p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-violet-600 transition-colors shrink-0"
+                className="relative p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-all active:scale-95 shrink-0"
               >
                 <Bell size={20} />
                 {unreadCount > 0 && (
@@ -829,7 +905,7 @@ const AppContent = () => {
               </button>
 
               {showNotifications && (
-                <div className="fixed inset-x-4 top-16 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:-right-4 sm:top-full sm:mt-2 sm:w-80 bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
                   <div className="p-3 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222] flex justify-between items-center">
                     <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide">Notifications</h3>
                     {notifications.length > 0 && (
@@ -882,19 +958,19 @@ const AppContent = () => {
             <div className="hidden md:block relative" ref={userMenuRef}>
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center space-x-3 group cursor-pointer"
+                className="flex items-center gap-2 group cursor-pointer ml-1"
               >
-                <div className="text-right hidden md:block">
-                  <div className="text-xs font-bold text-slate-700 dark:text-slate-200 group-hover:text-violet-600 transition-colors">{currentUser.username}</div>
-                  <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{currentUser.role}</div>
+                <div className="text-right hidden xl:block">
+                  <div className="text-[10px] font-black text-slate-700 dark:text-slate-200 group-hover:text-[#9146ff] transition-colors uppercase tracking-wider">{currentUser.username}</div>
+                  <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{currentUser.role}</div>
                 </div>
-                <div className="h-9 w-9 bg-gradient-to-br from-violet-500 to-fuchsia-600 rounded-full flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white dark:ring-slate-700 group-hover:ring-violet-100 transition-all shrink-0">
+                <div className="h-8 w-8 md:h-10 md:w-10 bg-gradient-to-br from-[#9146ff] to-indigo-600 rounded-full flex items-center justify-center text-white text-xs md:text-sm font-black shadow-lg ring-2 ring-white dark:ring-slate-800 group-hover:ring-[#9146ff]/20 transition-all shrink-0">
                   {currentUser.username.charAt(0).toUpperCase()}
                 </div>
               </button>
 
               {showUserMenu && (
-                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-auto sm:-right-4 sm:top-full sm:mt-2 sm:w-64 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
                   <div className="p-4 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222]">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">User Profile</p>
                     <p className="text-sm font-bold text-slate-800 dark:text-white">{currentUser.username}</p>
@@ -944,7 +1020,8 @@ const AppContent = () => {
             </div>
           </div>
         </div>
-      </header>
+      </div>
+    </header>
 
       {/* MOBILE NAVIGATION DRAWER - MOVED OUTSIDE HEADER TO PREVENT TRANSFORM CLIPPING */}
       <div className={`lg:hidden fixed inset-0 z-[150] transition-all duration-500 ${isMobileMenuOpen ? 'visible' : 'invisible'}`}>

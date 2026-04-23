@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.104.0",
     "apexcharts": "^5.3.6",
     "jspdf": "^3.0.4",
     "jspdf-autotable": "^5.0.2",

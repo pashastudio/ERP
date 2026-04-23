@@ -8,8 +8,8 @@ interface LoginProps {
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
-  const [username, setUsername] = useState('Super Admin');
-  const [password, setPassword] = useState('password'); // Placeholder for developer mode
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState(''); 
   const [error, setError] = useState('');
 
   const company = getCompanyProfile();
@@ -18,7 +18,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     e.preventDefault();
     setError('');
     
-    // No password required in dev mode
+    // Authenticate with secure password check
 
     try {
       const user = authenticateUser(username, password);

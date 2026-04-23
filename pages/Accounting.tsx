@@ -15,6 +15,15 @@ const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 
     setIsDirty(false);
   }, [initialTab]);
 
+  useEffect(() => {
+    const handleSync = () => {
+      // Trigger a re-render of the whole accounting module if needed
+      // Most of the logic is in sub-components, so we'll add it there too
+    };
+    window.addEventListener('erp-data-updated', handleSync);
+    return () => window.removeEventListener('erp-data-updated', handleSync);
+  }, []);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header & Tabs */}
@@ -509,6 +518,15 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
 const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
   const [accounts, setAccounts] = useState<Account[]>(getAccounts());
   const [selectedAccountId, setSelectedAccountId] = useState<string>(initialAccountId || accounts[0]?.id || '');
+
+  useEffect(() => {
+    const handleSyncRefresh = () => {
+       console.log("🔄 Accounting Sync: Refreshing Ledger...");
+       setAccounts([...getAccounts()]);
+    };
+    window.addEventListener('erp-data-updated', handleSyncRefresh);
+    return () => window.removeEventListener('erp-data-updated', handleSyncRefresh);
+  }, []);
   const [searchTerm, setSearchTerm] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [accountToEdit, setAccountToEdit] = useState<Account | null>(null);

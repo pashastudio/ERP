@@ -24,6 +24,12 @@ const Inventory = ({ initialTab, initialFilter, initialEntityId, setIsDirty }: {
   }, [initialTab, initialFilter]);
 
   useEffect(() => {
+    const handleSyncRefresh = () => setProducts(getProducts());
+    window.addEventListener('erp-data-updated', handleSyncRefresh);
+    return () => window.removeEventListener('erp-data-updated', handleSyncRefresh);
+  }, []);
+
+  useEffect(() => {
     const interceptor = () => {
       if (view === 'FORM' || view === 'PRICE_FORM') {
         setIsDirty(false);

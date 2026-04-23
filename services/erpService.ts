@@ -47,13 +47,22 @@ const hashPassword = (password: string): string => {
   return hash.toString(16);
 };
 
-const defaultUser: User = {
-  id: 'admin_001',
-  username: 'Super Admin',
-  password: hashPassword('Poaceae'),
-  role: 'ADMIN',
-  permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS', 'USERS', 'COMPANY_PROFILE', 'SYNC_SETTINGS']
-};
+const defaultUsers: User[] = [
+  {
+    id: 'admin_001',
+    username: 'Super Admin',
+    password: hashPassword('Poaceae'),
+    role: 'ADMIN',
+    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS', 'USERS', 'COMPANY_PROFILE', 'SYNC_SETTINGS']
+  },
+  {
+    id: 'user_001',
+    username: 'User',
+    password: hashPassword('321'),
+    role: 'USER',
+    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'REPORTS']
+  }
+];
 
 // --- IN-MEMORY CACHE ---
 let accounts: Account[] = [];
@@ -73,9 +82,26 @@ let sessionUser: User | null = null;
 
 export const setSessionUser = (user: User | null) => {
   sessionUser = user;
+  if (user) {
+    localStorage.setItem('pasha_erp_session', JSON.stringify(user));
+  } else {
+    localStorage.removeItem('pasha_erp_session');
+  }
 };
 
-export const getSessionUser = () => sessionUser;
+export const getSessionUser = () => {
+  if (!sessionUser) {
+    const saved = localStorage.getItem('pasha_erp_session');
+    if (saved) {
+      try {
+        sessionUser = JSON.parse(saved);
+      } catch (e) {
+        localStorage.removeItem('pasha_erp_session');
+      }
+    }
+  }
+  return sessionUser;
+};
 
 export const getAuditLogs = () => auditLogs.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -107,17 +133,17 @@ export const logAuditAction = async (
 
 // --- PERMISSION CHECKER ---
 export const checkEditPermission = (recordDate: string) => {
-  if (!sessionUser) return; // Allow if no auth system engaged (dev mode), or handle as strict. Assuming loose for dev.
+  if (!sessionUser) return; 
   
   if (sessionUser.role === 'ADMIN') return; // Admins can edit anything
-
+  
   // Check 24 hour rule for Standard Users
   const recordTime = new Date(recordDate).getTime();
   const now = Date.now();
   const diffHours = (now - recordTime) / (1000 * 60 * 60);
 
   if (diffHours > 24) {
-    throw new Error("Access Denied: You cannot edit records older than 24 hours. Contact Admin.");
+    throw new Error("LOCKED: This record is older than 24 hours. Only an Admin can edit or delete this.");
   }
 };
 
@@ -206,6 +232,9 @@ export const initERP = async (): Promise<void> => {
   await initDB();
   await loadDataFromDB();
   await cleanupExpiredQuotations();
+  
+  // TRIGGER INITIAL SYNC once DB is ready
+  performSync().catch(err => console.warn("Initial Cloud Sync Failed:", err));
   
   // --- AUTO-MIGRATION TO SQL (Fix for "0 Balance Sheet") ---
   try {
@@ -365,8 +394,10 @@ const loadDataFromDB = async () => {
   }
 
   if (users.length === 0) {
-     await addToStore('users', defaultUser);
-     users = [defaultUser];
+     for (const u of defaultUsers) {
+        await addToStore('users', u);
+     }
+     users = [...defaultUsers];
   } else {
      // Force update Admin user to ensure correct password and username
      const adminIndex = users.findIndex(u => u.id === 'admin_001');
@@ -384,31 +415,27 @@ const loadDataFromDB = async () => {
   }
 
   // ENSURE 'User' (Standard Account) Exists with specific settings
-  const trialUserIndex = users.findIndex(u => u.username === 'User');
-  if (trialUserIndex === -1) {
-     const trialUser: User = {
-        id: 'user_trial_001',
+  const standardUserIndex = users.findIndex(u => u.username === 'User');
+  if (standardUserIndex === -1) {
+     const standardUser: User = {
+        id: 'user_std_001',
         username: 'User',
-        password: hashPassword('30201'), // Updated Password
+        password: hashPassword('321'), // Password: 321
         role: 'USER',
-        permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'], // No USERS or COMPANY_PROFILE
-        // No validUntil property means it never expires
+        permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'],
      };
-     await addToStore('users', trialUser);
-     users.push(trialUser);
+     await addToStore('users', standardUser);
+     users.push(standardUser);
   } else {
-     // If 'User' exists, force update its password and permissions to match requirements
-     const existingUser = users[trialUserIndex];
-     const newHash = hashPassword('30201');
+     // If 'User' exists, force update its password to 321
+     const existingUser = users[standardUserIndex];
+     const newHash = hashPassword('321');
      
-     if (existingUser.password !== newHash || existingUser.validUntil !== undefined) {
+     if (existingUser.password !== newHash) {
         existingUser.password = newHash;
-        existingUser.validUntil = undefined; // Remove expiration
-        // Ensure permissions are restricted
-        existingUser.permissions = ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'];
-        
+        existingUser.validUntil = undefined;
         await updateInStore('users', existingUser);
-        users[trialUserIndex] = existingUser;
+        users[standardUserIndex] = existingUser;
      }
   }
 
@@ -479,16 +506,22 @@ const loadDataFromDB = async () => {
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
-import { performSync } from './syncService';
+import { performSync, deleteFromCloud } from './syncService';
 
 // --- EVENT SYSTEM ---
 const notifyDataChanged = () => {
-  clearCache();
-  window.dispatchEvent(new CustomEvent('erp-data-updated'));
+  window.dispatchEvent(new CustomEvent('erp-data-updated', { detail: { source: 'local' } }));
   
   // TRIGGER BACKGROUND SYNC
   performSync().catch(err => console.warn("Background Sync Failed:", err));
 };
+
+// LISTEN FOR EXTERNAL SYNC UPDATES (from other browsers)
+window.addEventListener('erp-data-updated', async (event: any) => {
+  // We reload the cache to ensure memory matches the newly synced database
+  console.log("☁️ Data Sync Signal Received: Refreshing Local Memory...");
+  await loadDataFromDB();
+});
 
 // --- CORE METHODS ---
 
@@ -1576,6 +1609,7 @@ export const deleteProduct = async (id: string) => {
   };
 
   tx.objectStore('products').delete(id);
+  deleteFromCloud('products', id);
 
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => {
@@ -1755,6 +1789,9 @@ export const updatePartner = async (partner: BusinessPartner) => {
 };
 
 export const deletePartner = async (id: string) => {
+  // FORCE REFRESH: Ensure we have the latest balance/history from the database
+  await loadDataFromDB();
+  
   const partner = partners.find(p => p.id === id);
   if (!partner) throw new Error('Partner not found.');
   
@@ -1822,6 +1859,7 @@ export const deletePartner = async (id: string) => {
   claimIds.forEach(cid => claimStore.delete(cid));
   allRelatedTransactionIds.forEach(tid => voucherStore.delete(tid));
   entityStore.delete(id);
+  deleteFromCloud('entities', id);
 
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve();
@@ -1842,11 +1880,16 @@ export const deletePartner = async (id: string) => {
 
 // --- AUTH ---
 export const authenticateUser = (username: string, password: string): User | undefined => {
-  // PASSWORD CHECK REMOVED FOR DEVELOPMENT AS PER USER REQUEST
-  // Returns user matching username, or the first ADMIN if no match found
-  const user = users.find(u => u.username === username) || users.find(u => u.role === 'ADMIN');
+  const hashedPassword = hashPassword(password);
   
-  if (user && user.validUntil) {
+  // Find user by username AND hashed password
+  const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === hashedPassword);
+  
+  if (!user) {
+    throw new Error("Invalid username or password. Please try again.");
+  }
+  
+  if (user.validUntil) {
     const now = new Date();
     const expiry = new Date(user.validUntil);
     if (now > expiry) {
@@ -3153,6 +3196,9 @@ export const updatePurchaseInvoice = async (id: string, updatedData: Omit<Invoic
 };
 
 export const deleteInvoice = async (id: string) => {
+  // FORCE REFRESH: Ensure we are checking the latest state
+  await loadDataFromDB();
+  
   const index = invoices.findIndex(i => i.id === id);
   if (index === -1) throw new Error("Invoice not found");
   const invoice = invoices[index];
@@ -3189,6 +3235,7 @@ export const deleteInvoice = async (id: string) => {
 
   // 3. Delete Invoice
   tx.objectStore('invoices').delete(id);
+  deleteFromCloud('invoices', id);
 
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => {
