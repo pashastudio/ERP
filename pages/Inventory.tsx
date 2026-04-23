@@ -1656,7 +1656,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
 
 const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Product[], onBack: () => void, initialProductId?: string }) => {
   const [selectedProductId, setSelectedAccountId] = useState<string>(initialProductId || '');
-  const [fromDate, setFromDate] = useState('2025-01-01'); // Expanded range for historical data
+  const [fromDate, setFromDate] = useState('2025-01-01');
   const [toDate, setToDate] = useState(new Date().toISOString().split('T')[0]);
   const [ledgerData, setLedgerData] = useState<any[]>([]);
   const [generated, setGenerated] = useState(false);
@@ -1667,17 +1667,20 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
 
   const company = getCompanyProfile();
   const { showNotification } = useNotification();
-  const [partners] = useState(getPartners());
 
-  useEffect(() => {
-    if (initialProductId) {
-      handleGenerate();
-    }
-  }, [initialProductId]);
+  // Keep refs so the event listener always sees latest values
+  const selectedProductIdRef = React.useRef(selectedProductId);
+  const fromDateRef = React.useRef(fromDate);
+  const toDateRef = React.useRef(toDate);
+  const generatedRef = React.useRef(generated);
+  useEffect(() => { selectedProductIdRef.current = selectedProductId; }, [selectedProductId]);
+  useEffect(() => { fromDateRef.current = fromDate; }, [fromDate]);
+  useEffect(() => { toDateRef.current = toDate; }, [toDate]);
+  useEffect(() => { generatedRef.current = generated; }, [generated]);
 
   const getPartnerName = (id?: string) => {
     if (!id) return '-';
-    const p = partners.find(x => x.id === id);
+    const p = getPartners().find((x: any) => x.id === id);
     return p ? p.name : 'Unknown';
   };
 
@@ -1693,83 +1696,86 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
     return 'ADJUST';
   };
 
-  const handleGenerate = () => {
-    if (!selectedProductId) {
-      showNotification("Please select an item first", 'ERROR');
-      return;
-    }
+  const runGenerate = React.useCallback((productId: string, from: string, to: string) => {
+    if (!productId) return;
 
-    // Get ALL entries for this product to calculate running weighted average from start
+    // getLedgerEntries() always returns the LIVE in-memory array – deleted entries are gone
     const allEntries = getLedgerEntries()
-      .filter((e: any) => e.productId === selectedProductId && e.accountId === '1300'); // Only Inventory Account
+      .filter((e: any) => e.productId === productId && e.accountId === '1300');
 
-    const fromTime = new Date(fromDate).getTime();
-    const toTime = new Date(toDate).getTime();
+    const fromTime = new Date(from).getTime();
+    const toTime = new Date(to).getTime();
 
-    // Sort by date then by ID (for stable sort if dates are same)
-    allEntries.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    allEntries.sort((a: any, b: any) => {
+      const diff = new Date(a.date).getTime() - new Date(b.date).getTime();
+      return diff !== 0 ? diff : a.id.localeCompare(b.id);
+    });
 
-    let rQty = 0;
-    let rVal = 0;
-    let rRate = 0;
-
-    let opQty = 0;
-    let opVal = 0;
-    let opRate = 0;
-
+    let rQty = 0, rVal = 0, rRate = 0;
+    let opQty = 0, opVal = 0, opRate = 0;
     const filtered: any[] = [];
 
     allEntries.forEach((entry: any) => {
       const entryTime = new Date(entry.date).getTime();
       const qty = entry.quantity || 0;
-
       const isIn = entry.debit > 0;
       const isOut = entry.credit > 0;
       const amount = isIn ? entry.debit : (isOut ? entry.credit : 0);
       const txRate = qty > 0 ? amount / qty : 0;
-
       const oldRate = rRate;
 
       if (isIn) {
-        rQty += qty;
-        rVal += amount;
+        rQty += qty; rVal += amount;
         rRate = rQty > 0 ? rVal / rQty : 0;
       } else if (isOut) {
-        rQty -= qty;
-        // In most ERPs, inventory is issued at the CURRENT average rate
-        // The ledger entry 'amount' (credit) should ideally match (qty * oldRate)
-        rVal -= amount;
+        rQty -= qty; rVal -= amount;
         rRate = rQty > 0 ? rVal / rQty : oldRate;
       }
 
       if (entryTime < fromTime) {
-        opQty = rQty;
-        opVal = rVal;
-        opRate = rRate;
+        opQty = rQty; opVal = rVal; opRate = rRate;
       } else if (entryTime >= fromTime && entryTime <= toTime) {
         filtered.push({
           ...entry,
           type: getTransactionType(entry.description, entry.transactionId),
           entityName: getPartnerName(entry.entityId),
-          txRate,
-          oldRate,
-          actualRate: rRate,
-          inQty: isIn ? qty : 0,
-          inAmount: isIn ? amount : 0,
-          outQty: isOut ? qty : 0,
-          outAmount: isOut ? amount : 0,
-          balQty: rQty,
-          balVal: rVal
+          txRate, oldRate, actualRate: rRate,
+          inQty: isIn ? qty : 0, inAmount: isIn ? amount : 0,
+          outQty: isOut ? qty : 0, outAmount: isOut ? amount : 0,
+          balQty: rQty, balVal: rVal
         });
       }
     });
 
-    setOpeningQty(opQty);
-    setOpeningValue(opVal);
-    setOpeningRate(opRate);
+    setOpeningQty(opQty); setOpeningValue(opVal); setOpeningRate(opRate);
     setLedgerData(filtered);
     setGenerated(true);
+  }, []);
+
+  const handleGenerate = () => {
+    if (!selectedProductId) {
+      showNotification("Please select an item first", 'ERROR');
+      return;
+    }
+    runGenerate(selectedProductId, fromDate, toDate);
   };
+
+  // Auto-refresh whenever ANY ERP data changes (deletions, edits, new records)
+  useEffect(() => {
+    const handleDataChange = () => {
+      if (generatedRef.current && selectedProductIdRef.current) {
+        runGenerate(selectedProductIdRef.current, fromDateRef.current, toDateRef.current);
+      }
+    };
+    window.addEventListener('erp-data-updated', handleDataChange);
+    return () => window.removeEventListener('erp-data-updated', handleDataChange);
+  }, [runGenerate]);
+
+  useEffect(() => {
+    if (initialProductId) {
+      runGenerate(initialProductId, fromDate, toDate);
+    }
+  }, [initialProductId]);
 
   const selectedProduct = products.find(p => p.id === selectedProductId);
 
