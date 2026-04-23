@@ -1685,8 +1685,9 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
     const id = txId.toUpperCase();
     if (id.startsWith('INV')) return 'SALE';
     if (id.startsWith('PUR')) return 'PURCHASE';
-    if (id.startsWith('CLM')) return 'CLAIM';
-    if (id.startsWith('RCV')) return 'RECEIVED';
+    if (id.startsWith('CLM')) return 'CUST CLAIM';
+    if (id.startsWith('RCV')) return 'CO RECEIVED';
+    if (id.startsWith('COM')) return 'CO CLAIM';
     if (id.startsWith('RET')) return 'RETURN';
     if (desc.toLowerCase().includes('opening')) return 'OPENING';
     return 'ADJUST';
@@ -1899,9 +1900,9 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                 <thead className="sticky top-0 z-10 transition-all">
                   <tr className="bg-slate-900 border-b border-slate-800 text-slate-400 font-black uppercase text-[8px] md:text-[9px] tracking-[0.1em] md:tracking-[0.15em]">
                     <th className="py-3 md:py-5 px-3 md:px-6 text-left border-r border-slate-800/50">Date</th>
-                    <th className="py-3 md:py-5 px-2 md:px-4 text-center border-r border-slate-800/50">Context</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center border-r border-slate-800/50">Type</th>
                     <th className="py-3 md:py-5 px-2 md:px-4 text-left border-r border-slate-800/50">Stakeholder</th>
-                    <th className="py-3 md:py-5 px-2 md:px-4 text-left border-r border-slate-800/50 hidden md:table-cell">Specification</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-left border-r border-slate-800/50 min-w-[200px]">Description</th>
                     <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-slate-800/50">Rate</th>
                     <th className="py-3 md:py-5 px-2 md:px-4 text-right border-r border-slate-800/50 hidden lg:table-cell">Hist.</th>
  
@@ -1912,8 +1913,8 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                     <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-rose-900/30 text-rose-400 border-r border-slate-800/50 hidden md:table-cell">Val OUT</th>
  
                     <th className="py-3 md:py-5 px-2 md:px-4 text-right bg-primary/10 text-primary border-l border-primary/20">WAC</th>
-                    <th className="py-3 md:py-5 px-2 md:px-4 text-center bg-slate-800 text-white border-l border-slate-700">BAL</th>
-                    <th className="py-3 md:py-5 px-3 md:px-6 text-right bg-slate-800 text-white">Value</th>
+                    <th className="py-3 md:py-5 px-2 md:px-4 text-center bg-slate-800 text-white border-l border-slate-700 min-w-[80px]">Closing Qty</th>
+                    <th className="py-3 md:py-5 px-3 md:px-6 text-right bg-slate-800 text-white">Closing Value</th>
                   </tr>
                 </thead>
                 <tbody className="text-[10px] md:text-xs">
@@ -1944,15 +1945,16 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                           <td className="py-3 md:py-5 px-2 text-center">
                             <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black tracking-widest border ${entry.type === 'SALE' ? 'bg-primary/5 text-primary border-primary/20' :
                               entry.type === 'PURCHASE' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
-                                entry.type === 'CLAIM' ? 'bg-orange-50 text-orange-700 border-orange-100' :
-                                  entry.type === 'RECEIVED' ? 'bg-purple-50 text-purple-700 border-purple-100' :
-                                    'bg-slate-100 text-slate-600 border-slate-200'
+                                entry.type === 'CUST CLAIM' ? 'bg-orange-50 text-orange-700 border-orange-100' :
+                                  entry.type === 'CO RECEIVED' ? 'bg-purple-50 text-purple-700 border-purple-100' :
+                                    entry.type === 'CO CLAIM' ? 'bg-blue-50 text-blue-700 border-blue-100' :
+                                      'bg-slate-100 text-slate-600 border-slate-200'
                               }`}>
-                              {entry.type.substring(0,4)}
+                              {entry.type}
                             </span>
                           </td>
-                          <td className="py-3 md:py-5 px-2 md:px-4 font-black text-slate-800 text-[10px] uppercase tracking-tight truncate max-w-[80px] md:max-w-[200px]" title={entry.entityName}>{entry.entityName}</td>
-                          <td className="py-3 md:py-5 px-2 md:px-4 text-slate-500 font-medium text-[10px] truncate max-w-[260px] hidden md:table-cell" title={entry.description}>{entry.description}</td>
+                          <td className="py-3 md:py-5 px-2 md:px-4 font-black text-slate-800 text-[10px] uppercase tracking-tight truncate max-w-[120px] md:max-w-[200px]" title={entry.entityName}>{entry.entityName}</td>
+                          <td className="py-3 md:py-5 px-2 md:px-4 text-slate-500 font-medium text-[11px] leading-relaxed" title={entry.description}>{entry.description}</td>
                           <td className="py-3 md:py-5 px-2 md:px-4 text-right font-mono font-black text-slate-900 bg-slate-50/50">{entry.txRate > 0 ? entry.txRate.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '-'}</td>
                           <td className="py-3 md:py-5 px-4 text-right font-mono text-slate-400 font-bold hidden lg:table-cell">{entry.oldRate > 0 ? entry.oldRate.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '-'}</td>
  
