@@ -14,6 +14,7 @@ import {
    getSessionUser
 } from '../services/erpService';
 import { CustomerClaim, CustomerClaimItem, Product, CompanyReceived, CompanyReceivedItem, BusinessPartner } from '../types';
+import { ItemSearchSelect, PartnerSearchSelect } from '../components/SearchableSelects';
 import { useNotification } from '../contexts/NotificationContext';
 
 const Claim = ({ activeTab, setIsDirty }: { activeTab?: 'ACCOUNTS' | 'CUSTOMER' | 'COMPANY' | 'RECEIVED' | 'REPORT' | 'LEDGER', setIsDirty: (d: boolean) => void }) => {
@@ -49,141 +50,6 @@ const Claim = ({ activeTab, setIsDirty }: { activeTab?: 'ACCOUNTS' | 'CUSTOMER' 
 // SHARED UI COMPONENTS
 // ==========================================
 
-const ItemSelect = ({ products, value, onChange, disabled }: { products: Product[], value: string, onChange: (val: string) => void, disabled?: boolean }) => {
-   const [isOpen, setIsOpen] = useState(false);
-   const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
-   const wrapperRef = useRef<HTMLDivElement>(null);
-   const dropdownRef = useRef<HTMLDivElement>(null);
-   const inputRef = useRef<HTMLInputElement>(null);
-
-   const selectedProduct = products.find(p => p.id === value);
-
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         const target = event.target as Node;
-         if (wrapperRef.current && !wrapperRef.current.contains(target) && dropdownRef.current && !dropdownRef.current.contains(target)) {
-            setIsOpen(false);
-         }
-      };
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-   }, []);
-
-   useEffect(() => {
-      if (selectedProduct) setSearchTerm(selectedProduct.name);
-      else if (!isOpen) setSearchTerm('');
-   }, [selectedProduct, isOpen]);
-
-   const updateCoords = () => {
-      if (inputRef.current) {
-         const rect = inputRef.current.getBoundingClientRect();
-         setCoords({ top: rect.bottom + window.scrollY + 4, left: rect.left + window.scrollX, width: 320 });
-      }
-   };
-
-   const handleOpen = () => {
-      if (disabled) return;
-      updateCoords();
-      setIsOpen(true);
-      if (selectedProduct && searchTerm === selectedProduct.name) setSearchTerm('');
-   };
-
-   const filtered = products.filter(p => {
-      const term = searchTerm.toLowerCase();
-      return p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term) || (p.brand && p.brand.toLowerCase().includes(term));
-   });
-
-   return (
-      <div className="relative w-full h-full" ref={wrapperRef}>
-         <input
-            ref={inputRef}
-            type="text"
-            className={`erp-input w-full h-10 px-3 bg-transparent outline-none font-medium text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
-            placeholder={disabled ? '' : "Select Item..."}
-            value={isOpen ? searchTerm : (selectedProduct?.name || '')}
-            onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
-            onClick={handleOpen}
-            onFocus={handleOpen}
-            readOnly={disabled}
-         />
-         {!isOpen && !value && !disabled && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
-         {isOpen && createPortal(
-            <div ref={dropdownRef} className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}>
-               <div className="sticky top-0 bg-slate-50 px-3 py-2 border-b border-slate-100 text-[10px] font-bold text-slate-500 flex justify-between uppercase tracking-wide">
-                  <span>Item Details</span>
-                  <span>Stock</span>
-               </div>
-               {filtered.length > 0 ? filtered.map(p => (
-                  <div key={p.id} className="px-3 py-2 text-sm cursor-pointer hover:bg-orange-50 flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors" onMouseDown={(e) => { e.preventDefault(); onChange(p.id); setIsOpen(false); setSearchTerm(p.name); }}>
-                     <div className="flex flex-col">
-                        <span className="font-bold text-slate-700">{p.name}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">{p.sku} • {p.brand}</span>
-                     </div>
-                     <span className={`text-xs font-bold px-2 py-0.5 rounded ${p.stockQuantity > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
-                        {p.stockQuantity}
-                     </span>
-                  </div>
-               )) : <div className="p-3 text-xs text-slate-400 text-center italic">No items found</div>}
-            </div>, document.body
-         )}
-      </div>
-   );
-};
-
-const PartnerSelect = ({ partners, value, onChange, placeholder, icon: Icon, disabled }: { partners: BusinessPartner[], value: string, onChange: (val: string) => void, placeholder?: string, icon?: any, disabled?: boolean }) => {
-   const [isOpen, setIsOpen] = useState(false);
-   const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
-   const wrapperRef = useRef<HTMLDivElement>(null);
-   const dropdownRef = useRef<HTMLDivElement>(null);
-   const inputRef = useRef<HTMLInputElement>(null);
-
-   const selectedPartner = partners.find(p => p.id === value);
-
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         const target = event.target as Node;
-         if (wrapperRef.current && !wrapperRef.current.contains(target) && dropdownRef.current && !dropdownRef.current.contains(target)) {
-            setIsOpen(false);
-         }
-      };
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
-   }, []);
-
-   useEffect(() => {
-      if (selectedPartner) setSearchTerm(selectedPartner.name);
-      else if (!isOpen) setSearchTerm('');
-   }, [selectedPartner, isOpen]);
-
-   const updateCoords = () => {
-      if (inputRef.current) {
-         const rect = inputRef.current.getBoundingClientRect();
-         setCoords({ top: rect.bottom + window.scrollY + 4, left: rect.left + window.scrollX, width: rect.width > 320 ? rect.width : 320 });
-      }
-   };
-
-   const handleOpen = () => {
-      if (disabled) return;
-      updateCoords();
-      setIsOpen(true);
-      if (selectedPartner && searchTerm === selectedPartner.name) setSearchTerm('');
-   };
-
-   const filtered = partners.filter(p => {
-      const term = searchTerm.toLowerCase();
-      return p.name.toLowerCase().includes(term) || (p.city && p.city.toLowerCase().includes(term)) || (p.phone && p.phone.includes(term));
-   });
-
-   return (
-      <div className="relative w-full" ref={wrapperRef}>
-         <div className="relative">
-            {Icon && <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />}
-            <input
-               ref={inputRef}
-               type="text"
-               className={`erp-input w-full h-10 ${Icon ? 'pl-10' : 'px-3'} pr-10 bg-white outline-none font-medium text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
                placeholder={placeholder || "Select Partner..."}
                value={isOpen ? searchTerm : (selectedPartner?.name || '')}
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
@@ -912,7 +778,7 @@ const ClaimForm = ({ initialData, onBack, onSuccess, setIsDirty }: { initialData
                               <div>
                                  <label className="text-[9px] font-bold text-slate-400 uppercase mb-1 block">Product Name / ID</label>
                                  <div className="h-10 border border-slate-200 rounded-lg bg-slate-50 flex items-center">
-                                    <ItemSelect products={products} value={item.itemId} onChange={val => updateItem(idx, 'itemId', val)} />
+                                    <ItemSearchSelect products={products} value={item.itemId} onChange={val => updateItem(idx, 'itemId', val)} />
                                  </div>
                               </div>
                               <div className="grid grid-cols-2 gap-3">
@@ -1018,7 +884,7 @@ const ClaimForm = ({ initialData, onBack, onSuccess, setIsDirty }: { initialData
                               <td className="px-4 py-2 text-center text-slate-400 border-r border-slate-100">{idx + 1}</td>
                               <td className="px-3 border-r border-slate-100 bg-slate-50/30">
                                  <div className="h-10">
-                                    <ItemSelect products={products} value={item.itemId} onChange={val => updateItem(idx, 'itemId', val)} />
+                                    <ItemSearchSelect products={products} value={item.itemId} onChange={val => updateItem(idx, 'itemId', val)} />
                                  </div>
                               </td>
                               <td className="px-3 border-r border-slate-100">
@@ -1206,7 +1072,7 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                               </span>
                            )}
                         </div>
-                        <PartnerSelect
+                        <PartnerSearchSelect
                            partners={suppliers}
                            value={header.supplierId}
                            placeholder="Search Supplier..."
@@ -1245,7 +1111,7 @@ const CompanyReceivedForm = ({ initialData, onBack, onSuccess }: { initialData: 
                         {items.map((item, idx) => (
                            <tr key={item.id} className="hover:bg-emerald-50/10 group transition-colors">
                               <td className="px-4 py-2 text-center text-slate-400 border-r border-slate-100">{idx + 1}</td>
-                              <td className="p-0 border-r border-slate-100"><ItemSelect products={products} value={item.itemId} onChange={(val) => updateItem(idx, 'itemId', val)} /></td>
+                              <td className="p-0 border-r border-slate-100"><ItemSearchSelect products={products} value={item.itemId} onChange={(val) => updateItem(idx, 'itemId', val)} /></td>
                               <td className="p-0 border-r border-slate-100">
                                  <select
                                     value={item.claimAccountId || ''}
@@ -1368,7 +1234,7 @@ const ClaimReport = () => {
                      <label className="text-xs font-bold text-slate-500 uppercase mb-1.5 block tracking-wider">
                         {reportType === 'CUSTOMER' ? 'Filter by Customer' : 'Filter by Supplier'}
                      </label>
-                     <PartnerSelect
+                     <PartnerSearchSelect
                         partners={partners}
                         value={selectedPartner}
                         placeholder={reportType === 'CUSTOMER' ? "All Customers" : "All Suppliers"}
@@ -1414,8 +1280,7 @@ const ClaimReport = () => {
                   <p className="text-lg font-bold">Select parameters and click search to generate report</p>
                </div>
             ) : (
-               <div className="bg-white max-w-5xl mx-auto shadow-2xl border border-slate-200 print:shadow-none print:border-none print:w-full min-h-[1100px] relative pb-20 mb-10">
-                  {/* Print Header */}
+               <div className="bg-white max-w-5xl mx-auto shadow-2xl border border-slate-200 print:shadow-none print:border-none print:w-full min-h-[1100px] relative pb-20 mb-10 overflow-hidden">
                   <div className="p-12 pb-6 border-b-2 border-slate-100">
                      <div className="flex justify-between items-start">
                         <div className="w-1/2">
@@ -1436,7 +1301,6 @@ const ClaimReport = () => {
                         </div>
                      </div>
 
-                     {/* Stats Cards */}
                      <div className="mt-10 grid grid-cols-3 gap-6 no-print">
                         <div className="bg-blue-50 border border-blue-100 rounded-2xl p-5 shadow-sm">
                            <div className="flex items-center justify-between mb-2">
@@ -1467,7 +1331,6 @@ const ClaimReport = () => {
                         </div>
                      </div>
 
-                     {/* Date Range Bar */}
                      <div className="mt-8 flex justify-between items-center bg-slate-900 text-white px-6 py-3 rounded-lg print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
                         <span className="text-xs font-bold uppercase tracking-widest opacity-80">Report Period</span>
                         <span className="font-mono font-bold text-sm">
@@ -1479,69 +1342,51 @@ const ClaimReport = () => {
                   </div>
 
                   <div className="p-12 pt-8">
-                     <table className="w-full text-sm border-collapse">
-                        <thead>
-                           <tr className="border-b-2 border-slate-800 text-slate-600 font-bold uppercase text-[11px] tracking-wider">
-                              <th className="py-4 text-left w-24">Date</th>
-                              <th className="py-4 text-left w-32">Ref #</th>
-                              <th className="py-4 text-left">{reportType === 'CUSTOMER' ? 'Customer' : 'Supplier'}</th>
-                              <th className="py-4 text-center w-24">Type</th>
-                              <th className="px-4 py-3 w-20 text-center">Items</th>
-                              {isReceived && <th className="py-4 text-right w-32">Amount</th>}
-                              <th className="py-4 text-center w-32">Status</th>
-                           </tr>
-                        </thead>
-                        <tbody className="text-slate-700">
-                           {reportData.length === 0 ? (
-                              <tr><td colSpan={isReceived ? 7 : 6} className="py-12 text-center text-slate-400 italic">No records found matching criteria.</td></tr>
-                           ) : reportData.map((doc, idx) => {
-                              const dateVal = reportType === 'CUSTOMER' ? doc.claimDate : (isReceived ? doc.receivedDate : doc.submitDate);
-                              const partnerName = reportType === 'CUSTOMER' ? doc.customerName : doc.supplierName;
-                              const docAmount = isReceived ? doc.items.reduce((s: number, i: any) => s + (i.receiveAmount || 0), 0) : 0;
-                              return (
-                                 <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors group">
-                                    <td className="py-4 font-mono text-xs text-slate-500">{new Date(dateVal).toLocaleDateString()}</td>
-                                    <td className="py-4 font-bold text-blue-600 text-xs font-mono">{doc.transactionNo}</td>
-                                    <td className="py-4 text-slate-800 font-bold group-hover:text-blue-700">{partnerName}</td>
-                                    <td className="py-4 text-center text-slate-600 font-mono text-xs">{doc.claimType}</td>
-                                    <td className="py-4 text-center text-slate-800 font-bold font-mono">{doc.items.length}</td>
-                                    {isReceived && <td className="py-4 text-right font-bold text-slate-900 font-mono">{docAmount.toLocaleString()}</td>}
-                                    <td className="py-4 text-center">
-                                       <span className={`text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wide border ${doc.status === 'Approved' || doc.status === 'Received'
-                                          ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-                                          : doc.status === 'Rejected'
-                                             ? 'bg-red-100 text-red-700 border-red-200'
-                                             : 'bg-slate-100 text-slate-600 border-slate-200'
-                                          }`}>
-                                          {doc.status}
-                                       </span>
-                                    </td>
+                     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                        <div className="overflow-x-auto custom-scrollbar">
+                           <table className="w-full text-left border-collapse min-w-[800px]">
+                              <thead>
+                                 <tr className="bg-slate-50 border-b border-slate-200">
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner / Detail</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Ref No</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Items</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Amount</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
                                  </tr>
-                              );
-                           })
-                           }
-                        </tbody>
-                        <tfoot>
-                           <tr><td colSpan={isReceived ? 7 : 6} className="h-8"></td></tr>
-                           <tr className="bg-slate-100 font-bold border-t-2 border-slate-300">
-                              <td colSpan={4} className="py-4 px-6 text-right uppercase tracking-wide text-slate-500">Summary Totals</td>
-                              <td className="py-4 px-6 text-center font-mono text-xl text-blue-700">
-                                 {totalLines} <span className="text-[10px] text-slate-400">Items</span>
-                              </td>
-                              {isReceived && (
-                                 <td className="py-4 px-6 text-right text-xl text-emerald-700 font-mono">
-                                    Rs. {totalAmount.toLocaleString()}
-                                 </td>
-                              )}
-                              <td className="py-4 px-6 text-center font-mono text-xl text-slate-700">
-                                 {totalTransactions} <span className="text-[10px] text-slate-400">Trans</span>
-                              </td>
-                           </tr>
-                        </tfoot>
-                     </table>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                 {reportData.length === 0 ? (
+                                    <tr><td colSpan={6} className="p-12 text-center text-slate-400 italic font-bold">No records found for selected period.</td></tr>
+                                 ) : reportData.map((doc, idx) => {
+                                       const dateVal = reportType === 'CUSTOMER' ? doc.claimDate : (isReceived ? doc.receivedDate : doc.submitDate);
+                                       const partnerName = reportType === 'CUSTOMER' ? doc.customerName : doc.supplierName;
+                                       const docAmount = isReceived ? doc.items.reduce((s: number, i: any) => s + (i.receiveAmount || 0), 0) : 0;
+                                       return (
+                                          <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors group">
+                                             <td className="p-4 font-mono text-xs text-slate-500">{new Date(dateVal).toLocaleDateString()}</td>
+                                             <td className="p-4 font-bold text-slate-800">{partnerName}</td>
+                                             <td className="p-4 font-bold text-blue-600 text-xs font-mono">{doc.transactionNo}</td>
+                                             <td className="p-4 text-center font-bold text-slate-700">{doc.items.length}</td>
+                                             <td className="p-4 text-right font-bold text-slate-900 font-mono">{isReceived ? docAmount.toLocaleString() : '-'}</td>
+                                             <td className="p-4 text-center">
+                                                <span className={`text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wide border ${doc.status === 'Approved' || doc.status === 'Received'
+                                                   ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                                                   : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                   }`}>
+                                                   {doc.status}
+                                                </span>
+                                             </td>
+                                          </tr>
+                                       );
+                                    })
+                                 }
+                              </tbody>
+                           </table>
+                        </div>
+                     </div>
                   </div>
 
-                  {/* Report Footer */}
                   <div className="absolute bottom-0 w-full p-8 border-t border-slate-100 text-center">
                      <div className="text-xs text-slate-400 font-medium uppercase tracking-widest mb-1">{company.name} &bull; ERP Generated Document</div>
                      <div className="text-[10px] text-slate-300">This report summarizes claim activity for the specified period.</div>
@@ -1592,7 +1437,6 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
       let op = 0;
       const filtered: any[] = [];
 
-      // Normalize dates for proper comparison
       const fromTime = new Date(fromDate).getTime();
       const toTime = new Date(toDate).getTime();
 
@@ -1617,7 +1461,6 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
 
    return (
       <div className="flex flex-col h-full bg-slate-50">
-         {/* Toolbar */}
          <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm no-print sticky top-0 z-20">
             <div className="flex items-center">
                <button onClick={onBack} className="mr-4 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors">
@@ -1636,12 +1479,11 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
          </div>
 
          <div className="flex-1 p-4 md:p-6 overflow-auto">
-            {/* Controls */}
             <div className="max-w-5xl mx-auto mb-6 bg-white p-6 rounded-xl border border-slate-200 shadow-sm no-print">
                <div className="flex flex-wrap items-end gap-4">
                   <div className="flex-1 min-w-[300px]">
                      <label className="text-xs font-bold text-slate-500 uppercase mb-1.5 block tracking-wider">Select Claim Account</label>
-                     <PartnerSelect
+                     <PartnerSearchSelect
                         partners={partners}
                         value={selectedPartner}
                         placeholder="Search Claim Account..."
@@ -1672,8 +1514,7 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
                   <p className="text-lg font-bold">Select account and click Show Ledger</p>
                </div>
             ) : (
-               <div className="bg-white max-w-5xl mx-auto shadow-2xl border border-slate-200 print:shadow-none print:border-none print:w-full min-h-[1100px] relative pb-20 mb-10 overflow-hidden rounded-2xl">
-                  {/* Print Header */}
+               <div className="bg-white max-w-5xl mx-auto shadow-2xl border border-slate-200 print:shadow-none print:border-none print:w-full min-h-[1100px] relative pb-20 mb-10 overflow-hidden">
                   <div className="p-12 pb-6 border-b-2 border-slate-100">
                      <div className="flex justify-between items-start">
                         <div className="w-1/2">
@@ -1685,12 +1526,11 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
                         <div className="text-right w-1/2">
                            <h2 className="text-3xl font-bold text-slate-800 uppercase tracking-widest text-opacity-90">Account Statement</h2>
                            <p className="text-slate-400 font-medium text-sm mt-1 uppercase tracking-wide">Generated on {new Date().toLocaleDateString()}</p>
-
                            <div className="mt-6 bg-slate-50 p-5 rounded-xl border border-slate-200 text-left inline-block w-72 shadow-sm">
                               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Account Name</div>
-                              <div className="font-bold text-slate-800 text-lg leading-tight">{currentPartner?.name}</div>
-                              {currentPartner?.companyName && <div className="text-sm text-slate-500 mt-1 font-medium">{currentPartner.companyName}</div>}
-                              <div className="text-xs text-slate-400 mt-1 font-mono">{currentPartner?.phone || ''}</div>
+                               <div className="font-bold text-slate-800 text-lg leading-tight">{currentPartner?.name}</div>
+                               {currentPartner?.companyName && <div className="text-sm text-slate-500 mt-1 font-medium">{currentPartner.companyName}</div>}
+                               <div className="text-xs text-slate-400 mt-1 font-mono">{currentPartner?.phone || ''}</div>
                            </div>
                         </div>
                      </div>
@@ -1705,62 +1545,57 @@ const ClaimAccountLedger = ({ initialAccountId, onBack }: { initialAccountId: st
                      </div>
                   </div>
 
-                  <div className="p-12 pt-8">
-                     <table className="w-full text-sm border-collapse">
-                        <thead>
-                           <tr className="border-b-2 border-slate-800 text-slate-600 font-bold uppercase text-[11px] tracking-wider">
-                              <th className="py-4 text-left w-24">Date</th>
-                              <th className="py-4 text-left">Description / Particulars</th>
-                              <th className="py-4 text-right w-32">Debit</th>
-                              <th className="py-4 text-right w-32">Credit</th>
-                              <th className="py-4 text-right w-40 bg-slate-50 text-slate-800 border-l border-slate-100">Balance</th>
-                           </tr>
-                        </thead>
-                        <tbody className="text-slate-700">
-                           {/* Opening Balance Row */}
-                           <tr className="border-b border-slate-200 bg-slate-50/60">
-                              <td className="py-4 px-2 text-slate-400 text-xs italic font-mono">B/F</td>
-                              <td className="py-4 font-medium text-slate-600 italic">Opening Balance Brought Forward</td>
-                              <td></td>
-                              <td></td>
-                              <td className="py-4 text-right font-mono font-bold bg-slate-50 border-l border-slate-100">{openingBal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                           </tr>
+                  <div className="p-4 md:p-12 pt-8">
+                     <div className="bg-white rounded-2xl shadow-premium border border-slate-200 overflow-hidden flex flex-col">
+                        <div className="overflow-x-auto custom-scrollbar">
+                           <table className="w-full text-left border-collapse min-w-[850px]">
+                              <thead>
+                                 <tr className="bg-slate-50 border-b border-slate-200">
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Particulars / Description</th>
+                                    <th className="p-4 text-[10px] font-black text-emerald-600 uppercase tracking-widest text-right">Debit</th>
+                                    <th className="p-4 text-[10px] font-black text-rose-600 uppercase tracking-widest text-right">Credit</th>
+                                    <th className="p-4 text-[10px] font-black text-slate-800 uppercase tracking-widest text-right bg-slate-50 border-l border-slate-100">Balance</th>
+                                 </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                 {/* Opening Balance Row */}
+                                 <tr className="border-b border-slate-200 bg-slate-50/60">
+                                    <td className="p-4 text-slate-400 text-xs italic font-mono">B/F</td>
+                                    <td className="p-4 font-medium text-slate-600 italic">Opening Balance Brought Forward</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td className="p-4 text-right font-mono font-bold bg-slate-50 border-l border-slate-100">{openingBal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                 </tr>
 
-                           {ledgerData.length === 0 ? (
-                              <tr><td colSpan={5} className="py-12 text-center text-slate-400 italic font-medium">No transactions found in this period.</td></tr>
-                           ) : (
-                              ledgerData.map((entry, idx) => {
-                                 const isDrType = currentPartner?.claimAccountType === 'RECEIVABLE';
-                                 const net = isDrType ? (entry.debit - entry.credit) : (entry.credit - entry.debit);
-                                 runningBalance += net;
-                                 return (
-                                    <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors group">
-                                       <td className="py-4 font-mono text-xs text-slate-500">{new Date(entry.date).toLocaleDateString()}</td>
-                                       <td className="py-4 font-medium text-slate-800 group-hover:text-blue-700 transition-colors pr-4">{entry.description}</td>
-                                       <td className="py-4 text-right font-mono text-slate-600 font-medium">
-                                          {entry.debit > 0 ? entry.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="text-slate-200">-</span>}
-                                       </td>
-                                       <td className="py-4 text-right font-mono text-slate-600 font-medium">
-                                          {entry.credit > 0 ? entry.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="text-slate-200">-</span>}
-                                       </td>
-                                       <td className="py-4 text-right font-mono font-bold text-slate-900 bg-slate-50 border-l border-slate-100">
-                                          {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                       </td>
-                                    </tr>
-                                 );
-                              })
-                           )}
-                        </tbody>
-                        <tfoot>
-                           <tr><td colSpan={5} className="h-8"></td></tr>
-                           <tr className="bg-slate-900 text-white shadow-lg">
-                              <td colSpan={2} className="py-5 px-6 font-bold text-right uppercase tracking-wider text-slate-300">Closing Balance</td>
-                              <td colSpan={3} className="py-5 px-6 font-bold font-mono text-right text-xl">
-                                 Rs. {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                              </td>
-                           </tr>
-                        </tfoot>
-                     </table>
+                                 {ledgerData.length === 0 ? (
+                                    <tr><td colSpan={5} className="p-20 text-center text-slate-400 italic font-black uppercase tracking-widest">No transactions found in this period.</td></tr>
+                                 ) : (
+                                    ledgerData.map((entry, idx) => {
+                                       const isDrType = currentPartner?.claimAccountType === 'RECEIVABLE';
+                                       const net = isDrType ? (entry.debit - entry.credit) : (entry.credit - entry.debit);
+                                       runningBalance += net;
+                                       return (
+                                          <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors group">
+                                             <td className="p-4 font-mono text-xs text-slate-500">{new Date(entry.date).toLocaleDateString()}</td>
+                                             <td className="p-4 font-medium text-slate-800 group-hover:text-blue-700 transition-colors pr-4">{entry.description}</td>
+                                             <td className="p-4 text-right font-mono text-slate-600 font-medium">
+                                                {entry.debit > 0 ? entry.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="text-slate-200">-</span>}
+                                             </td>
+                                             <td className="p-4 text-right font-mono text-slate-600 font-medium">
+                                                {entry.credit > 0 ? entry.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : <span className="text-slate-200">-</span>}
+                                             </td>
+                                             <td className="p-4 text-right font-mono font-bold text-slate-900 bg-slate-50 border-l border-slate-100">
+                                                {runningBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                             </td>
+                                          </tr>
+                                       );
+                                    })
+                                 )}
+                              </tbody>
+                           </table>
+                        </div>
+                     </div>
                   </div>
 
                   <div className="absolute bottom-0 w-full p-8 border-t border-slate-100 text-center">

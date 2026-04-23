@@ -1,12 +1,15 @@
-
 import React, { useState, useEffect } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Package, Search, Plus, Save, ArrowLeft, Filter, MoreHorizontal, Settings, FileText, Calculator, X, Printer, Tag, RefreshCw, Edit2, Layers, DollarSign, Trash2, ChevronDown, AlertTriangle, Upload, Download, Database, ShoppingCart } from 'lucide-react';
-import { getProducts, createProduct, updateProduct, getCompanyProfile, getBrands, createBrand, deleteBrand, getPartners, deleteProduct, getLedgerEntries } from '../services/erpService';
-import { Product, Brand } from '../types';
+import { 
+  getProducts, getBrands, createProduct, updateProduct, deleteProduct, 
+  getCompanyProfile, deleteBrand, createBrand, getStockLedger, getStockMovements, deleteProductForce 
+} from '../services/erpService';
+import { ItemSearchSelect, GenericSearchSelect } from '../components/SearchableSelects';
+import { Product, Brand, StockMovement } from '../types';
 import { read, utils, writeFile } from 'xlsx';
 import { useNotification } from '../contexts/NotificationContext';
+import { Plus, ArrowLeft, Trash2, Search, Printer, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 
 const Inventory = ({ initialTab, initialFilter, initialEntityId, setIsDirty }: { initialTab?: 'LIST' | 'REPORT' | 'BRANDS' | 'LEDGER', initialFilter?: string, initialEntityId?: string, setIsDirty: (d: boolean) => void }) => {
   const { showNotification } = useNotification();
@@ -352,16 +355,14 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
             </label>
 
             {isCompanyWise && (
-              <select
-                value={selectedCompany}
-                onChange={e => setSelectedCompany(e.target.value)}
-                className="ml-2 border border-slate-300 rounded-2xl py-1 px-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-              >
-                <option value="">Select Company</option>
-                {brands.map(brand => (
-                  <option key={brand.id} value={brand.name}>{brand.name}</option>
-                ))}
-              </select>
+              <div className="w-48 ml-2 h-9">
+                <GenericSearchSelect
+                  options={brands.map(b => ({ id: b.name, name: b.name }))}
+                  value={selectedCompany}
+                  onChange={val => setSelectedCompany(val)}
+                  placeholder="Select Company"
+                />
+              </div>
             )}
           </div>
 
@@ -1790,16 +1791,13 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
           </div>
         </div>
  
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <div className="flex-1 lg:flex-none">
-            <select
-              className="bg-slate-50 border-0 rounded-2xl px-5 py-3 text-sm font-black text-slate-700 focus:ring-4 focus:ring-primary/20 outline-none w-full lg:min-w-[320px] transition-all shadow-inner"
+            <ItemSearchSelect
+              products={products}
               value={selectedProductId}
-              onChange={e => { setSelectedAccountId(e.target.value); setGenerated(false); }}
-            >
-              <option value="">-- Choose Specification --</option>
-              {products.map(p => <option key={p.id} value={p.id}>{p.name} • {p.sku}</option>)}
-            </select>
+              onChange={val => { setSelectedAccountId(val); setGenerated(false); }}
+              placeholder="Search Specification..."
+            />
           </div>
  
           <div className="flex items-center bg-slate-50 rounded-2xl px-4 py-1.5 shadow-inner border border-slate-100">
@@ -1988,7 +1986,7 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10 transition-all">
                   <tr className="bg-slate-900 text-white shadow-premium border-t-4 border-primary text-[8px] md:text-sm">
-                    <td colSpan={10} className="py-4 md:py-8 px-2 md:px-10 text-right font-black uppercase tracking-widest text-slate-500">Audit Result</td>
+                    <td colSpan={11} className="py-4 md:py-8 px-2 md:px-10 text-right font-black uppercase tracking-widest text-slate-500">Audit Result</td>
                     <td className="py-4 md:py-8 px-2 md:px-4 text-center font-black font-mono md:text-3xl bg-slate-800 text-primary border-l border-slate-700 shadow-inner">
                       {(ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balQty : openingQty).toLocaleString()}
                     </td>

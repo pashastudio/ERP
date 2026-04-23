@@ -17,7 +17,7 @@ import {
    Sparkles,
    ArrowLeft
 } from 'lucide-react';
-import { getAccounts, getPartners, getLedgerEntries, autoFixAccountingErrors } from '../services/erpService';
+import { getAccounts, getPartners, getLedgerEntries } from '../services/erpService';
 import { useNotification } from '../contexts/NotificationContext';
 
 // --- TYPES ---

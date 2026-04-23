@@ -161,11 +161,20 @@ const AppContent = () => {
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
+      document.body.style.height = '100%';
     } else {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.height = '';
     }
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.height = '';
     };
   }, [isMobileMenuOpen]);
 
@@ -1026,11 +1035,12 @@ const AppContent = () => {
       {/* MOBILE NAVIGATION DRAWER - MOVED OUTSIDE HEADER TO PREVENT TRANSFORM CLIPPING */}
       <div className={`lg:hidden fixed inset-0 z-[150] transition-all duration-500 ${isMobileMenuOpen ? 'visible' : 'invisible'}`}>
         <div 
-          className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0'}`} 
+          className={`absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity duration-500 ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0'}`} 
           onClick={() => setIsMobileMenuOpen(false)}
+          style={{ touchAction: 'none' }}
         ></div>
-        <div className={`absolute left-0 top-0 bottom-0 w-[300px] max-w-[85vw] bg-white dark:bg-slate-900 shadow-[0_0_50px_rgba(0,0,0,0.3)] transition-transform duration-500 transform flex flex-col overflow-hidden ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="p-5 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between bg-white dark:bg-slate-900 sticky top-0 z-10 shrink-0">
+        <div className={`absolute left-0 top-0 bottom-0 w-[300px] max-w-[85vw] bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-transform duration-500 transform flex flex-col overflow-hidden ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="p-5 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-10 shrink-0">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-gradient-to-br from-[#9146ff] to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
                 <Calculator size={20} />
@@ -1039,7 +1049,7 @@ const AppContent = () => {
             </div>
             <button 
               onClick={() => setIsMobileMenuOpen(false)} 
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors shrink-0"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors shrink-0 active:scale-90"
             >
               <X size={20} />
             </button>

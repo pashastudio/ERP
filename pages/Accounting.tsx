@@ -3,12 +3,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { getAccounts, getLedgerEntries, createJournalTransaction, createAccount, deleteAccount, updateAccount, getSessionUser, getCompanyProfile } from '../services/erpService';
+import { GenericSearchSelect } from '../components/SearchableSelects';
 import { useNotification } from '../contexts/NotificationContext';
 import { Calculator, FileText, Search, Save, ChevronDown, List, ArrowRight, RefreshCw, ToggleLeft, ToggleRight, Sparkles, Plus, Trash2, Folder, X, Briefcase, TrendingUp, TrendingDown, Wallet, Landmark, Check, Edit2, Printer, Download, ArrowLeft } from 'lucide-react';
 import { AccountType, Account } from '../types';
 
-const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 'LEDGER' | 'JOURNAL', initialEntityId?: string, setIsDirty: (d: boolean) => void }) => {
-  const [activeTab, setActiveTab] = useState<'LEDGER' | 'JOURNAL'>('LEDGER');
+const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 'LEDGER' | 'JOURNAL' | 'ACCOUNTS', initialEntityId?: string, setIsDirty: (d: boolean) => void }) => {
+  const [activeTab, setActiveTab] = useState<'LEDGER' | 'JOURNAL' | 'ACCOUNTS'>('LEDGER');
 
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
@@ -65,111 +66,26 @@ const Accounting = ({ initialTab, initialEntityId, setIsDirty }: { initialTab?: 
           >
             Journal Entry
           </button>
+          <button
+            onClick={() => { setActiveTab('ACCOUNTS'); setIsDirty(false); }}
+            className={`flex-1 lg:flex-none px-3 lg:px-8 py-2.5 rounded-full text-[9px] md:text-xs font-black uppercase tracking-widest transition-all duration-500 flex items-center justify-center active:scale-95 ${activeTab === 'ACCOUNTS'
+                ? 'bg-[#9146ff] !text-white shadow-xl shadow-[#9146ff]/20'
+                : 'text-slate-400 hover:text-slate-900 hover:bg-white/40'
+              }`}
+          >
+            Accounts
+          </button>
         </div>
       </div>
 
-      {activeTab === 'LEDGER' ? <LedgerTab initialAccountId={initialEntityId} /> : <JournalVoucherView setIsDirty={setIsDirty} />}
+      {activeTab === 'LEDGER' && <LedgerTab initialAccountId={initialEntityId} />}
+      {activeTab === 'JOURNAL' && <JournalVoucherView setIsDirty={setIsDirty} />}
+      {activeTab === 'ACCOUNTS' && <AccountsManagementView />}
     </div>
   );
 };
 
-// --- HELPER COMPONENT: SEARCHABLE SELECT ---
-const SearchableSelect = ({
-  options,
-  value,
-  onChange,
-  placeholder,
-  label,
-  icon: Icon
-}: {
-  options: { id: string; name: string; type: string }[];
-  value: string;
-  onChange: (val: string) => void;
-  placeholder: string;
-  label?: string;
-  icon?: any;
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [wrapperRef]);
-
-  const selectedOption = options.find(o => o.id === value);
-
-  const filtered = options.filter(o =>
-    o.name.toLowerCase().includes(search.toLowerCase()) ||
-    o.type.toLowerCase().includes(search.toLowerCase())
-  );
-
-  return (
-    <div className="w-full relative group" ref={wrapperRef}>
-      {label && <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1 tracking-wide">{label}</label>}
-      <div
-        className={`erp-input w-full flex items-center transition-all duration-300 cursor-text relative z-0 h-[50px] p-0 ${isOpen
-            ? 'ring-2 ring-primary/30 border-primary'
-            : 'hover:border-primary/50'
-          }`}
-        onClick={() => setIsOpen(true)}
-      >
-        <div className={`pl-4 transition-colors duration-300 ${isOpen ? 'text-primary' : 'text-slate-400'}`}>
-          {Icon ? <Icon size={18} /> : <Search size={18} />}
-        </div>
-        <input
-          type="text"
-          className="w-full h-full py-2 px-3 outline-none bg-transparent text-sm text-slate-800 placeholder-slate-400 font-bold"
-          placeholder={!isOpen && selectedOption ? selectedOption.name : placeholder}
-          value={isOpen ? search : (selectedOption?.name || '')}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setIsOpen(true);
-          }}
-          onFocus={() => {
-            setIsOpen(true);
-            setSearch('');
-          }}
-        />
-        <div className="pr-4 text-slate-400">
-          <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-primary' : ''}`} />
-        </div>
-      </div>
-
-      {isOpen && (
-        <div className="absolute left-0 top-full mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-100 z-50">
-          {filtered.length > 0 ? filtered.map(opt => (
-            <div
-              key={opt.id}
-              className={`px-4 py-3 cursor-pointer text-sm flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors ${selectedOption?.id === opt.id ? 'bg-primary/10 text-primary' : 'text-slate-700 hover:bg-slate-50'}`}
-              onClick={() => {
-                onChange(opt.id);
-                setSearch('');
-                setIsOpen(false);
-              }}
-            >
-              <div className="flex flex-col">
-                <span className="font-extrabold">{opt.name}</span>
-                <span className="text-[10px] text-slate-400 font-mono">{opt.id}</span>
-              </div>
-              <span className={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-widest bg-slate-100 text-slate-500`}>
-                {opt.type}
-              </span>
-            </div>
-          )) : (
-            <div className="p-4 text-sm text-slate-400 text-center italic">No matching accounts found</div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
 
 
 // --- JOURNAL VOUCHER (JV) COMPONENT ---
@@ -364,7 +280,7 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Select Account</label>
-                      <SearchableSelect
+                      <GenericSearchSelect
                         options={accountOptions}
                         value={singleForm.targetAccountId}
                         onChange={(val) => updateSingle({ targetAccountId: val })}
@@ -452,7 +368,7 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                      <div className="flex items-center text-emerald-700 font-black text-[10px] uppercase tracking-widest mb-2 border-b border-emerald-100 pb-2">
                        <span className="bg-emerald-100 px-2 py-0.5 rounded shadow-sm mr-2 text-emerald-600">DR</span> Debit Side
                      </div>
-                     <SearchableSelect
+                     <GenericSearchSelect
                        options={accountOptions}
                        value={doubleForm.debitAccountId}
                        onChange={(val) => updateDouble({ debitAccountId: val })}
@@ -466,7 +382,7 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
                      <div className="flex items-center text-rose-700 font-black text-[10px] uppercase tracking-widest mb-2 border-b border-rose-100 pb-2">
                        <span className="bg-rose-100 px-2 py-0.5 rounded shadow-sm mr-2 text-rose-600">CR</span> Credit Side
                      </div>
-                     <SearchableSelect
+                     <GenericSearchSelect
                        options={accountOptions}
                        value={doubleForm.creditAccountId}
                        onChange={(val) => updateDouble({ creditAccountId: val })}
@@ -509,6 +425,107 @@ const JournalVoucherView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }
 
         </div>
       </div>
+    </div>
+  );
+};
+
+
+// --- ACCOUNTS MANAGEMENT VIEW ---
+const AccountsManagementView = () => {
+  const [accounts, setAccounts] = useState<Account[]>(getAccounts());
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [accountToEdit, setAccountToEdit] = useState<Account | null>(null);
+  const { showNotification } = useNotification();
+  const user = getSessionUser();
+  const isAdmin = user?.role === 'ADMIN';
+
+  const refreshAccounts = () => {
+    setAccounts([...getAccounts()]);
+  };
+
+  const handleDeleteAccount = async (id: string) => {
+    if (!window.confirm("Delete this account? This will only work if there are no transactions linked to it.")) return;
+    try {
+      await deleteAccount(id);
+      showNotification("Account deleted successfully", 'SUCCESS');
+      refreshAccounts();
+    } catch (err: any) {
+      showNotification(err.message, 'ERROR');
+    }
+  };
+
+  const types = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY, AccountType.INCOME, AccountType.EXPENSE];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div>
+          <h3 className="text-xl font-black text-slate-800 uppercase">Chart of Accounts</h3>
+          <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Manage your financial structures and categories</p>
+        </div>
+        {isAdmin && (
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="erp-button erp-button-primary px-6 py-3 h-auto text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 flex items-center gap-2"
+          >
+            <Plus size={18} strokeWidth={3} /> Add New Account
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {types.map(type => (
+          <div key={type} className="bg-white rounded-3xl border border-slate-200 shadow-premium overflow-hidden">
+            <div className={`p-4 border-b flex items-center justify-between ${
+              type === AccountType.ASSET ? 'bg-emerald-50 border-emerald-100 text-emerald-700' :
+              type === AccountType.LIABILITY ? 'bg-orange-50 border-orange-100 text-orange-700' :
+              type === AccountType.INCOME ? 'bg-blue-50 border-blue-100 text-blue-700' :
+              type === AccountType.EXPENSE ? 'bg-rose-50 border-rose-100 text-rose-700' :
+              'bg-purple-50 border-purple-100 text-purple-700'
+            }`}>
+              <h4 className="font-black uppercase tracking-widest text-xs">{type} Accounts</h4>
+              <span className="text-[10px] font-bold px-2 py-0.5 bg-white/50 rounded-full">
+                {accounts.filter(a => a.type === type).length}
+              </span>
+            </div>
+            <div className="divide-y divide-slate-50 max-h-[400px] overflow-y-auto custom-scrollbar">
+              {accounts.filter(a => a.type === type).map(acc => (
+                <div key={acc.id} className="p-4 hover:bg-slate-50 transition-colors group flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-mono text-[10px] font-bold text-slate-400">{acc.code}</span>
+                      {acc.isSystem && <span className="text-[8px] font-black bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-tighter">System</span>}
+                    </div>
+                    <div className="font-bold text-slate-700 text-sm">{acc.name}</div>
+                  </div>
+                  {isAdmin && !acc.isSystem && (
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                      <button 
+                        onClick={() => setAccountToEdit(acc)}
+                        className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button 
+                        onClick={() => handleDeleteAccount(acc.id)}
+                        className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {accounts.filter(a => a.type === type).length === 0 && (
+                <div className="p-8 text-center text-slate-400 text-[10px] font-bold uppercase italic">No accounts in this category</div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showCreateModal && <CreateAccountModal onClose={() => setShowCreateModal(false)} onSuccess={refreshAccounts} />}
+      {accountToEdit && <CreateAccountModal editingAccount={accountToEdit} onClose={() => setAccountToEdit(null)} onSuccess={refreshAccounts} />}
     </div>
   );
 };
@@ -728,8 +745,8 @@ const LedgerTab = ({ initialAccountId }: { initialAccountId?: string }) => {
           </div>
         </div>
 
-       <div className="erp-table-wrapper flex-1 custom-scrollbar">
-         <table className="erp-table">
+       <div className="erp-table-wrapper flex-1 overflow-x-auto custom-scrollbar">
+         <table className="erp-table min-w-[800px]">
            <thead>
              <tr>
                <th className="w-32">Date</th>

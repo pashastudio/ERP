@@ -1943,11 +1943,12 @@ export const resetERPData = async () => {
   });
 };
 
-export const autoFixAccountingErrors = async (): Promise<{ fixed: number; details: string[] }> => {
-  let fixedCount = 0;
+// This is purely diagnostic and does not modify the database
+export const analyzeAccountingErrors = async (): Promise<{ found: number; details: string[] }> => {
+  let foundCount = 0;
   const details: string[] = [];
 
-  // 1. FIX PRODUCT STOCK VALUATION VS LEDGER
+  // 1. CHECK PRODUCT STOCK VALUATION VS LEDGER
   for (const p of products) {
     const productLedgerEntries = ledgerEntries.filter(e => e.productId === p.id);
     const ledgerQty = productLedgerEntries.reduce((sum, e) => {
@@ -1956,31 +1957,12 @@ export const autoFixAccountingErrors = async (): Promise<{ fixed: number; detail
     
     if (Math.abs(p.stockQuantity - ledgerQty) > 0.001) {
       const diff = p.stockQuantity - ledgerQty;
-      const txId = generateId();
-      const date = new Date().toISOString().split('T')[0];
-      const val = Math.abs(diff) * p.purchasePrice;
-      
-      const correctionEntry: LedgerEntry = {
-        id: generateId(), transactionId: txId, accountId: '1300', productId: p.id,
-        quantity: diff, date, description: `Auto-Correction: Stock mismatch fixed`,
-        debit: diff > 0 ? val : 0, credit: diff < 0 ? val : 0
-      };
-
-      const offsetEntry: LedgerEntry = {
-        id: generateId(), transactionId: txId, accountId: '3900', date,
-        description: `Auto-Correction: Stock offset for ${p.name}`,
-        debit: diff < 0 ? val : 0, credit: diff > 0 ? val : 0
-      };
-
-      await addToStore('ledger_entries', correctionEntry);
-      await addToStore('ledger_entries', offsetEntry);
-      ledgerEntries.push(correctionEntry, offsetEntry);
-      fixedCount++;
-      details.push(`Fixed stock mismatch for ${p.name}: ${diff > 0 ? '+' : ''}${diff} units.`);
+      foundCount++;
+      details.push(`Mismatch in ${p.name}: System Stock (${p.stockQuantity}) vs Ledger History (${ledgerQty.toFixed(2)}). Diff: ${diff.toFixed(2)}`);
     }
   }
 
-  // 2. FIX UNBALANCED TRANSACTIONS (Dr != Cr)
+  // 2. CHECK UNBALANCED TRANSACTIONS (Dr != Cr)
   const txMap = new Map<string, { dr: number, cr: number, date: string, desc: string }>();
   ledgerEntries.forEach(e => {
     if (!e.transactionId) return;
@@ -1993,27 +1975,15 @@ export const autoFixAccountingErrors = async (): Promise<{ fixed: number; detail
   for (const [txId, totals] of txMap.entries()) {
     const diff = totals.dr - totals.cr;
     if (Math.abs(diff) >= 0.01) {
-      const date = totals.date;
-      const correctionEntry: LedgerEntry = {
-        id: generateId(),
-        transactionId: txId,
-        accountId: '3900', // Opening Balance Equity (Suspense)
-        date,
-        description: `Auto-Balance Correction for Tx: ${totals.desc.substring(0, 30)}...`,
-        debit: diff < 0 ? Math.abs(diff) : 0,
-        credit: diff > 0 ? Math.abs(diff) : 0
-      };
-
-      await addToStore('ledger_entries', correctionEntry);
-      ledgerEntries.push(correctionEntry);
-      fixedCount++;
-      details.push(`Balanced Transaction ${txId}: ${diff > 0 ? 'Added Credit' : 'Added Debit'} of Rs. ${Math.abs(diff).toLocaleString()}`);
+      foundCount++;
+      details.push(`Unbalanced Transaction: ${totals.desc.substring(0, 30)} (ID: ${txId}) is off by Rs. ${Math.abs(diff).toLocaleString()}.`);
     }
   }
 
-  if (fixedCount > 0) notifyDataChanged();
-  return { fixed: fixedCount, details };
+  return { found: foundCount, details };
 };
+
+
 
 // --- AI INTENT PROCESSING ---
 
@@ -3343,34 +3313,25 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
         if (acc.code === '1200' || acc.code === '2000') return;
 
         let bal = balancesMap.get(acc.id) || 0;
+        const isClaimAcc = acc.name.toLowerCase().includes('claim');
 
         // Apply Net Income to Retained Earnings
         if (acc.code === '3100') {
-             // Net Income is Profit (+). Equity is Credit (-).
-             // To increase Equity, we need to make 'bal' more negative (Credit).
-             // So we subtract Net Income? No.
-             // balancesMap stores Dr - Cr.
-             // If Profit 1000. We want Equity to increase. 
-             // If 3100 was 0. New Balance (Dr-Cr) should be -1000 (Cr).
-             // So bal -= netIncome.
              bal -= netIncome; 
              hasRetainedEarnings = true;
         }
 
         // Only process if non-zero
         if (Math.abs(bal) >= 0.01) {
+            const line = { accountId: acc.id, accountName: acc.name, amount: bal };
             
             if (acc.type === AccountType.ASSET) {
-                // Assets are Dr (+). Bal is Dr - Cr.
-                // If Bal is positive, it's an Asset.
-                // If Bal is negative, it's a negative Asset (Credit).
-                // We add exactly 'bal' to totalAssets to respect sign.
                 totalAssets += bal;
                 
-                const line = { accountId: acc.id, accountName: acc.name, amount: bal };
-                
-                // SPLIT CASH & BANK
-                if (acc.code === '1001') {
+                if (isClaimAcc) {
+                    claimReceivables.push(line);
+                    totalClaimReceivable += bal;
+                } else if (acc.code === '1001') {
                     cashAccounts.push(line);
                 } else if (acc.isBank) {
                     bankAccounts.push(line);
@@ -3379,17 +3340,17 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
                 }
 
             } else if (acc.type === AccountType.LIABILITY) {
-                // Liab are Cr (-). Bal is Dr - Cr.
-                // If Bal is -1000. It's a Liability of 1000.
-                // We want positive total for report.
-                // totalLiabilities += (bal * -1).
                 const val = bal * -1;
                 totalLiabilities += val;
-                liabilities.push({ accountId: acc.id, accountName: acc.name, amount: val });
+                
+                if (isClaimAcc) {
+                    claimPayables.push({ ...line, amount: val });
+                    totalClaimPayable += val;
+                } else {
+                    liabilities.push({ accountId: acc.id, accountName: acc.name, amount: val });
+                }
 
             } else if (acc.type === AccountType.EQUITY) {
-                // Equity are Cr (-).
-                // If Bal is -5000. Equity is 5000.
                 const val = bal * -1;
                 totalEquity += val;
                 equity.push({ accountId: acc.id, accountName: acc.name, amount: val });
@@ -3484,44 +3445,44 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
           }
       });
       
-      // RE-IMPLEMENT MEMORY BREAKDOWN SIMPLER
-      // Iterate ledger, accumulate 1200/2000 totals by category
-      let arCust = 0, arClaim = 0, arOther = 0;
-      let apSupp = 0, apClaim = 0, apOther = 0;
+      // Accumulate gross debit & credit separately per category
+      let arCustDr = 0, arCustCr = 0;
+      let arClaimDr = 0, arClaimCr = 0;
+      let arOtherDr = 0, arOtherCr = 0;
+      let apSuppDr = 0, apSuppCr = 0;
+      let apClaimDr = 0, apClaimCr = 0;
+      let apOtherDr = 0, apOtherCr = 0;
 
       ledgerEntries.forEach(entry => {
-          const val = entry.debit - entry.credit;
           if (entry.accountId === '1200') {
               const p = partners.find(x => x.id === entry.entityId);
-              if (p?.type === 'CUSTOMER') arCust += val;
-              else if (p?.type === 'CLAIM' || p?.claimAccountType === 'RECEIVABLE') arClaim += val;
-              else arOther += val;
+              if (p?.type === 'CUSTOMER') { arCustDr += entry.debit; arCustCr += entry.credit; }
+              else if (p?.type === 'CLAIM' && p?.claimAccountType === 'RECEIVABLE') { arClaimDr += entry.debit; arClaimCr += entry.credit; }
+              else { arOtherDr += entry.debit; arOtherCr += entry.credit; }
           }
           else if (entry.accountId === '2000') {
               const p = partners.find(x => x.id === entry.entityId);
-              if (p?.type === 'SUPPLIER') apSupp += val;
-              else if (p?.type === 'CLAIM' || p?.claimAccountType === 'PAYABLE') apClaim += val;
-              else apOther += val;
+              if (p?.type === 'SUPPLIER') { apSuppDr += entry.debit; apSuppCr += entry.credit; }
+              else if (p?.type === 'CLAIM' && p?.claimAccountType === 'PAYABLE') { apClaimDr += entry.debit; apClaimCr += entry.credit; }
+              else { apOtherDr += entry.debit; apOtherCr += entry.credit; }
           }
       });
 
-      // Construct Mock Breakdown Objects for the Helper
+      // Construct Mock Breakdown Objects for the Helper (matches SQL structure)
       const memoryBreakdown = [
-          { account_id: '1200', partner_type: 'CUSTOMER', total_debit: arCust, total_credit: 0 },
-          { account_id: '1200', partner_type: 'CLAIM', total_debit: arClaim, total_credit: 0 }, // Simplified
-          { account_id: '1200', partner_type: 'OTHER', total_debit: arOther, total_credit: 0 },
-          { account_id: '2000', partner_type: 'SUPPLIER', total_debit: apSupp, total_credit: 0 }, // val is likely negative
-          { account_id: '2000', partner_type: 'CLAIM', total_debit: apClaim, total_credit: 0 },
-          { account_id: '2000', partner_type: 'OTHER', total_debit: apOther, total_credit: 0 }
+          { account_id: '1200', partner_type: 'CUSTOMER',  total_debit: arCustDr,  total_credit: arCustCr },
+          { account_id: '1200', partner_type: 'CLAIM',     total_debit: arClaimDr, total_credit: arClaimCr },
+          { account_id: '1200', partner_type: 'OTHER',     total_debit: arOtherDr, total_credit: arOtherCr },
+          { account_id: '2000', partner_type: 'SUPPLIER',  total_debit: apSuppDr,  total_credit: apSuppCr },
+          { account_id: '2000', partner_type: 'CLAIM',     total_debit: apClaimDr, total_credit: apClaimCr },
+          { account_id: '2000', partner_type: 'OTHER',     total_debit: apOtherDr, total_credit: apOtherCr },
       ];
       
       processAccounts(balancesMap, memoryBreakdown, memoryBreakdown);
   }
   
-  // FINAL ADJUSTMENT: Add Claims to Main Totals
-  // Wait, processAccounts already added them to totalAssets/Liabilities in the breakdown section
-  totalAssets += totalClaimReceivable;
-  totalLiabilities += totalClaimPayable;
+  // NOTE: processAccounts() already aggregates claimReceivables into totalAssets
+  // and claimPayables into totalLiabilities, so we do NOT add them again here.
 
   // Calculate Suspense (Difference)
   // Assets = Liabilities + Equity
@@ -3540,44 +3501,13 @@ export const getBalanceSheet = async (): Promise<BalanceSheetData> => {
 
 // --- DATA BACKUP & RESTORE ---
 
-export const reconcileInventory = async () => {
+export const reconcileInventory = async (): Promise<number> => {
   const totalStockValue = products.reduce((sum, p) => sum + ((p.stockQuantity || 0) * (p.purchasePrice || 0)), 0);
   const currentLedgerBalance = getAccountBalance('1300');
   const diff = totalStockValue - currentLedgerBalance;
-
-  if (Math.abs(diff) > 0.01) {
-    const txId = generateId();
-    const date = new Date().toISOString().split('T')[0];
-    const db = getDB();
-    const tx = db.transaction(['ledger_entries'], 'readwrite');
-    const store = tx.objectStore('ledger_entries');
-
-    const entry1: LedgerEntry = {
-      id: generateId(), transactionId: txId, accountId: '1300', 
-      date, description: `Inventory Reconciliation Adjustment`,
-      debit: diff > 0 ? diff : 0,
-      credit: diff < 0 ? Math.abs(diff) : 0
-    };
-
-    const entry2: LedgerEntry = {
-      id: generateId(), transactionId: txId, accountId: '3900', 
-      date, description: `Inventory Reconciliation Offset`,
-      debit: diff < 0 ? Math.abs(diff) : 0,
-      credit: diff > 0 ? diff : 0
-    };
-
-    store.add(entry1);
-    store.add(entry2);
-    
-    await new Promise<void>((resolve) => {
-      tx.oncomplete = () => {
-        ledgerEntries.push(entry1, entry2);
-        resolve();
-      };
-    });
-    await logAuditAction('CREATE', 'INVENTORY', `Reconciled Inventory (Auto-Adjustment)`, txId);
-    notifyDataChanged();
-  }
+  
+  // We no longer automatically add entries. Just return the discrepancy.
+  return diff;
 };
 
 export const exportDatabase = async () => {

@@ -9,6 +9,7 @@ import autoTable from 'jspdf-autotable';
 import {
    getPartners, getProducts, getBrands, createSalesInvoice, createPurchaseInvoice, getInvoices, getInvoicesPaginated, getInvoiceById, updateSalesInvoice, updatePurchaseInvoice, createPartner, updatePartner, getEntityLedger, getLedgerEntries, getPartnerBalance, getCompanyProfile, createQuotation, updateQuotation, checkEditPermission, deletePartner, deleteInvoice, getSessionUser
 } from '../services/erpService';
+import { ItemSearchSelect, PartnerSearchSelect } from '../components/SearchableSelects';
 import { read, utils, writeFile } from 'xlsx';
 import { InvoiceItem, Invoice, BusinessPartner, Product, LedgerEntry } from '../types';
 import { useNotification } from '../contexts/NotificationContext';
@@ -1618,140 +1619,7 @@ const InvoiceManager = ({ type, initialFilter, setIsDirty }: { type: 'SALES' | '
 };
 
 // ... (ProductSelect and InvoiceForm remain unchanged, skipped for brevity)
-// Custom Product Select Component
-const ProductSelect = ({ products, value, onChange, disabled, compact }: { products: Product[], value: string, onChange: (val: string) => void, disabled?: boolean, compact?: boolean }) => {
-   const [isOpen, setIsOpen] = useState(false);
-   const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
-   const wrapperRef = useRef<HTMLDivElement>(null);
-   const dropdownRef = useRef<HTMLDivElement>(null);
-   const inputRef = useRef<HTMLInputElement>(null);
 
-   const selectedProduct = products.find(p => p.id === value);
-
-   useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-         const target = event.target as Node;
-         if (
-            wrapperRef.current &&
-            !wrapperRef.current.contains(target) &&
-            dropdownRef.current &&
-            !dropdownRef.current.contains(target)
-         ) {
-            setIsOpen(false);
-         }
-      };
-      document.addEventListener("mousedown", handleClickOutside);
-      window.addEventListener("scroll", () => setIsOpen(false), true);
-
-      return () => {
-         document.removeEventListener("mousedown", handleClickOutside);
-         window.removeEventListener("scroll", () => setIsOpen(false), true);
-      };
-   }, []);
-
-   useEffect(() => {
-      if (selectedProduct) {
-         setSearchTerm(selectedProduct.name);
-      } else {
-         setSearchTerm('');
-      }
-   }, [selectedProduct]);
-
-   const updateCoords = () => {
-      if (inputRef.current) {
-         const rect = inputRef.current.getBoundingClientRect();
-         const isMobile = window.innerWidth < 768;
-         setCoords({
-            top: rect.bottom + window.scrollY + 4,
-            left: isMobile ? 16 : rect.left + window.scrollX,
-            width: isMobile ? window.innerWidth - 32 : 400
-         });
-      }
-   };
-
-   const handleOpen = () => {
-      if (disabled) return;
-      updateCoords();
-      setIsOpen(true);
-      if (selectedProduct && searchTerm === selectedProduct.name) {
-         setSearchTerm('');
-      }
-   };
-
-   const filtered = products.filter(p => {
-      const term = searchTerm.toLowerCase();
-      return (
-         p.name.toLowerCase().includes(term) ||
-         p.sku.toLowerCase().includes(term) ||
-         (p.brand && p.brand.toLowerCase().includes(term)) ||
-         (p.category && p.category.toLowerCase().includes(term))
-      );
-   });
-
-   return (
-      <div className="relative w-full h-full" ref={wrapperRef}>
-          <input
-             ref={inputRef}
-             type="text"
-             className={`excel-input w-full ${compact ? 'h-8 px-2 text-[10px]' : 'h-10 px-4 text-sm'} bg-transparent border-none outline-none font-black text-slate-700 placeholder-slate-400 ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
-             placeholder={disabled ? '' : (compact ? "Pick..." : "Choose an item...")}
-             value={isOpen ? searchTerm : (selectedProduct?.name || '')}
-             onChange={e => {
-                if (disabled) return;
-                setSearchTerm(e.target.value);
-                if (!isOpen) handleOpen();
-             }}
-             onFocus={handleOpen}
-             readOnly={disabled}
-          />
-
-         {!isOpen && !value && !disabled && <ChevronDown className="absolute right-3 top-3 text-slate-300 pointer-events-none" size={14} />}
-
-         {isOpen && createPortal(
-            <div
-               ref={dropdownRef}
-               className="fixed bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-lg shadow-xl max-h-72 flex flex-col overflow-hidden z-[9999]"
-               style={{
-                  top: coords.top - window.scrollY, // Adjust for fixed positioning logic
-                  left: coords.left,
-                  width: coords.width
-               }}
-            >
-               <div className="sticky top-0 bg-slate-100 dark:bg-neutral-800 px-4 py-2 border-b border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-600 dark:text-slate-300 flex justify-between uppercase">
-                  <span>Item Details</span>
-                  <span>Stock</span>
-               </div>
-               <div className="overflow-y-auto flex-1">
-                  {filtered.length > 0 ? filtered.map(p => (
-                     <div
-                        key={p.id}
-                        className="px-4 py-3 text-sm cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30 border-b border-slate-100 dark:border-neutral-800 last:border-0 flex justify-between items-center transition-colors"
-                        onMouseDown={(e) => {
-                           e.preventDefault(); // Prevent input blur
-                           onChange(p.id);
-                           setIsOpen(false);
-                           setSearchTerm(p.name);
-                        }}
-                     >
-                        <div className="flex flex-col">
-                           <span className="font-bold text-slate-800 dark:text-slate-100">{p.name}</span>
-                           <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">{p.sku} • {p.brand}</span>
-                        </div>
-                        <span className={`text-xs font-bold px-2.5 py-1 ${p.stockQuantity > 0 ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-400' : 'text-red-700 bg-red-50 dark:bg-red-900/30 dark:text-red-400'} rounded`}>
-                           {p.stockQuantity}
-                        </span>
-                     </div>
-                  )) : (
-                     <div className="p-4 text-center text-slate-500 text-sm font-semibold">No items matched</div>
-                  )}
-               </div>
-            </div>,
-            document.body
-         )}
-      </div>
-   );
-};
 
 const MobileInvoiceItemCard = ({
    item,
@@ -2326,20 +2194,17 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
 
                <div className="space-y-1">
                   <label className="text-[10px] font-bold text-slate-400 uppercase pl-1">Partner</label>
-                  <div className="relative flex items-center bg-white rounded-xl p-1 shadow-sm border border-slate-100/50">
-                     <select
-                        disabled={readOnly}
-                        className="flex-1 text-[13px] font-bold h-9 bg-transparent appearance-none focus:outline-none px-3 text-slate-800 w-full"
+                  <div className="relative flex items-center bg-white rounded-xl shadow-sm border border-slate-100/50">
+                     <PartnerSearchSelect
+                        partners={partners}
                         value={header.partnerId}
-                        onChange={e => {
-                           setHeader({ ...header, partnerId: e.target.value });
-                           setCurrentBalance(getPartnerBalance(e.target.value));
+                        onChange={val => {
+                           setHeader({ ...header, partnerId: val });
+                           setCurrentBalance(getPartnerBalance(val));
                         }}
-                     >
-                        <option value="">Select Contact...</option>
-                        {partners.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                     </select>
-                     <ChevronDown className="absolute right-3 text-slate-400" size={14} />
+                        disabled={readOnly}
+                        placeholder="Select Contact..."
+                     />
                   </div>
                </div>
 
@@ -2451,16 +2316,14 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                  {/* Row 1: Full Width Item Details */}
                                  <div className="flex flex-col gap-1.5 w-full">
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Selected Product</label>
-                                    <div className="h-[52px] bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-[1.25rem] flex items-center px-4 overflow-hidden focus-within:border-[#9146ff] focus-within:ring-4 focus-within:ring-[#9146ff]/10 shadow-sm transition-all group">
-                                       <select
-                                          className="text-[14px] font-bold bg-transparent appearance-none w-full focus:outline-none text-slate-800 dark:text-slate-200 truncate py-1"
-                                          disabled={readOnly}
+                                    <div className="h-[52px] bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-[1.25rem] flex items-center overflow-hidden focus-within:border-[#9146ff] focus-within:ring-4 focus-within:ring-[#9146ff]/10 shadow-sm transition-all group">
+                                       <ItemSearchSelect
+                                          products={products}
                                           value={row.productId || ''}
-                                          onChange={(e) => updateRow(i, 'productId', e.target.value)}
-                                       >
-                                          <option value="">Search & Select Item...</option>
-                                          {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                       </select>
+                                          onChange={(val) => updateRow(i, 'productId', val)}
+                                          disabled={readOnly}
+                                          placeholder="Search Item..."
+                                       />
                                     </div>
                                  </div>
 
@@ -2567,8 +2430,8 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                         return (
                            <tr key={i} className="group hover:bg-blue-50/10 transition-colors">
                               <td className="py-3 px-4 text-center text-[11px] text-slate-400 font-mono font-bold tracking-widest">{i + 1}</td>
-                              <td className="p-0">
-                                 <ProductSelect
+                              <td className="p-0 h-12">
+                                 <ItemSearchSelect
                                     products={products}
                                     value={row.productId || ''}
                                     onChange={(val) => updateRow(i, 'productId', val)}

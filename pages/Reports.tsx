@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { getBalanceSheet, getCompanyProfile, getAccounts, getAccountBalance, reconcileInventory, autoFixAccountingErrors, forceSyncDataToSQL, getDBStatus, getLedgerEntries } from '../services/erpService';
+import { getBalanceSheet, getCompanyProfile, getAccounts, getAccountBalance, reconcileInventory, analyzeAccountingErrors, forceSyncDataToSQL, getDBStatus, getLedgerEntries } from '../services/erpService';
 import { AccountType } from '../types';
 import LedgerReconciliation from './LedgerReconciliation';
 import {
@@ -81,19 +81,19 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
    };
 
    const handleAutoFix = async () => {
-      if (!window.confirm("This will scan the entire ERP for accounting discrepancies (like stock vs ledger mismatches) and attempt to fix them automatically. Proceed?")) return;
+      if (!window.confirm("This will scan the entire ERP for accounting discrepancies (like stock vs ledger mismatches). Proceed with Audit?")) return;
 
       setIsFixing(true);
       try {
-         const results = await autoFixAccountingErrors();
-         setFixResults(results);
-         if (results.fixed > 0) {
-            showNotification(`Successfully fixed ${results.fixed} accounting discrepancies!`, "SUCCESS");
+         const results = await analyzeAccountingErrors();
+         setFixResults({ fixed: results.found, details: results.details });
+         if (results.found > 0) {
+            showNotification(`Found ${results.found} accounting discrepancies. Please review and fix manually.`, "INFO");
          } else {
             showNotification("No accounting errors found. Your system is healthy!", "SUCCESS");
          }
       } catch (error: any) {
-         showNotification("Fix failed: " + error.message, "ERROR");
+         showNotification("Audit failed: " + error.message, "ERROR");
       } finally {
          setIsFixing(false);
       }
@@ -293,19 +293,26 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                          onClick={async () => {
                             if (!window.confirm("Start Full System Maintenance?")) return;
                             setIsFixing(true);
-                            try {
-                               const fixRes = await autoFixAccountingErrors();
-                               await reconcileInventory();
-                               const syncRes = await forceSyncDataToSQL();
-                               let details = fixRes.fixed > 0 ? [...fixRes.details] : ["No internal ledger errors found"];
-                               details.push(`Database Synced: ${syncRes.ledger} Ledger Entries`);
-                               setFixResults({ fixed: fixRes.fixed, details: details });
-                               showNotification("System Fully Repaired & Balanced!", "SUCCESS");
-                            } catch (e: any) {
-                               showNotification("Maintenance Failed: " + e.message, "ERROR");
-                            } finally {
-                               setIsFixing(false);
-                            }
+                             try {
+                                const fixRes = await analyzeAccountingErrors();
+                                const invDiff = await reconcileInventory();
+                                const syncRes = await forceSyncDataToSQL();
+                                
+                                let details = fixRes.found > 0 ? [...fixRes.details] : ["No internal ledger errors found"];
+                                if (Math.abs(invDiff) > 0.01) {
+                                   details.push(`Inventory Mismatch: Total Stock Value vs Ledger is off by Rs. ${invDiff.toLocaleString()}`);
+                                } else {
+                                   details.push("Inventory valuation matches ledger perfectly.");
+                                }
+                                details.push(`Database Synced: ${syncRes.ledger} Ledger Entries`);
+                                
+                                setFixResults({ fixed: fixRes.found + (Math.abs(invDiff) > 0.01 ? 1 : 0), details: details });
+                                showNotification("System Audit & SQL Sync Complete!", "SUCCESS");
+                             } catch (e: any) {
+                                showNotification("Maintenance Failed: " + e.message, "ERROR");
+                             } finally {
+                                setIsFixing(false);
+                             }
                          }}
                          disabled={isFixing}
                          className="erp-button erp-button-primary h-9 px-3 md:px-5 text-[9px] md:text-sm font-black uppercase active:scale-95 shadow-md shadow-primary/20 shrink-0 flex items-center justify-center gap-1.5"
@@ -338,10 +345,10 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                            <CheckCircle size={32} />
                         </div>
                         <h4 className="text-xl font-bold text-slate-800 dark:text-white">
-                           {fixResults.fixed > 0 ? `${fixResults.fixed} Discrepancies Fixed` : 'System is Healthy'}
+                           {fixResults.fixed > 0 ? `${fixResults.fixed} Discrepancies Found` : 'System is Healthy'}
                         </h4>
                         <p className="text-sm text-slate-500 mt-1">
-                           {fixResults.fixed > 0 ? 'The following accounting errors were resolved:' : 'No errors found in stock or ledger valuation.'}
+                           {fixResults.fixed > 0 ? 'The following issues were identified (Manual entry required):' : 'No errors found in stock or ledger valuation.'}
                         </p>
                      </div>
 
@@ -400,7 +407,25 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                            <p className="text-slate-500 dark:text-slate-400">Generating Financial Statement...</p>
                         </div>
                      ) : (
-                        <ProfessionalBalanceSheet data={balanceSheet} />
+                        <ProfessionalBalanceSheet 
+                           data={balanceSheet} 
+                           onRepair={async () => {
+                              setIsFixing(true);
+                              try {
+                                 const fixRes = await analyzeAccountingErrors();
+                                 const invDiff = await reconcileInventory();
+                                 const syncRes = await forceSyncDataToSQL();
+                                 let details = fixRes.found > 0 ? [...fixRes.details] : ["No internal ledger errors found"];
+                                 if (Math.abs(invDiff) > 0.01) details.push(`Inventory Mismatch: Rs. ${invDiff.toLocaleString()}`);
+                                 details.push(`Database Synced: ${syncRes.ledger} Ledger Entries`);
+                                 setFixResults({ fixed: fixRes.found + (Math.abs(invDiff) > 0.01 ? 1 : 0), details });
+                              } catch (e: any) {
+                                 showNotification("Audit Failed: " + e.message, "ERROR");
+                              } finally {
+                                 setIsFixing(false);
+                              }
+                           }} 
+                        />
                      )
                   ) : (
                      <ProfitLossDesign
@@ -430,13 +455,237 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
 };
 
 // ==========================================
-// 🏛️ PROFESSIONAL BALANCE SHEET (T-FORMAT)
+// 🏛️ PROFESSIONAL BALANCE SHEET (MOBILE-FIRST)
 // ==========================================
-const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
-   const displayTotalAssets = data.totalAssets;
-   const displayTotalLiabilities = data.totalLiabilities;
-   const displayTotalEquity = data.totalEquity;
+const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () => void }) => {
+   const displayTotalAssets = data.totalAssets || 0;
+   const displayTotalLiabilities = data.totalLiabilities || 0;
+   const displayTotalEquity = data.totalEquity || 0;
+   const totalClaimReceivable = data.totalClaimReceivable || 0;
+   const totalClaimPayable = data.totalClaimPayable || 0;
    const difference = data.suspenseAmount || 0;
+
+   const fmt = (n: number) => Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+   // ── Reusable sub-components ──────────────────────────────────────
+
+   const SectionCard = ({ children, color }: { children: React.ReactNode; color: string }) => (
+      <div className={`rounded-2xl border p-4 md:p-6 ${color}`}>{children}</div>
+   );
+
+   const SectionTitle = ({ label, sub, icon }: { label: string; sub: string; icon: React.ReactNode }) => (
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-current/10">
+         <div>
+            <h4 className="text-sm md:text-base font-black uppercase tracking-widest">{label}</h4>
+            <p className="text-[10px] font-bold opacity-60 uppercase tracking-wider mt-0.5">{sub}</p>
+         </div>
+         <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-current/10 shrink-0">{icon}</div>
+      </div>
+   );
+
+   const Row = ({ name, amount, dim = false }: { name: string; amount: number; dim?: boolean }) => (
+      <div className={`flex items-center justify-between py-2 border-b border-current/5 last:border-0 ${dim ? 'opacity-60' : ''}`}>
+         <span className="text-xs md:text-sm font-semibold pr-4 leading-snug">{name}</span>
+         <span className="font-mono font-bold text-sm md:text-base tabular-nums shrink-0">
+            {amount < 0 ? `(${fmt(amount)})` : fmt(amount)}
+         </span>
+      </div>
+   );
+
+   const SubTotal = ({ label, amount, color }: { label: string; amount: number; color: string }) => (
+      <div className={`flex items-center justify-between mt-3 pt-3 border-t-2 border-current/20`}>
+         <span className="text-xs font-black uppercase tracking-widest opacity-80">{label}</span>
+         <span className={`font-mono font-black text-base md:text-lg tabular-nums ${color}`}>{fmt(amount)}</span>
+      </div>
+   );
+
+   const EmptyRow = ({ msg }: { msg: string }) => (
+      <p className="text-xs italic opacity-50 text-center py-3">{msg}</p>
+   );
+
+   return (
+      <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500 pb-12">
+         
+         {/* --- TOP SUMMARY CARDS (Mobile Scrollable) --- */}
+         <div className="flex overflow-x-auto pb-4 gap-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3">
+            <div className="min-w-[280px] md:min-w-0 bg-emerald-600 text-white rounded-3xl p-6 shadow-xl shadow-emerald-500/20 relative overflow-hidden group">
+               <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-700"></div>
+               <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Total Assets</p>
+               <h3 className="text-2xl md:text-3xl font-black tabular-nums tracking-tighter">{fmt(displayTotalAssets)}</h3>
+               <div className="mt-4 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center"><Scale size={14} /></div>
+                  <span className="text-[10px] font-bold opacity-70 uppercase tracking-wider">Financial Position</span>
+               </div>
+            </div>
+
+            <div className="min-w-[280px] md:min-w-0 bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-3xl p-6 shadow-xl shadow-slate-900/20 relative overflow-hidden group">
+               <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all duration-700"></div>
+               <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Liabilities + Equity</p>
+               <h3 className="text-2xl md:text-3xl font-black tabular-nums tracking-tighter">{fmt(displayTotalLiabilities + displayTotalEquity)}</h3>
+               <div className="mt-4 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-blue-500/20 flex items-center justify-center"><TrendingDown size={14} /></div>
+                  <span className="text-[10px] font-bold opacity-70 uppercase tracking-wider">{Math.abs(difference) < 0.01 ? '✓ Balanced' : '⚠ Out of Balance'}</span>
+               </div>
+            </div>
+
+            <div className={`min-w-[280px] md:min-w-0 rounded-3xl p-6 shadow-xl relative overflow-hidden group ${Math.abs(difference) < 0.01 ? 'bg-indigo-600' : 'bg-rose-600'} text-white`}>
+               <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+               <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Suspense / Diff</p>
+               <h3 className="text-2xl md:text-3xl font-black tabular-nums tracking-tighter">{fmt(difference)}</h3>
+               <div className="mt-4 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center"><Filter size={14} /></div>
+                  <span className="text-[10px] font-bold opacity-70 uppercase tracking-wider">{Math.abs(difference) < 0.01 ? 'System Balanced' : 'Action Required'}</span>
+               </div>
+            </div>
+         </div>
+
+         {/* --- MAIN CONTENT GRID --- */}
+         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-10">
+            
+            {/* ASSETS COLUMN */}
+            <div className="space-y-6">
+               <div className="flex items-center justify-between px-2">
+                  <h3 className="text-xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">Assets Matrix</h3>
+                  <div className="h-0.5 flex-1 bg-gradient-to-r from-emerald-500/20 to-transparent mx-4 hidden md:block"></div>
+               </div>
+
+               {/* Cash & Bank Group */}
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <SectionCard color="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+                     <SectionTitle label="Cash & Bank" sub="Liquid Liquidity" icon={<Zap size={18} className="text-emerald-500" />} />
+                     {[...(data.cashAccounts || []), ...(data.bankAccounts || [])].length > 0
+                        ? [...(data.cashAccounts || []), ...(data.bankAccounts || [])].map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} />)
+                        : <EmptyRow msg="No cash balances" />
+                     }
+                  </SectionCard>
+
+                  <SectionCard color="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+                     <SectionTitle label="Fixed Assets" sub="Non-Current" icon={<Layers size={18} className="text-teal-500" />} />
+                     {data.assets.length > 0
+                        ? data.assets.map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} />)
+                        : <EmptyRow msg="No fixed assets" />
+                     }
+                  </SectionCard>
+               </div>
+
+               {/* Claim Receivables - HIGHLIGHTED */}
+               <div className="relative group">
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-[2.5rem] blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
+                  <div className="relative bg-white dark:bg-slate-900 border border-blue-100 dark:border-blue-900/50 rounded-[2rem] p-6 md:p-8 shadow-premium">
+                     <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-4">
+                           <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-blue-600">
+                              <TrendingUp size={24} strokeWidth={2.5} />
+                           </div>
+                           <div>
+                              <h4 className="text-lg font-black text-slate-800 dark:text-white uppercase tracking-tighter">Claim Receivables</h4>
+                              <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest mt-0.5">Asset Side Claims</p>
+                           </div>
+                        </div>
+                        <div className="text-right">
+                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Active</p>
+                           <p className="text-xl font-mono font-black text-blue-600 tabular-nums leading-none">{fmt(totalClaimReceivable)}</p>
+                        </div>
+                     </div>
+                     
+                     <div className="space-y-1">
+                        {data.claimReceivables?.length > 0
+                           ? data.claimReceivables.map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} />)
+                           : <EmptyRow msg="No active claim receivables" />
+                        }
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* LIABILITIES & EQUITY COLUMN */}
+            <div className="space-y-6">
+               <div className="flex items-center justify-between px-2">
+                  <h3 className="text-xl font-black text-slate-800 dark:text-white uppercase tracking-tighter">Liabilities & Ownership</h3>
+                  <div className="h-0.5 flex-1 bg-gradient-to-r from-amber-500/20 to-transparent mx-4 hidden md:block"></div>
+               </div>
+
+               <div className="grid grid-cols-1 gap-6">
+                  {/* Standard Liabilities */}
+                  <SectionCard color="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+                     <SectionTitle label="General Liabilities" sub="External Debt" icon={<TrendingDown size={18} className="text-amber-500" />} />
+                     {data.liabilities.length > 0
+                        ? data.liabilities.map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} />)
+                        : <EmptyRow msg="No liabilities" />
+                     }
+                     <SubTotal label="Sub-Total" amount={displayTotalLiabilities - totalClaimPayable} color="text-amber-600" />
+                  </SectionCard>
+
+                  {/* Claim Payables - HIGHLIGHTED */}
+                  <div className="relative group">
+                     <div className="absolute -inset-0.5 bg-gradient-to-r from-rose-600 to-orange-600 rounded-[2.5rem] blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
+                     <div className="relative bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/50 rounded-[2rem] p-6 md:p-8 shadow-premium">
+                        <div className="flex items-center justify-between mb-6">
+                           <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-900/40 flex items-center justify-center text-rose-600">
+                                 <TrendingDown size={24} strokeWidth={2.5} />
+                              </div>
+                              <div>
+                                 <h4 className="text-lg font-black text-slate-800 dark:text-white uppercase tracking-tighter">Claim Payables</h4>
+                                 <p className="text-[10px] font-bold text-rose-500 uppercase tracking-widest mt-0.5">Liability Side Claims</p>
+                              </div>
+                           </div>
+                           <div className="text-right">
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Payable</p>
+                              <p className="text-xl font-mono font-black text-rose-600 tabular-nums leading-none">{fmt(totalClaimPayable)}</p>
+                           </div>
+                        </div>
+                        
+                        <div className="space-y-1">
+                           {data.claimPayables?.length > 0
+                              ? data.claimPayables.map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} />)
+                              : <EmptyRow msg="No active claim payables" />
+                           }
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* Equity Section */}
+                  <SectionCard color="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 shadow-inner">
+                     <SectionTitle label="Equity Valuation" sub="Owner's Stake" icon={<Briefcase size={18} className="text-purple-500" />} />
+                     {data.equity.length > 0
+                        ? data.equity.map((item: any, i: number) => <Row key={i} name={item.accountName} amount={item.amount} dim={item.amount < 0} />)
+                        : <EmptyRow msg="No equity recorded" />
+                     }
+                     <SubTotal label="Net Equity" amount={displayTotalEquity} color="text-purple-600" />
+                  </SectionCard>
+               </div>
+            </div>
+         </div>
+
+         {/* --- WARNING FOR UNBALANCED --- */}
+         {Math.abs(difference) >= 0.01 && (
+            <div className="mt-8 p-6 bg-rose-50 dark:bg-rose-900/10 border-2 border-rose-200 dark:border-rose-900 rounded-[2rem] flex flex-col md:flex-row items-center justify-between gap-6 no-print">
+               <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center animate-pulse shadow-lg shadow-rose-500/40">
+                     <Scale size={28} />
+                  </div>
+                  <div>
+                     <h4 className="text-lg font-black text-rose-900 dark:text-rose-100 uppercase tracking-tighter">Balance Mismatch Detected</h4>
+                     <p className="text-xs font-medium text-rose-700 dark:text-rose-400 max-w-md">Your accounting equation is not balanced by <span className="font-bold underline">{fmt(difference)}</span>. Please run a smart repair or check your recent journal entries.</p>
+                  </div>
+               </div>
+               <div className="flex gap-3 w-full md:w-auto">
+                  <button
+                     onClick={() => {
+                        if (window.confirm("Run Audit to find discrepancies?")) onRepair();
+                     }}
+                     className="flex-1 md:flex-none h-12 px-8 bg-rose-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-rose-500/20 hover:bg-rose-700 transition-all active:scale-95"
+                  >
+                     Smart Audit
+                  </button>
+               </div>
+            </div>
+         )}
+      </div>
+   );
+};
+
 
    const RowItem = ({ name, amount, isNegative = false }: { name: string, amount: number, isNegative?: boolean }) => (
       <div className="flex items-center justify-between py-2 group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 rounded-lg px-2 transition-colors -mx-2">
@@ -680,41 +929,13 @@ const ProfessionalBalanceSheet = ({ data }: { data: any }) => {
                </p>
                <div className="flex gap-2">
                   <button
-                     onClick={() => {
-                        const entries = getLedgerEntries();
-                        const txMap = new Map<string, { dr: number, cr: number, desc: string, date: string }>();
-                        entries.forEach(e => {
-                           if (!e.transactionId) return;
-                           const existing = txMap.get(e.transactionId) || { dr: 0, cr: 0, desc: e.description, date: e.date };
-                           existing.dr += (e.debit || 0);
-                           existing.cr += (e.credit || 0);
-                           txMap.set(e.transactionId, existing);
-                        });
-
-                        const unbalanced = [];
-                        for (const [id, data] of txMap.entries()) {
-                           if (Math.abs(data.dr - data.cr) >= 0.01) {
-                              unbalanced.push(`${data.date}: ${data.desc} (Diff: ${(data.dr - data.cr).toLocaleString()})`);
-                           }
-                        }
-
-                        if (unbalanced.length > 0) {
-                           alert("Unbalanced Transactions Found:\n\n" + unbalanced.slice(0, 10).join("\n") + (unbalanced.length > 10 ? "\n...and more" : ""));
-                        } else {
-                           alert("No specific unbalanced transactions found. The error might be in manual account initialization.");
-                        }
-                     }}
+                     onClick={onRepair}
                      className="erp-button erp-button-outline text-[10px] px-4 py-2"
                   >
                      Analyze Errors
                   </button>
                   <button
-                     onClick={async () => {
-                        if (!window.confirm("Run auto-correction?")) return;
-                        const res = await autoFixAccountingErrors();
-                        alert(`Repair Complete: ${res.fixed} entries fixed.`);
-                        window.location.reload();
-                     }}
+                     onClick={onRepair}
                      className="erp-button erp-button-primary text-[10px] px-4 py-2"
                   >
                      Smart Repair
