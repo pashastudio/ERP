@@ -3,7 +3,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { 
   getProducts, getBrands, createProduct, updateProduct, deleteProduct, 
-  getCompanyProfile, deleteBrand, createBrand, getStockLedger, getStockMovements, deleteProductForce 
+  getCompanyProfile, deleteBrand, createBrand, getStockLedger, getStockMovements, deleteProductForce, getPartners, getLedgerEntries 
 } from '../services/erpService';
 import { ItemSearchSelect, GenericSearchSelect } from '../components/SearchableSelects';
 import { Product, Brand, StockMovement } from '../types';
