@@ -1828,8 +1828,7 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
             </button>
           )}
         </div>
-      </div>
-
+ 
       <div className="flex-1 overflow-auto custom-scrollbar">
         {!generated ? (
           <div className="h-full flex flex-col items-center justify-center text-slate-400 opacity-50 py-32">
