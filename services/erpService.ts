@@ -945,56 +945,51 @@ export const updateCustomerClaim = async (id: string, updatedData: Partial<Custo
   const entries: LedgerEntry[] = [];
   const date = updatedClaim.transactionDate;
 
-  updatedClaim.items.forEach(item => {
-    // New Stock Deduction (Only if Battery)
-    if (updatedClaim.claimType === 'Battery' && item.itemId && item.issueQty > 0) {
-      const product = products.find(p => p.id === item.itemId);
-      if (product) {
-        product.stockQuantity -= item.issueQty;
-        productStore.put(product);
+    updatedClaim.items.forEach(item => {
+      // New Stock Deduction (Only if Battery)
+      if (updatedClaim.claimType === 'Battery' && item.itemId && item.issueQty > 0) {
+        const product = products.find(p => p.id === item.itemId);
+        if (product) {
+          product.stockQuantity -= item.issueQty;
+          productStore.put(product);
 
-        // ADD TO ITEM LEDGER (Stock Out)
-        const stockEntry: LedgerEntry = {
-          id: generateId(),
-          transactionId: id,
-          accountId: '1300',
-          productId: item.itemId,
-          quantity: item.issueQty,
-          date,
-          description: `Claim Issued - ${item.itemName} (Ref: ${updatedClaim.transactionNo}) [Edited]`,
-          debit: 0,
-          credit: item.issueQty * product.purchasePrice
-        };
-        ledgerStore.add(stockEntry);
-        entries.push(stockEntry);
+          const stockValue = item.issueQty * product.purchasePrice;
+
+          // A. CREDIT Inventory
+          const stockEntry: LedgerEntry = {
+            id: generateId(),
+            transactionId: id,
+            accountId: '1300',
+            productId: item.itemId,
+            quantity: item.issueQty,
+            date,
+            description: `Claim Issued - ${item.itemName} (Ref: ${updatedClaim.transactionNo}) [Edited]`,
+            debit: 0,
+            credit: stockValue
+          };
+
+          // B. DEBIT Claim Account
+          const claimAcc = partners.find(p => p.id === item.claimAccountId);
+          const claimGLId = claimAcc?.accountId || (claimAcc?.claimAccountType === 'RECEIVABLE' ? '1200' : '2000');
+
+          const claimChargeEntry: LedgerEntry = {
+            id: generateId(),
+            transactionId: id,
+            accountId: claimGLId,
+            entityId: item.claimAccountId,
+            productId: item.itemId,
+            quantity: item.issueQty,
+            date,
+            description: `Claim Charge (Stock) - ${item.itemName} (Ref: ${updatedClaim.transactionNo}) [Edited]`,
+            debit: stockValue,
+            credit: 0
+          };
+
+          ledgerStore.add(stockEntry);
+          ledgerStore.add(claimChargeEntry);
+          entries.push(stockEntry, claimChargeEntry);
+        }
       }
-    }
-
-          credit: stockValue
-        };
-
-        // B. DEBIT Claim Account
-        const claimAcc = partners.find(p => p.id === item.claimAccountId);
-        const claimGLId = claimAcc?.accountId || (claimAcc?.claimAccountType === 'RECEIVABLE' ? '1200' : '2000');
-
-        const claimChargeEntry: LedgerEntry = {
-          id: generateId(),
-          transactionId: id,
-          accountId: claimGLId,
-          entityId: item.claimAccountId,
-          productId: item.itemId,
-          quantity: item.issueQty,
-          date,
-          description: `Claim Charge (Stock) - ${item.itemName} (Ref: ${updatedClaim.transactionNo}) [Edited]`,
-          debit: stockValue,
-          credit: 0
-        };
-
-        ledgerStore.add(stockEntry);
-        ledgerStore.add(claimChargeEntry);
-        entries.push(stockEntry, claimChargeEntry);
-      }
-    }
 
     // New Financial Entry
     if (item.issueAmount && item.issueAmount > 0 && item.claimAccountId) {
