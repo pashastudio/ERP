@@ -1717,10 +1717,17 @@ const ItemLedgerReport = ({ products, onBack, initialProductId }: { products: Pr
 
     allEntries.forEach((entry: any) => {
       const entryTime = new Date(entry.date).getTime();
-      const qty = entry.quantity || 0;
       const isIn = entry.debit > 0;
       const isOut = entry.credit > 0;
       const amount = isIn ? entry.debit : (isOut ? entry.credit : 0);
+
+      // Derive quantity: use the stored quantity if present, otherwise derive from rate
+      // This handles legacy entries that were saved without a quantity field
+      let qty = entry.quantity || 0;
+      if (qty === 0 && amount > 0 && rRate > 0) {
+        qty = Math.round(amount / rRate); // derive from running avg rate
+      }
+
       const txRate = qty > 0 ? amount / qty : 0;
       const oldRate = rRate;
 

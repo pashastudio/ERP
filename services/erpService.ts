@@ -1784,21 +1784,25 @@ export const updateProduct = async (product: Product) => {
   const oldProduct = products.find(p => p.id === updatedProduct.id);
   
   if (oldProduct) {
-    const oldValue = (oldProduct.stockQuantity || 0) * (oldProduct.purchasePrice || 0);
-    const newValue = (updatedProduct.stockQuantity || 0) * (updatedProduct.purchasePrice || 0);
+    const oldQty = oldProduct.stockQuantity || 0;
+    const newQty = updatedProduct.stockQuantity || 0;
+    const oldValue = oldQty * (oldProduct.purchasePrice || 0);
+    const newValue = newQty * (updatedProduct.purchasePrice || 0);
     const diff = newValue - oldValue;
+    const qtyDiff = newQty - oldQty;
 
-    if (Math.abs(diff) > 0.01) {
+    if (Math.abs(diff) > 0.01 || Math.abs(qtyDiff) > 0) {
       const db = getDB();
       const tx = db.transaction(['ledger_entries'], 'readwrite');
       const store = tx.objectStore('ledger_entries');
       const txId = generateId();
       const date = new Date().toISOString().split('T')[0];
 
-      // Adjustment Entry: Dr Inventory, Cr Opening Equity (or vice-versa)
+      // quantity MUST be set so Item Ledger running balance stays accurate
       const entry1: LedgerEntry = {
         id: generateId(), transactionId: txId, accountId: '1300', productId: updatedProduct.id,
-        date, description: `Inventory Adjustment - ${updatedProduct.name}`,
+        quantity: Math.abs(qtyDiff),
+        date, description: `Inventory Adjustment - ${updatedProduct.name} (${qtyDiff >= 0 ? '+' : ''}${qtyDiff} units)`,
         debit: diff > 0 ? diff : 0,
         credit: diff < 0 ? Math.abs(diff) : 0,
         updatedAt: new Date().toISOString(), isSynced: false
