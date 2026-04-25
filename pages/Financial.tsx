@@ -190,7 +190,7 @@ const SearchableSelect = ({
           {filtered.length > 0 ? filtered.map(opt => (
             <div
               key={opt.id}
-              className={`px-4 py-3 cursor-pointer text-sm flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors group ${selectedOption?.id === opt.id ? 'bg-blue-50/60' : 'hover:bg-slate-50'}`}
+              className={`px-4 py-3 cursor-pointer text-sm flex justify-between items-center border-b border-slate-50 last:border-0 transition-colors group ${selectedOption?.id === opt.id ? 'bg-[#f2e8ff]' : 'hover:bg-slate-50'}`}
               onClick={() => {
                 onChange(opt.id);
                 setSearch('');
@@ -198,7 +198,7 @@ const SearchableSelect = ({
               }}
             >
               <div className="flex flex-col">
-                <span className={`font-semibold ${selectedOption?.id === opt.id ? 'text-blue-700' : 'text-slate-700 group-hover:text-slate-900'}`}>
+                <span className={`font-semibold ${selectedOption?.id === opt.id ? 'text-[#7b46db]' : 'text-slate-700 group-hover:text-slate-900'}`}>
                   {opt.name}
                 </span>
               </div>
@@ -210,7 +210,7 @@ const SearchableSelect = ({
                   }`}>
                   {opt.type}
                 </span>
-                {selectedOption?.id === opt.id && <CheckCircle2 size={16} className="ml-3 text-blue-600" />}
+                {selectedOption?.id === opt.id && <CheckCircle2 size={16} className="ml-3 text-[#7b46db]" />}
               </div>
             </div>
           )) : (
@@ -499,7 +499,7 @@ const CashBookView = ({ setIsDirty }: { setIsDirty: (d: boolean) => void }) => {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-[calc(100vh-320px)] flex flex-col">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden min-h-[440px] h-[min(720px,calc(100dvh-300px))] flex flex-col">
            <div className="p-4 md:p-5 border-b border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between no-print gap-4">
              <h3 className="font-extrabold text-slate-800 flex items-center text-lg shrink-0 tracking-tight"><Wallet size={20} className="mr-2 text-primary" /> Cash Ledger</h3>
              <div className="relative w-full md:w-64">
@@ -725,25 +725,25 @@ const BankBookView = () => {
 
       {/* LEFT: PROFESSIONAL VOUCHER FORM */}
       <div className="lg:col-span-1 no-print">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden sticky top-6">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden lg:sticky lg:top-6">
 
           {/* Form Header */}
-          <div className="bg-slate-900 text-white px-6 py-5 flex justify-between items-center border-b border-slate-700 relative overflow-hidden">
-            <div className="absolute left-0 top-0 w-40 h-40 bg-blue-600/20 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl"></div>
+          <div className="bg-gradient-to-r from-[#1f1a2e] to-[#2b2040] text-white px-6 py-5 flex justify-between items-center border-b border-[#43355f] relative overflow-hidden">
+            <div className="absolute left-0 top-0 w-40 h-40 bg-[#9146ff]/25 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl"></div>
             <div className="relative z-10">
               <h3 className="font-bold text-xl tracking-wide">Fund Transfer</h3>
               <p className="text-slate-400 text-xs mt-0.5 font-medium">Bank Payment / Receipt Voucher</p>
             </div>
             <div className="bg-white/10 p-2.5 rounded-xl border border-white/10 shadow-sm backdrop-blur-sm">
-              <Building2 size={20} className="text-blue-300" />
+              <Building2 size={20} className="text-[#d7c1ff]" />
             </div>
           </div>
 
           <div className="p-6 space-y-7 bg-slate-50/30">
 
             {/* Date Field */}
-            <div className="flex items-center space-x-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm transition-all hover:border-blue-300 group">
-              <div className="p-2 bg-slate-100 rounded-lg text-slate-500 group-hover:text-blue-600 group-hover:bg-blue-50 transition-colors">
+            <div className="flex items-center space-x-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm transition-all hover:border-[#cdb7ff] group">
+              <div className="p-2 bg-slate-100 rounded-lg text-slate-500 group-hover:text-[#7b46db] group-hover:bg-[#f2e8ff] transition-colors">
                 <Calendar size={18} />
               </div>
               <div className="flex-1">
@@ -809,14 +809,14 @@ const BankBookView = () => {
               <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Transfer Amount</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-blue-500"></span>
+                  <span className="text-slate-400 font-bold text-xl transition-colors group-focus-within:text-[#7b46db]"></span>
                 </div>
                 <input
                   type="number"
                   min="0"
                   value={bankForm.amount}
                   onChange={e => setBankForm({ ...bankForm, amount: e.target.value })}
-                  className="block w-full pl-14 pr-4 py-4 bg-white border border-slate-300 rounded-xl text-2xl font-extrabold text-slate-800 placeholder-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm outline-none"
+                  className="block w-full pl-14 pr-4 py-4 bg-white border border-slate-300 rounded-xl text-2xl font-extrabold text-slate-800 placeholder-slate-200 focus:ring-4 focus:ring-[#9146ff]/12 focus:border-[#9146ff] transition-all shadow-sm outline-none"
                   placeholder="0.00"
                 />
               </div>
@@ -826,7 +826,7 @@ const BankBookView = () => {
             <div className="grid grid-cols-1 gap-4 pt-1">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Reference / Cheque No.</label>
-                <div className="flex items-center border border-slate-300 bg-white rounded-xl px-3 py-3 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+                <div className="flex items-center border border-slate-300 bg-white rounded-xl px-3 py-3 shadow-sm focus-within:border-[#9146ff] focus-within:ring-2 focus-within:ring-[#9146ff]/15 transition-all">
                   <Hash size={16} className="text-slate-400 mr-2" />
                   <input
                     type="text"
@@ -839,7 +839,7 @@ const BankBookView = () => {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Narration / Description</label>
-                <div className="flex items-center border border-slate-300 bg-white rounded-xl px-3 py-3 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+                <div className="flex items-center border border-slate-300 bg-white rounded-xl px-3 py-3 shadow-sm focus-within:border-[#9146ff] focus-within:ring-2 focus-within:ring-[#9146ff]/15 transition-all">
                   <FileText size={16} className="text-slate-400 mr-2" />
                   <input
                     type="text"
@@ -868,11 +868,11 @@ const BankBookView = () => {
       <div className="lg:col-span-2 space-y-6">
 
         {/* Balances Card */}
-        <div className="bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl shadow-lg p-8 flex justify-between items-center relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#281d3d] to-[#1f1a2e] text-white rounded-2xl shadow-lg p-8 flex justify-between items-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
           <div className="relative z-10">
             <div className="flex items-center space-x-3 mb-2">
-              <h3 className="text-blue-200 font-medium text-sm uppercase tracking-wider">Select Bank Account</h3>
+              <h3 className="text-[#cdb7ff] font-medium text-sm uppercase tracking-wider">Select Bank Account</h3>
               <select
                 className="bg-white/10 border border-white/20 rounded-lg text-sm text-white px-2 py-1 outline-none cursor-pointer hover:bg-white/20"
                 value={selectedBankId}
@@ -886,18 +886,18 @@ const BankBookView = () => {
               </select>
             </div>
             <div className="text-4xl font-extrabold tracking-tight">{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-            <div className="mt-4 flex items-center space-x-2 bg-white/10 w-fit px-3 py-1.5 rounded-full text-xs text-blue-100 border border-white/10 backdrop-blur-sm">
+            <div className="mt-4 flex items-center space-x-2 bg-white/10 w-fit px-3 py-1.5 rounded-full text-xs text-[#e7dcff] border border-white/10 backdrop-blur-sm">
               <Building2 size={12} />
               <span className="font-semibold">{selectedBank ? `${selectedBank.name} (${selectedBank.code})` : 'No Bank Selected'}</span>
             </div>
           </div>
           <div className="bg-white/10 p-5 rounded-2xl border border-white/10 shadow-inner backdrop-blur-sm">
-            <Building2 size={40} className="text-blue-100" />
+            <Building2 size={40} className="text-[#e7dcff]" />
           </div>
         </div>
 
         {/* Ledger Table */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-[calc(100vh-420px)] flex flex-col">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden min-h-[420px] h-[min(700px,calc(100dvh-360px))] flex flex-col">
           <div className="p-5 border-b border-slate-200 bg-white flex justify-between items-center no-print">
             <div>
               <h3 className="font-bold text-slate-800 text-lg">Transaction History</h3>
@@ -949,9 +949,9 @@ const BankBookView = () => {
                     </tr>
                   ) : (
                     filteredEntries.map((entry) => (
-                      <tr key={entry.id} className="hover:bg-blue-50/40 transition-colors group">
+                      <tr key={entry.id} className="hover:bg-[#f4ecff]/70 dark:hover:bg-[#2a2340] transition-colors group">
                         <td className="px-6 py-4 text-slate-500 text-xs font-mono">{entry.date}</td>
-                        <td className="px-6 py-4 text-slate-800 font-medium group-hover:text-blue-700 transition-colors">
+                        <td className="px-6 py-4 text-slate-800 font-medium group-hover:text-[#7b46db] transition-colors">
                           {entry.description}
                         </td>
                         <td className="px-6 py-4 text-right font-medium">

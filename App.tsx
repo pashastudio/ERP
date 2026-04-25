@@ -111,7 +111,13 @@ const AppContent = () => {
   const [isDBReady, setIsDBReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const storedTheme = localStorage.getItem('erp_theme');
+    if (storedTheme === 'light' || storedTheme === 'dark') {
+      return storedTheme;
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
 
   // Navigation & Dirty State Control
   const [navigationCounter, setNavigationCounter] = useState(0);
@@ -246,6 +252,11 @@ const AppContent = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery, isOnline]);
 
+  useEffect(() => {
+    if (!isMobileSearchOpen) return;
+    setMobileSearchQuery(searchQuery);
+  }, [isMobileSearchOpen, searchQuery]);
+
   // Simulated AI Intent Extractor
   // In a real app, this would be a fetch() call to a secure backend or edge function
   const getAIIntent = async (query: string) => {
@@ -357,7 +368,52 @@ const AppContent = () => {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    localStorage.setItem('erp_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (isMobileSearchOpen) {
+        setIsMobileSearchOpen(false);
+        setMobileSearchQuery('');
+      }
+      if (isMobileMenuOpen) setIsMobileMenuOpen(false);
+      if (showNotifications) setShowNotifications(false);
+      if (showUserMenu) setShowUserMenu(false);
+      if (showSearchResults) setShowSearchResults(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isMobileMenuOpen, isMobileSearchOpen, showNotifications, showSearchResults, showUserMenu]);
+
+  const openMobileMenu = () => {
+    setShowNotifications(false);
+    setShowUserMenu(false);
+    setIsMobileSearchOpen(false);
+    setIsMobileMenuOpen(prev => !prev);
+  };
+
+  const openMobileSearch = () => {
+    setIsMobileMenuOpen(false);
+    setShowNotifications(false);
+    setShowUserMenu(false);
+    setIsMobileSearchOpen(true);
+  };
+
+  const openMobileNotifications = () => {
+    setIsMobileMenuOpen(false);
+    setShowUserMenu(false);
+    setIsMobileSearchOpen(false);
+    setShowNotifications(prev => !prev);
+  };
+
+  const openMobileUserMenu = () => {
+    setIsMobileMenuOpen(false);
+    setShowNotifications(false);
+    setIsMobileSearchOpen(false);
+    setShowUserMenu(prev => !prev);
+  };
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
@@ -632,13 +688,13 @@ const AppContent = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f1f5f9] dark:bg-[#1a1a1a] font-sans text-slate-900 dark:text-slate-100 selection:bg-[#9146ff]/20 selection:text-black transition-colors duration-300">
+    <div className="flex flex-col min-h-screen bg-transparent font-sans text-slate-900 dark:text-slate-100 selection:bg-[#9146ff]/20 selection:text-black transition-colors duration-300">
 
       {/* 1. PREMIUM TOP NAVIGATION */}
       <header className={`no-print sticky top-0 z-[100] transition-all duration-300 ${
         currentPage !== 'DASHBOARD' 
-          ? 'hidden md:flex bg-white md:dark:bg-[#1a1a1a] md:border-b md:border-slate-200 md:dark:border-neutral-900' 
-          : (scrolled ? 'bg-white/80 dark:bg-[#1a1a1a]/90 backdrop-blur-md shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white dark:bg-[#1a1a1a] border-b border-gray-200 dark:border-neutral-900')
+          ? 'hidden md:flex erp-overlay-surface md:border-b md:border-[#ebe2ff] md:dark:border-[#3a334a]' 
+          : (scrolled ? 'erp-overlay-surface shadow-sm border-b border-white/20 dark:border-neutral-800' : 'bg-white/85 dark:bg-[#1a1a1a]/85 backdrop-blur-xl border-b border-[#ebe2ff] dark:border-[#3a334a]')
       }`}>
         <div className={`w-full mx-auto px-4 sm:px-6 lg:px-16 flex items-center justify-between ${currentPage !== 'DASHBOARD' ? 'h-16' : 'h-14 md:h-16'}`}>
 
@@ -830,7 +886,7 @@ const AppContent = () => {
 
               {/* Search Results Dropdown */}
               {showSearchResults && (
-                <div className="fixed inset-x-4 top-16 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:w-[450px] bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-200 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-4 top-16 md:absolute md:inset-auto md:top-full md:right-0 md:mt-2 md:w-[450px] erp-overlay-surface rounded-2xl shadow-2xl border border-slate-200 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
                   <div className="p-3 border-b border-slate-100 dark:border-neutral-800 bg-slate-50 dark:bg-[#222] flex justify-between items-center">
                     <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                       {isAiLoading ? 'AI is Thinking...' : `Search Results (${searchResults.length})`}
@@ -914,7 +970,7 @@ const AppContent = () => {
               </button>
 
               {showNotifications && (
-                <div className="fixed inset-x-4 top-16 sm:absolute sm:-right-4 sm:top-full sm:mt-2 sm:w-80 bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:-right-4 sm:top-full sm:mt-2 sm:w-80 erp-overlay-surface rounded-2xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-200">
                   <div className="p-3 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222] flex justify-between items-center">
                     <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wide">Notifications</h3>
                     {notifications.length > 0 && (
@@ -979,7 +1035,7 @@ const AppContent = () => {
               </button>
 
               {showUserMenu && (
-                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-auto sm:-right-4 sm:top-full sm:mt-2 sm:w-64 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-auto sm:-right-4 sm:top-full sm:mt-2 sm:w-64 erp-overlay-surface rounded-xl shadow-2xl border border-slate-100 dark:border-neutral-800 overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-200">
                   <div className="p-4 border-b border-slate-50 dark:border-neutral-800 bg-slate-50 dark:bg-[#222]">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">User Profile</p>
                     <p className="text-sm font-bold text-slate-800 dark:text-white">{currentUser.username}</p>
@@ -1121,7 +1177,7 @@ const AppContent = () => {
       </div>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full max-w-[100vw] overflow-x-hidden mx-auto pb-24 lg:pb-8 animate-in fade-in slide-in-from-bottom-2 duration-500 flex flex-col ${
+      <main className={`flex-1 w-full max-w-[100vw] overflow-x-visible mx-auto pb-24 lg:pb-8 animate-in fade-in slide-in-from-bottom-2 duration-500 flex flex-col ${
         currentPage !== 'DASHBOARD'
           ? 'p-2 md:p-6 lg:p-8'  // Tighter padding on mobile non-dashboard (full screen)
           : 'p-4 md:p-6 lg:p-8'
@@ -1130,17 +1186,19 @@ const AppContent = () => {
           {renderPage()}
         </div>
         {/* Developer Footer */}
-        <div className="text-center py-6 mt-4 opacity-50 hover:opacity-100 transition-opacity no-print">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-            DEVELOPED BY PASHA ERP
-          </p>
-          <p className="text-[9px] font-bold text-slate-400 mt-1">
-            +92-3119212031
-          </p>
-          <p className="text-[8px] text-slate-400 mt-1 uppercase tracking-wider">
-            © 2025–2026 PASHA ERP. All rights reserved.
-          </p>
-        </div>
+        {currentPage === 'DASHBOARD' && (
+          <div className="text-center py-5 mt-auto opacity-55 hover:opacity-100 transition-opacity no-print">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              DEVELOPED BY PASHA ERP
+            </p>
+            <p className="text-[9px] font-bold text-slate-400 mt-1">
+              +92-3119212031
+            </p>
+            <p className="text-[8px] text-slate-400 mt-1 uppercase tracking-wider">
+              © 2025–2026 PASHA ERP. All rights reserved.
+            </p>
+          </div>
+        )}
       </main>
 
       <AIChatModal isOpen={isAIModalOpen} onClose={() => setIsAIModalOpen(false)} onNavigate={navigateTo} />
@@ -1154,10 +1212,11 @@ const AppContent = () => {
 
             {/* 1. Hamburger Menu */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={openMobileMenu}
               className={`flex flex-col items-center justify-center px-4 py-2 rounded-xl transition-all active:scale-95 ${
                 isMobileMenuOpen ? 'bg-[#9146ff]/10 text-[#9146ff]' : 'text-slate-400 dark:text-slate-500'
               }`}
+              aria-label="Open navigation menu"
             >
               <Menu size={24} strokeWidth={2.5} />
               <span className="text-[9px] font-black uppercase mt-1">Menu</span>
@@ -1165,10 +1224,11 @@ const AppContent = () => {
 
             {/* 2. Global Search */}
             <button
-              onClick={() => setIsMobileSearchOpen(true)}
+              onClick={openMobileSearch}
               className={`flex flex-col items-center justify-center px-2 py-1.5 rounded-xl transition-all active:scale-95 ${
                 isMobileSearchOpen ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30' : 'text-slate-400 dark:text-slate-500'
               }`}
+              aria-label="Open global search"
             >
               <Search size={16} strokeWidth={2.5} />
               <span className="text-[8px] font-bold uppercase mt-0.5">Search</span>
@@ -1185,10 +1245,11 @@ const AppContent = () => {
 
             {/* 4. Notifications */}
             <button
-              onClick={handleBellClick}
+              onClick={openMobileNotifications}
               className={`relative flex flex-col items-center justify-center px-2 py-1.5 rounded-xl transition-all active:scale-95 ${
                 showNotifications ? 'bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400' : 'text-slate-400 dark:text-slate-500'
               }`}
+              aria-label="Open notifications"
             >
               <Bell size={16} strokeWidth={2.5} />
               {unreadCount > 0 && (
@@ -1199,10 +1260,11 @@ const AppContent = () => {
 
             {/* 5. User / Me */}
             <button
-              onClick={() => setShowUserMenu(!showUserMenu)}
+              onClick={openMobileUserMenu}
               className={`flex flex-col items-center justify-center px-2 py-1.5 rounded-xl transition-all active:scale-95 ${
                 showUserMenu ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30' : 'text-slate-400 dark:text-slate-500'
               }`}
+              aria-label="Open user menu"
             >
               <div className="w-4 h-4 rounded-md bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-[8px] font-bold text-white shadow-sm">
                 {currentUser.username.charAt(0).toUpperCase()}
