@@ -116,7 +116,7 @@ const AppContent = () => {
     if (storedTheme === 'light' || storedTheme === 'dark') {
       return storedTheme;
     }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'light';
   });
 
   // Navigation & Dirty State Control

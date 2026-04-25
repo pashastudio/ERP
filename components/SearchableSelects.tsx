@@ -19,7 +19,7 @@ export const ItemSearchSelect = ({
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
+  const [coords, setCoords] = useState({ top: 0, left: 8, width: 320, maxHeight: 320 });
    const wrapperRef = useRef<HTMLDivElement>(null);
    const dropdownRef = useRef<HTMLDivElement>(null);
    const inputRef = useRef<HTMLInputElement>(null);
@@ -45,10 +45,18 @@ export const ItemSearchSelect = ({
    const updateCoords = () => {
       if (inputRef.current) {
          const rect = inputRef.current.getBoundingClientRect();
+         const viewportWidth = window.innerWidth;
+         const viewportHeight = window.innerHeight;
+         const gutter = 8;
+         const width = Math.min(Math.max(rect.width, 280), viewportWidth - gutter * 2);
+         const left = Math.min(Math.max(rect.left, gutter), viewportWidth - width - gutter);
+         const top = Math.min(rect.bottom + 4, viewportHeight - 180);
+         const maxHeight = Math.max(180, viewportHeight - top - 12);
          setCoords({ 
-           top: rect.bottom + window.scrollY + 4, 
-           left: rect.left + window.scrollX, 
-           width: Math.max(rect.width, 320) 
+          top,
+          left,
+          width,
+          maxHeight
          });
       }
    };
@@ -59,6 +67,17 @@ export const ItemSearchSelect = ({
       setIsOpen(true);
       if (selectedProduct && searchTerm === selectedProduct.name) setSearchTerm('');
    };
+
+   useEffect(() => {
+      if (!isOpen) return;
+      const handler = () => updateCoords();
+      window.addEventListener('resize', handler);
+      window.addEventListener('scroll', handler, true);
+      return () => {
+         window.removeEventListener('resize', handler);
+         window.removeEventListener('scroll', handler, true);
+      };
+   }, [isOpen]);
 
    const filtered = products.filter(p => {
       const term = searchTerm.toLowerCase();
@@ -75,9 +94,9 @@ export const ItemSearchSelect = ({
             <input
                ref={inputRef}
                type="text"
-               className={`w-full bg-transparent outline-none font-bold text-slate-700 placeholder-slate-400 text-sm ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
+               className={`w-full bg-transparent outline-none font-bold text-slate-700 placeholder-slate-400 text-sm truncate ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
                placeholder={placeholder}
-               value={isOpen ? searchTerm : (selectedProduct ? `${selectedProduct.name} • ${selectedProduct.sku}` : '')}
+               value={isOpen ? searchTerm : (selectedProduct ? selectedProduct.name : '')}
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
                readOnly={disabled}
             />
@@ -87,8 +106,8 @@ export const ItemSearchSelect = ({
          {isOpen && createPortal(
             <div 
               ref={dropdownRef} 
-              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
-              style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}
+              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
+              style={{ top: coords.top, left: coords.left, width: coords.width, maxHeight: coords.maxHeight }}
             >
                <div className="sticky top-0 bg-slate-50 px-4 py-2 border-b border-slate-100 text-[10px] font-black text-slate-400 flex justify-between uppercase tracking-widest">
                   <span>Product Specifications</span>
@@ -130,7 +149,7 @@ export const PartnerSearchSelect = ({
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
+  const [coords, setCoords] = useState({ top: 0, left: 8, width: 320, maxHeight: 320 });
    const wrapperRef = useRef<HTMLDivElement>(null);
    const dropdownRef = useRef<HTMLDivElement>(null);
    const inputRef = useRef<HTMLInputElement>(null);
@@ -156,10 +175,18 @@ export const PartnerSearchSelect = ({
    const updateCoords = () => {
       if (inputRef.current) {
          const rect = inputRef.current.getBoundingClientRect();
+         const viewportWidth = window.innerWidth;
+         const viewportHeight = window.innerHeight;
+         const gutter = 8;
+         const width = Math.min(Math.max(rect.width, 280), viewportWidth - gutter * 2);
+         const left = Math.min(Math.max(rect.left, gutter), viewportWidth - width - gutter);
+         const top = Math.min(rect.bottom + 4, viewportHeight - 180);
+         const maxHeight = Math.max(180, viewportHeight - top - 12);
          setCoords({ 
-           top: rect.bottom + window.scrollY + 4, 
-           left: rect.left + window.scrollX, 
-           width: Math.max(rect.width, 320) 
+          top,
+          left,
+          width,
+          maxHeight
          });
       }
    };
@@ -170,6 +197,17 @@ export const PartnerSearchSelect = ({
       setIsOpen(true);
       if (selectedPartner && searchTerm === selectedPartner.name) setSearchTerm('');
    };
+
+   useEffect(() => {
+      if (!isOpen) return;
+      const handler = () => updateCoords();
+      window.addEventListener('resize', handler);
+      window.addEventListener('scroll', handler, true);
+      return () => {
+         window.removeEventListener('resize', handler);
+         window.removeEventListener('scroll', handler, true);
+      };
+   }, [isOpen]);
 
    const filtered = partners.filter(p => {
       const term = searchTerm.toLowerCase();
@@ -198,8 +236,8 @@ export const PartnerSearchSelect = ({
          {isOpen && createPortal(
             <div 
               ref={dropdownRef} 
-              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
-              style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}
+              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
+              style={{ top: coords.top, left: coords.left, width: coords.width, maxHeight: coords.maxHeight }}
             >
                <div className="sticky top-0 bg-slate-50 px-4 py-2 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                   Stakeholders
@@ -241,7 +279,7 @@ export const GenericSearchSelect = ({
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
-   const [coords, setCoords] = useState({ top: 0, left: 0, width: 320 });
+  const [coords, setCoords] = useState({ top: 0, left: 8, width: 320, maxHeight: 320 });
    const wrapperRef = useRef<HTMLDivElement>(null);
    const dropdownRef = useRef<HTMLDivElement>(null);
    const inputRef = useRef<HTMLInputElement>(null);
@@ -267,10 +305,18 @@ export const GenericSearchSelect = ({
    const updateCoords = () => {
       if (inputRef.current) {
          const rect = inputRef.current.getBoundingClientRect();
+         const viewportWidth = window.innerWidth;
+         const viewportHeight = window.innerHeight;
+         const gutter = 8;
+         const width = Math.min(Math.max(rect.width, 280), viewportWidth - gutter * 2);
+         const left = Math.min(Math.max(rect.left, gutter), viewportWidth - width - gutter);
+         const top = Math.min(rect.bottom + 4, viewportHeight - 180);
+         const maxHeight = Math.max(180, viewportHeight - top - 12);
          setCoords({ 
-           top: rect.bottom + window.scrollY + 4, 
-           left: rect.left + window.scrollX, 
-           width: Math.max(rect.width, 320) 
+          top,
+          left,
+          width,
+          maxHeight
          });
       }
    };
@@ -281,6 +327,17 @@ export const GenericSearchSelect = ({
       setIsOpen(true);
       if (selectedOption && searchTerm === selectedOption.name) setSearchTerm('');
    };
+
+   useEffect(() => {
+      if (!isOpen) return;
+      const handler = () => updateCoords();
+      window.addEventListener('resize', handler);
+      window.addEventListener('scroll', handler, true);
+      return () => {
+         window.removeEventListener('resize', handler);
+         window.removeEventListener('scroll', handler, true);
+      };
+   }, [isOpen]);
 
    const filtered = options.filter(o => {
       const term = searchTerm.toLowerCase();
@@ -310,8 +367,8 @@ export const GenericSearchSelect = ({
          {isOpen && createPortal(
             <div 
               ref={dropdownRef} 
-              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
-              style={{ top: coords.top - window.scrollY, left: coords.left, width: coords.width }}
+              className="fixed bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-y-auto z-[9999] animate-in fade-in zoom-in-95 duration-100" 
+              style={{ top: coords.top, left: coords.left, width: coords.width, maxHeight: coords.maxHeight }}
             >
                {filtered.length > 0 ? filtered.map(opt => (
                   <div 
