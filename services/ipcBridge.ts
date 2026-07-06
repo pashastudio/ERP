@@ -53,6 +53,11 @@ export const sql = {
     if (!ipc) return;
     return await withTimeout(ipc.invoke('db-save-record', { table, record }), 5000, 'DB Timeout: Save Record');
   },
+  
+  deleteRecord: async (table: string, field: string, value: any) => {
+    if (!ipc) return;
+    return await withTimeout(ipc.invoke('db-delete-record', { table, field, value }), 5000, 'DB Timeout: Delete Record');
+  },
 
   // REPORTS
   getBalanceSheetBreakdown: async () => {

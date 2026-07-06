@@ -1768,6 +1768,35 @@ export const createProduct = async (product: Omit<Product, 'id'>) => {
 
   products.push(newProduct);
   ledgerEntries.push(...newEntries);
+
+  if (isElectron) {
+    sql.saveRecord('products', {
+      id: newProduct.id,
+      sku: newProduct.sku,
+      name: newProduct.name,
+      sales_price: newProduct.salesPrice,
+      purchase_price: newProduct.purchasePrice,
+      stock_quantity: newProduct.stockQuantity,
+      category: newProduct.category,
+      brand_id: newProduct.brand
+    }).catch(e => console.error("SQL Save Product Failed", e));
+
+    newEntries.forEach(entry => {
+      sql.saveRecord('ledger_entries', {
+        id: entry.id,
+        transaction_id: entry.transactionId,
+        account_id: entry.accountId,
+        entity_id: entry.entityId || null,
+        product_id: entry.productId || null,
+        quantity: entry.quantity || 0,
+        date: entry.date,
+        description: entry.description || '',
+        debit: entry.debit || 0,
+        credit: entry.credit || 0
+      }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+    });
+  }
+
   await logAuditAction('CREATE', 'INVENTORY', `Created Product: ${newProduct.name} (${newProduct.sku})`, newProduct.id);
   notifyDataChanged();
 
@@ -1782,6 +1811,7 @@ export const updateProduct = async (product: Product) => {
   };
 
   const oldProduct = products.find(p => p.id === updatedProduct.id);
+  const isElectron = (window as any).require;
   
   if (oldProduct) {
     const oldQty = oldProduct.stockQuantity || 0;
@@ -1819,6 +1849,23 @@ export const updateProduct = async (product: Product) => {
       store.add(entry1);
       store.add(entry2);
       ledgerEntries.push(entry1, entry2);
+
+      if (isElectron) {
+        [entry1, entry2].forEach(entry => {
+          sql.saveRecord('ledger_entries', {
+            id: entry.id,
+            transaction_id: entry.transactionId,
+            account_id: entry.accountId,
+            entity_id: entry.entityId || null,
+            product_id: entry.productId || null,
+            quantity: entry.quantity || 0,
+            date: entry.date,
+            description: entry.description || '',
+            debit: entry.debit || 0,
+            credit: entry.credit || 0
+          }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+        });
+      }
     }
   }
 
@@ -1827,6 +1874,20 @@ export const updateProduct = async (product: Product) => {
   if (index !== -1) {
     products[index] = updatedProduct;
   }
+
+  if (isElectron) {
+    sql.saveRecord('products', {
+      id: updatedProduct.id,
+      sku: updatedProduct.sku,
+      name: updatedProduct.name,
+      sales_price: updatedProduct.salesPrice,
+      purchase_price: updatedProduct.purchasePrice,
+      stock_quantity: updatedProduct.stockQuantity,
+      category: updatedProduct.category,
+      brand_id: updatedProduct.brand
+    }).catch(e => console.error("SQL Save Product Failed", e));
+  }
+
   await logAuditAction('UPDATE', 'INVENTORY', `Updated Product: ${updatedProduct.name}`, updatedProduct.id);
   notifyDataChanged();
   return updatedProduct;
@@ -1853,6 +1914,12 @@ export const deleteProduct = async (id: string) => {
 
   tx.objectStore('products').delete(id);
   deleteFromCloud('products', id);
+
+  const isElectron = (window as any).require;
+  if (isElectron) {
+    sql.deleteRecord('products', 'id', id).catch(e => console.error("SQL Delete Product Failed", e));
+    sql.deleteRecord('ledger_entries', 'product_id', id).catch(e => console.error("SQL Delete Ledger Entries Failed", e));
+  }
 
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => {
@@ -1944,6 +2011,36 @@ export const createPartner = async (partner: Omit<BusinessPartner, 'id'>) => {
 
   partners.push(newPartner);
   ledgerEntries.push(...newEntries);
+
+  const isElectron = (window as any).require;
+  if (isElectron) {
+    sql.saveRecord('partners', {
+      id: newPartner.id,
+      name: newPartner.name,
+      type: newPartner.type,
+      claim_account_type: newPartner.claimAccountType,
+      phone: newPartner.phone,
+      opening_balance: newPartner.openingBalance,
+      account_id: newPartner.accountId,
+      status: newPartner.status
+    }).catch(e => console.error("SQL Save Partner Failed", e));
+
+    newEntries.forEach(entry => {
+      sql.saveRecord('ledger_entries', {
+        id: entry.id,
+        transaction_id: entry.transactionId,
+        account_id: entry.accountId,
+        entity_id: entry.entityId || null,
+        product_id: entry.productId || null,
+        quantity: entry.quantity || 0,
+        date: entry.date,
+        description: entry.description || '',
+        debit: entry.debit || 0,
+        credit: entry.credit || 0
+      }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+    });
+  }
+
   await logAuditAction('CREATE', 'SALES', `Created Partner: ${newPartner.name} (${newPartner.type})`, newPartner.id);
   notifyDataChanged();
 
@@ -2025,6 +2122,35 @@ export const updatePartner = async (partner: BusinessPartner) => {
     partners[index] = updatedRecord;
   }
   ledgerEntries.push(...newEntries);
+
+  const isElectron = (window as any).require;
+  if (isElectron) {
+    sql.saveRecord('partners', {
+      id: updatedRecord.id,
+      name: updatedRecord.name,
+      type: updatedRecord.type,
+      claim_account_type: updatedRecord.claimAccountType,
+      phone: updatedRecord.phone,
+      opening_balance: updatedRecord.openingBalance,
+      account_id: updatedRecord.accountId,
+      status: updatedRecord.status
+    }).catch(e => console.error("SQL Save Partner Failed", e));
+
+    newEntries.forEach(entry => {
+      sql.saveRecord('ledger_entries', {
+        id: entry.id,
+        transaction_id: entry.transactionId,
+        account_id: entry.accountId,
+        entity_id: entry.entityId || null,
+        product_id: entry.productId || null,
+        quantity: entry.quantity || 0,
+        date: entry.date,
+        description: entry.description || '',
+        debit: entry.debit || 0,
+        credit: entry.credit || 0
+      }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+    });
+  }
 
   await logAuditAction('UPDATE', 'SALES', `Updated Partner: ${partner.name}`, partner.id);
   notifyDataChanged();
@@ -2108,6 +2234,16 @@ export const deletePartner = async (id: string) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
+
+  const isElectron = (window as any).require;
+  if (isElectron) {
+    sql.deleteRecord('partners', 'id', id).catch(e => console.error("SQL Delete Partner Failed", e));
+    entryIds.forEach(eid => sql.deleteRecord('ledger_entries', 'id', eid).catch(e => console.error("SQL Delete Ledger Entry Failed", e)));
+    invoiceIds.forEach(iid => {
+      sql.deleteRecord('invoices', 'id', iid).catch(e => console.error("SQL Delete Invoice Failed", e));
+      sql.deleteRecord('invoice_items', 'invoice_id', iid).catch(e => console.error("SQL Delete Invoice Items Failed", e));
+    });
+  }
 
   // 3. Update Memory Cache
   partners = partners.filter(p => p.id !== id);
@@ -2915,18 +3051,36 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
   const tx = db.transaction(['invoices', 'ledger_entries', 'products'], 'readwrite');
   
   // SQL Storage
-  sql.saveRecord('invoices', {
-      id: newInvoice.id,
-      invoice_no: newInvoice.invoiceNo,
-      date: newInvoice.date,
-      partner_id: newInvoice.partnerId,
-      partner_name: newInvoice.partnerName,
-      type: 'SALES',
-      payment_mode: newInvoice.paymentMode,
-      grand_total: newInvoice.grandTotal,
-      status: newInvoice.status,
-      updated_at: new Date().toISOString()
-  }).catch(e => console.error("SQL Save Failed", e));
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.saveInvoice({
+         id: newInvoice.id,
+         invoiceNo: newInvoice.invoiceNo,
+         date: newInvoice.date,
+         partnerId: newInvoice.partnerId,
+         partnerName: newInvoice.partnerName,
+         type: 'SALES',
+         paymentMode: newInvoice.paymentMode,
+         grandTotal: newInvoice.grandTotal,
+         status: newInvoice.status,
+         items: newInvoice.items
+     }).catch(e => console.error("SQL Save Invoice Failed", e));
+
+     entries.forEach(entry => {
+         sql.saveRecord('ledger_entries', {
+             id: entry.id,
+             transaction_id: entry.transactionId,
+             account_id: entry.accountId,
+             entity_id: entry.entityId || null,
+             product_id: entry.productId || null,
+             quantity: entry.quantity || 0,
+             date: entry.date,
+             description: entry.description || '',
+             debit: entry.debit || 0,
+             credit: entry.credit || 0
+         }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+     });
+  }
 
   tx.objectStore('invoices').add(newInvoice);
   entries.forEach(e => tx.objectStore('ledger_entries').add(e));
@@ -2939,6 +3093,19 @@ export const createSalesInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invo
       product.updatedAt = new Date().toISOString();
       product.isSynced = false;
       tx.objectStore('products').put(product);
+
+      if (isElectron) {
+         sql.saveRecord('products', {
+             id: product.id,
+             sku: product.sku,
+             name: product.name,
+             sales_price: product.salesPrice,
+             purchase_price: product.purchasePrice,
+             stock_quantity: product.stockQuantity,
+             category: product.category,
+             brand_id: product.brand
+         }).catch(e => console.error("SQL Save Product Failed", e));
+      }
     }
   });
 
@@ -3060,12 +3227,27 @@ export const updateSalesInvoice = async (id: string, updatedData: Omit<Invoice, 
    const db = getDB();
    const tx = db.transaction(['invoices', 'ledger_entries', 'products'], 'readwrite');
 
+   const isElectron = (window as any).require;
+
    // Revert old stock
    oldInvoice.items.forEach(item => {
      const p = products.find(prod => prod.id === item.productId);
      if(p) {
         p.stockQuantity += item.quantity;
         tx.objectStore('products').put(p);
+
+        if (isElectron) {
+            sql.saveRecord('products', {
+                id: p.id,
+                sku: p.sku,
+                name: p.name,
+                sales_price: p.salesPrice,
+                purchase_price: p.purchasePrice,
+                stock_quantity: p.stockQuantity,
+                category: p.category,
+                brand_id: p.brand
+            }).catch(e => console.error("SQL Save Product Failed", e));
+        }
      }
    });
 
@@ -3150,6 +3332,41 @@ export const updateSalesInvoice = async (id: string, updatedData: Omit<Invoice, 
      }
    });
 
+   // SQL Storage Sync
+   if (isElectron) {
+      sql.saveInvoice({
+          id: updatedInvoice.id,
+          invoiceNo: updatedInvoice.invoiceNo,
+          date: updatedInvoice.date,
+          partnerId: updatedInvoice.partnerId,
+          partnerName: updatedInvoice.partnerName,
+          type: 'SALES',
+          paymentMode: updatedInvoice.paymentMode,
+          grandTotal: updatedInvoice.grandTotal,
+          status: updatedInvoice.status,
+          items: updatedInvoice.items
+      }).catch(e => console.error("SQL Save Invoice Failed", e));
+
+      sql.deleteRecord('ledger_entries', 'transaction_id', id)
+        .then(() => {
+            entries.forEach(entry => {
+                sql.saveRecord('ledger_entries', {
+                    id: entry.id,
+                    transaction_id: entry.transactionId,
+                    account_id: entry.accountId,
+                    entity_id: entry.entityId || null,
+                    product_id: entry.productId || null,
+                    quantity: entry.quantity || 0,
+                    date: entry.date,
+                    description: entry.description || '',
+                    debit: entry.debit || 0,
+                    credit: entry.credit || 0
+                }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+            });
+        })
+        .catch(e => console.error("SQL Delete Ledger Entries Failed", e));
+   }
+
    entries.forEach(e => tx.objectStore('ledger_entries').add(e));
 
    // Apply new stock
@@ -3158,6 +3375,19 @@ export const updateSalesInvoice = async (id: string, updatedData: Omit<Invoice, 
      if(p) {
         p.stockQuantity -= item.quantity;
         tx.objectStore('products').put(p);
+
+        if (isElectron) {
+            sql.saveRecord('products', {
+                id: p.id,
+                sku: p.sku,
+                name: p.name,
+                sales_price: p.salesPrice,
+                purchase_price: p.purchasePrice,
+                stock_quantity: p.stockQuantity,
+                category: p.category,
+                brand_id: p.brand
+            }).catch(e => console.error("SQL Save Product Failed", e));
+        }
      }
    });
 
@@ -3253,6 +3483,37 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
   const db = getDB();
   const tx = db.transaction(['invoices', 'ledger_entries', 'products'], 'readwrite');
 
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.saveInvoice({
+         id: newInvoice.id,
+         invoiceNo: newInvoice.invoiceNo,
+         date: newInvoice.date,
+         partnerId: newInvoice.partnerId,
+         partnerName: newInvoice.partnerName,
+         type: 'PURCHASE',
+         paymentMode: newInvoice.paymentMode,
+         grandTotal: newInvoice.grandTotal,
+         status: newInvoice.status,
+         items: newInvoice.items
+     }).catch(e => console.error("SQL Save Invoice Failed", e));
+
+     entries.forEach(entry => {
+         sql.saveRecord('ledger_entries', {
+             id: entry.id,
+             transaction_id: entry.transactionId,
+             account_id: entry.accountId,
+             entity_id: entry.entityId || null,
+             product_id: entry.productId || null,
+             quantity: entry.quantity || 0,
+             date: entry.date,
+             description: entry.description || '',
+             debit: entry.debit || 0,
+             credit: entry.credit || 0
+         }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+     });
+  }
+
   tx.objectStore('invoices').add(newInvoice);
   entries.forEach(e => tx.objectStore('ledger_entries').add(e));
 
@@ -3276,6 +3537,19 @@ export const createPurchaseInvoice = async (invoiceData: Omit<Invoice, 'id' | 'i
       product.updatedAt = new Date().toISOString();
       product.isSynced = false;
       tx.objectStore('products').put(product);
+
+      if (isElectron) {
+         sql.saveRecord('products', {
+             id: product.id,
+             sku: product.sku,
+             name: product.name,
+             sales_price: product.salesPrice,
+             purchase_price: product.purchasePrice,
+             stock_quantity: product.stockQuantity,
+             category: product.category,
+             brand_id: product.brand
+         }).catch(e => console.error("SQL Save Product Failed", e));
+      }
     }
   });
 
@@ -3303,12 +3577,27 @@ export const updatePurchaseInvoice = async (id: string, updatedData: Omit<Invoic
    const db = getDB();
    const tx = db.transaction(['invoices', 'ledger_entries', 'products'], 'readwrite');
 
+   const isElectron = (window as any).require;
+
    // Revert old stock
    oldInvoice.items.forEach(item => {
      const p = products.find(prod => prod.id === item.productId);
      if(p) {
        p.stockQuantity -= item.quantity;
        tx.objectStore('products').put(p);
+
+       if (isElectron) {
+           sql.saveRecord('products', {
+               id: p.id,
+               sku: p.sku,
+               name: p.name,
+               sales_price: p.salesPrice,
+               purchase_price: p.purchasePrice,
+               stock_quantity: p.stockQuantity,
+               category: p.category,
+               brand_id: p.brand
+           }).catch(e => console.error("SQL Save Product Failed", e));
+       }
      }
    });
 
@@ -3378,6 +3667,41 @@ export const updatePurchaseInvoice = async (id: string, updatedData: Omit<Invoic
     });
    }
 
+   // SQL Storage Sync
+   if (isElectron) {
+      sql.saveInvoice({
+          id: updatedInvoice.id,
+          invoiceNo: updatedInvoice.invoiceNo,
+          date: updatedInvoice.date,
+          partnerId: updatedInvoice.partnerId,
+          partnerName: updatedInvoice.partnerName,
+          type: 'PURCHASE',
+          paymentMode: updatedInvoice.paymentMode,
+          grandTotal: updatedInvoice.grandTotal,
+          status: updatedInvoice.status,
+          items: updatedInvoice.items
+       }).catch(e => console.error("SQL Save Invoice Failed", e));
+
+      sql.deleteRecord('ledger_entries', 'transaction_id', id)
+        .then(() => {
+            entries.forEach(entry => {
+                sql.saveRecord('ledger_entries', {
+                    id: entry.id,
+                    transaction_id: entry.transactionId,
+                    account_id: entry.accountId,
+                    entity_id: entry.entityId || null,
+                    product_id: entry.productId || null,
+                    quantity: entry.quantity || 0,
+                    date: entry.date,
+                    description: entry.description || '',
+                    debit: entry.debit || 0,
+                    credit: entry.credit || 0
+                }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+            });
+        })
+        .catch(e => console.error("SQL Delete Ledger Entries Failed", e));
+   }
+
    entries.forEach(e => tx.objectStore('ledger_entries').add(e));
 
    // Apply new stock
@@ -3386,6 +3710,19 @@ export const updatePurchaseInvoice = async (id: string, updatedData: Omit<Invoic
      if(p) {
        p.stockQuantity += item.quantity;
        tx.objectStore('products').put(p);
+
+       if (isElectron) {
+            sql.saveRecord('products', {
+                id: p.id,
+                sku: p.sku,
+                name: p.name,
+                sales_price: p.salesPrice,
+                purchase_price: p.purchasePrice,
+                stock_quantity: p.stockQuantity,
+                category: p.category,
+                brand_id: p.brand
+            }).catch(e => console.error("SQL Save Product Failed", e));
+        }
      }
    });
 
@@ -3422,6 +3759,8 @@ export const deleteInvoice = async (id: string) => {
   const db = getDB();
   const tx = db.transaction(['invoices', 'ledger_entries', 'products'], 'readwrite');
 
+  const isElectron = (window as any).require;
+
   // 1. Revert Stock
   invoice.items.forEach(item => {
     const p = products.find(prod => prod.id === item.productId);
@@ -3432,6 +3771,19 @@ export const deleteInvoice = async (id: string) => {
         p.stockQuantity -= item.quantity; // Remove bought stock
       }
       tx.objectStore('products').put(p);
+
+      if (isElectron) {
+         sql.saveRecord('products', {
+             id: p.id,
+             sku: p.sku,
+             name: p.name,
+             sales_price: p.salesPrice,
+             purchase_price: p.purchasePrice,
+             stock_quantity: p.stockQuantity,
+             category: p.category,
+             brand_id: p.brand
+         }).catch(e => console.error("SQL Save Product Failed", e));
+      }
     }
   });
 
@@ -3445,6 +3797,13 @@ export const deleteInvoice = async (id: string) => {
       cursor.continue();
     }
   };
+
+  // SQL Storage Sync
+  if (isElectron) {
+     sql.deleteRecord('invoices', 'id', id).catch(e => console.error("SQL Delete Invoice Failed", e));
+     sql.deleteRecord('invoice_items', 'invoice_id', id).catch(e => console.error("SQL Delete Invoice Items Failed", e));
+     sql.deleteRecord('ledger_entries', 'transaction_id', id).catch(e => console.error("SQL Delete Ledger Entries Failed", e));
+  }
 
   // 3. Delete Invoice
   tx.objectStore('invoices').delete(id);
