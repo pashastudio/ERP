@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+dist/
+build/
+
+# IDE/System
+.DS_Store
+*.log
+*.lock
+.env
+.env.local
+
+# Binaries/Compiled
+*.exe
+*.asar
+*.jsc
+*.bak

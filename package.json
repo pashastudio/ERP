@@ -1,0 +1,49 @@
+{
+  "name": "tribal-batteries-erp",
+  "version": "2.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "electron .",
+    "build-frontend": "copy \"ERP WALLPAPER.jpg\" \"pasha-erp\\public\\wallpaper.jpg\" && cd pasha-erp && npm run build",
+    "obfuscate-main": "javascript-obfuscator main.js --output main.prod.js --compact true --self-defending true --disable-console-output true",
+    "compile-binary": "electron compile-code.js",
+    "dist": "npm run build-frontend && npm run compile-binary && electron-builder",
+    "build": "npm run dist"
+  },
+  "build": {
+    "appId": "com.pasha.erp",
+    "productName": "ScrapERP",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "PASHA.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "files": [
+      "index.js",
+      "main.jsc",
+      "package.json",
+      "pasha-erp/dist/**/*",
+      "locales/**/*",
+      "PASHA.png",
+      "node_modules/bytenode/**/*",
+      "local_db/**/*"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "javascript-obfuscator": "^5.1.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.5.0",
+    "bytenode": "^1.5.7"
+  }
+}
