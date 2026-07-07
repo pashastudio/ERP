@@ -650,9 +650,6 @@ const BankBookView = () => {
         if (partner) {
           let glId = '2000'; // Default AP
           if (partner.type === 'CUSTOMER') glId = '1200';
-          if (partner.type === 'CLAIM') {
-            glId = partner.claimAccountType === 'RECEIVABLE' ? '1200' : '2000';
-          }
 
           return {
             finalId: partner.accountId || glId,

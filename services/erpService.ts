@@ -11,9 +11,6 @@ import {
   User,
   CompanyProfile,
   Brand,
-  CustomerClaim,
-  CompanyClaim,
-  CompanyReceived,
   AuditLogEntry
 } from '../types';
 import { initDB, getDB, getAllFromStore, addToStore, updateInStore, deleteFromStore, defaultAccounts } from '../database/db';
@@ -21,11 +18,11 @@ import { initDB, getDB, getAllFromStore, addToStore, updateInStore, deleteFromSt
 // --- MOCK DATA (Defaults for First Run) ---
 
 let companyProfile: CompanyProfile = {
-  name: 'PASHA ERP',
+  name: 'SCRAP ERP',
   address: 'KP AREA 51,ALIENS ADDA,PESHAWAR VEGAS',
   phone: '+92-3119212031',
-  email: 'pashaagfx@gmail.com',
-  website: 'www.pasha-erp.com',
+  email: 'awaispasha@gmail.com',
+  website: 'www.scrap-erp.com',
   taxId: 'GB123456789',
   logoUrl: '/pasha-studio.png' 
 };
@@ -53,14 +50,14 @@ const defaultUsers: User[] = [
     username: 'Super Admin',
     password: hashPassword('Poaceae'),
     role: 'ADMIN',
-    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS', 'USERS', 'COMPANY_PROFILE', 'SYNC_SETTINGS']
+    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS', 'USERS', 'COMPANY_PROFILE', 'SYNC_SETTINGS']
   },
   {
     id: 'user_001',
     username: 'User',
     password: hashPassword('321'),
     role: 'USER',
-    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'REPORTS']
+    permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'REPORTS']
   }
 ];
 
@@ -72,9 +69,6 @@ let invoices: Invoice[] = [];
 let ledgerEntries: LedgerEntry[] = [];
 let users: User[] = [];
 let brands: Brand[] = [];
-let claims: CustomerClaim[] = [];
-let companyClaims: CompanyClaim[] = [];
-let companyReceived: CompanyReceived[] = [];
 let auditLogs: AuditLogEntry[] = [];
 
 // --- SESSION STATE FOR PERMISSIONS ---
@@ -83,20 +77,20 @@ let sessionUser: User | null = null;
 export const setSessionUser = (user: User | null) => {
   sessionUser = user;
   if (user) {
-    localStorage.setItem('pasha_erp_session', JSON.stringify(user));
+    localStorage.setItem('scrap_erp_session', JSON.stringify(user));
   } else {
-    localStorage.removeItem('pasha_erp_session');
+    localStorage.removeItem('scrap_erp_session');
   }
 };
 
 export const getSessionUser = () => {
   if (!sessionUser) {
-    const saved = localStorage.getItem('pasha_erp_session');
+    const saved = localStorage.getItem('scrap_erp_session');
     if (saved) {
       try {
         sessionUser = JSON.parse(saved);
       } catch (e) {
-        localStorage.removeItem('pasha_erp_session');
+        localStorage.removeItem('scrap_erp_session');
       }
     }
   }
@@ -258,7 +252,7 @@ export const initERP = async (): Promise<void> => {
         // 2. Migrating Partners
         for (const p of partners) await sql.saveRecord('partners', {
             id: p.id, name: p.name, type: p.type, 
-            claim_account_type: p.claimAccountType, phone: p.phone, 
+            phone: p.phone, 
             opening_balance: p.openingBalance, account_id: p.accountId, status: p.status
         });
 
@@ -345,9 +339,6 @@ const loadDataFromDB = async () => {
   invoices = await getAllFromStore('invoices');
   users = await getAllFromStore('users');
   brands = await getAllFromStore('brands');
-  claims = await getAllFromStore('customer_claims');
-  companyClaims = await getAllFromStore('company_claims');
-  companyReceived = await getAllFromStore('company_received');
   auditLogs = await getAllFromStore('audit_log');
   const profiles = await getAllFromStore<CompanyProfile>('company_profile');
 
@@ -422,7 +413,7 @@ const loadDataFromDB = async () => {
         username: 'User',
         password: hashPassword('321'), // Password: 321
         role: 'USER',
-        permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'CLAIM', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'],
+        permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'],
      };
      await addToStore('users', standardUser);
      users.push(standardUser);
@@ -484,7 +475,19 @@ const loadDataFromDB = async () => {
     if (companyProfile.address.includes('London, UK') || companyProfile.phone === '+44 20 7946 0958') {
       companyProfile.address = 'KP AREA 51,ALIENS ADDA,PESHAWAR VEGAS';
       companyProfile.phone = '+92-3119212031';
-      companyProfile.email = 'pashaagfx@gmail.com';
+      companyProfile.email = 'awaispasha@gmail.com';
+      profileNeedsUpdate = true;
+    }
+
+    // Force rename from old PASHA ERP brand to SCRAP ERP
+    if (companyProfile.name === 'PASHA ERP' || companyProfile.name === 'Pasha ERP') {
+      companyProfile.name = 'SCRAP ERP';
+      profileNeedsUpdate = true;
+    }
+
+    // Force update website if still old pasha domain
+    if (companyProfile.website === 'www.pasha-erp.com') {
+      companyProfile.website = 'www.scrap-erp.com';
       profileNeedsUpdate = true;
     }
 
@@ -651,7 +654,7 @@ const clearCache = (key?: keyof typeof cache) => {
 
 // --- DATA ACCESS HELPERS (FULL LOAD MODE - INSTANT RAM ACCESS) ---
 export const getProducts = () => products;
-export const getPartners = (type?: 'CUSTOMER' | 'SUPPLIER' | 'CLAIM') => 
+export const getPartners = (type?: 'CUSTOMER' | 'SUPPLIER') => 
   type ? partners.filter(p => p.type === type) : partners;
 
 export const getInvoices = (type?: 'SALES' | 'PURCHASE' | 'QUOTATION') => 
@@ -1695,7 +1698,7 @@ export const getPartnerBalance = (partnerId: string): number => {
   const partner = partners.find(p => p.id === partnerId);
   if (!partner) return 0;
 
-  const isCustomer = partner.type === 'CUSTOMER' || (partner.type === 'CLAIM' && partner.claimAccountType === 'RECEIVABLE');
+  const isCustomer = partner.type === 'CUSTOMER';
   let balance = 0;
 
   entries.forEach(e => {
@@ -2193,20 +2196,17 @@ export const deletePartner = async (id: string) => {
   const partnerInvoices = invoices.filter(i => i.partnerId === id);
   const invoiceIds = partnerInvoices.map(i => i.id);
   
-  const partnerClaims = claims.filter(c => c.customerId === id);
-  const claimIds = partnerClaims.map(c => c.id);
-  
   // Collect all transaction IDs related to this partner to delete vouchers
   const directTransactionIds = ledgerEntries
     .filter(e => e.entityId === id)
     .map(e => e.transactionId)
     .filter((tid): tid is string => !!tid);
     
-  const allRelatedTransactionIds = Array.from(new Set([...invoiceIds, ...claimIds, ...directTransactionIds]));
+  const allRelatedTransactionIds = Array.from(new Set([...invoiceIds, ...directTransactionIds]));
 
   // Ledger entries to delete:
   // - Directly linked to the entity
-  // - Linked to any related transactions (invoices, claims, vouchers)
+  // - Linked to any related transactions (invoices, vouchers)
   const entriesToDelete = ledgerEntries.filter(e => 
     e.entityId === id || 
     (e.transactionId && allRelatedTransactionIds.includes(e.transactionId))
@@ -2214,18 +2214,16 @@ export const deletePartner = async (id: string) => {
   const entryIds = entriesToDelete.map(e => e.id);
 
   // 2. Perform Atomic Delete in Transaction
-  const tx = db.transaction(['entities', 'ledger_entries', 'invoices', 'customer_claims', 'financial_vouchers'], 'readwrite');
+  const tx = db.transaction(['entities', 'ledger_entries', 'invoices', 'financial_vouchers'], 'readwrite');
   
   const entityStore = tx.objectStore('entities');
   const ledgerStore = tx.objectStore('ledger_entries');
   const invoiceStore = tx.objectStore('invoices');
-  const claimStore = tx.objectStore('customer_claims');
   const voucherStore = tx.objectStore('financial_vouchers');
 
   // Delete everything
   entryIds.forEach(eid => ledgerStore.delete(eid));
   invoiceIds.forEach(iid => invoiceStore.delete(iid));
-  claimIds.forEach(cid => claimStore.delete(cid));
   allRelatedTransactionIds.forEach(tid => voucherStore.delete(tid));
   entityStore.delete(id);
   deleteFromCloud('entities', id);
@@ -2249,7 +2247,6 @@ export const deletePartner = async (id: string) => {
   partners = partners.filter(p => p.id !== id);
   ledgerEntries = ledgerEntries.filter(e => !entryIds.includes(e.id));
   invoices = invoices.filter(i => !invoiceIds.includes(i.id));
-  claims = claims.filter(c => !claimIds.includes(c.id));
   await logAuditAction('DELETE', 'SALES', `Deleted Partner: ${partner.name}`, id);
   notifyDataChanged();
   // Note: If there's a global vouchers array, it should be updated here too.
@@ -2280,7 +2277,6 @@ export const authenticateUser = (username: string, password: string): User | und
 };
 
 
-// --- SYSTEM RESET ---
 export const resetERPData = async () => {
   const db = getDB();
   const storesToClear = [
@@ -2290,9 +2286,6 @@ export const resetERPData = async () => {
     'products', 
     'invoices', 
     'brands', 
-    'customer_claims', 
-    'company_claims', 
-    'company_received',
     'audit_log'
   ];
 
@@ -2766,6 +2759,35 @@ export const createCashTransaction = async (params: CashTransactionParams) => {
   tx.objectStore('ledger_entries').add(entry1);
   tx.objectStore('ledger_entries').add(entry2);
 
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.saveRecord('ledger_entries', {
+         id: entry1.id,
+         transaction_id: entry1.transactionId,
+         account_id: entry1.accountId,
+         entity_id: entry1.entityId || null,
+         product_id: entry1.productId || null,
+         quantity: entry1.quantity || 0,
+         date: entry1.date,
+         description: entry1.description || '',
+         debit: entry1.debit || 0,
+         credit: entry1.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+
+     sql.saveRecord('ledger_entries', {
+         id: entry2.id,
+         transaction_id: entry2.transactionId,
+         account_id: entry2.accountId,
+         entity_id: entry2.entityId || null,
+         product_id: entry2.productId || null,
+         quantity: entry2.quantity || 0,
+         date: entry2.date,
+         description: entry2.description || '',
+         debit: entry2.debit || 0,
+         credit: entry2.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+  }
+
   return new Promise<string>((resolve, reject) => {
     tx.oncomplete = () => {
       ledgerEntries.push(entry1, entry2);
@@ -2841,6 +2863,35 @@ export const createBankTransaction = async (params: {
   tx.objectStore('ledger_entries').add(entryTo);
   tx.objectStore('ledger_entries').add(entryFrom);
 
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.saveRecord('ledger_entries', {
+         id: entryTo.id,
+         transaction_id: entryTo.transactionId,
+         account_id: entryTo.accountId,
+         entity_id: entryTo.entityId || null,
+         product_id: entryTo.productId || null,
+         quantity: entryTo.quantity || 0,
+         date: entryTo.date,
+         description: entryTo.description || '',
+         debit: entryTo.debit || 0,
+         credit: entryTo.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+
+     sql.saveRecord('ledger_entries', {
+         id: entryFrom.id,
+         transaction_id: entryFrom.transactionId,
+         account_id: entryFrom.accountId,
+         entity_id: entryFrom.entityId || null,
+         product_id: entryFrom.productId || null,
+         quantity: entryFrom.quantity || 0,
+         date: entryFrom.date,
+         description: entryFrom.description || '',
+         debit: entryFrom.debit || 0,
+         credit: entryFrom.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+  }
+
   return new Promise<string>((resolve, reject) => {
     tx.oncomplete = () => {
       ledgerEntries.push(entryTo, entryFrom);
@@ -2908,6 +2959,35 @@ export const createJournalTransaction = async (params: {
   tx.objectStore('ledger_entries').add(entryDr);
   tx.objectStore('ledger_entries').add(entryCr);
 
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.saveRecord('ledger_entries', {
+         id: entryDr.id,
+         transaction_id: entryDr.transactionId,
+         account_id: entryDr.accountId,
+         entity_id: entryDr.entityId || null,
+         product_id: entryDr.productId || null,
+         quantity: entryDr.quantity || 0,
+         date: entryDr.date,
+         description: entryDr.description || '',
+         debit: entryDr.debit || 0,
+         credit: entryDr.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+
+     sql.saveRecord('ledger_entries', {
+         id: entryCr.id,
+         transaction_id: entryCr.transactionId,
+         account_id: entryCr.accountId,
+         entity_id: entryCr.entityId || null,
+         product_id: entryCr.productId || null,
+         quantity: entryCr.quantity || 0,
+         date: entryCr.date,
+         description: entryCr.description || '',
+         debit: entryCr.debit || 0,
+         credit: entryCr.credit || 0
+     }).catch(e => console.error("SQL Save Ledger Entry Failed", e));
+  }
+
   return new Promise<string>((resolve, reject) => {
     tx.oncomplete = () => {
       ledgerEntries.push(entryDr, entryCr);
@@ -2941,6 +3021,11 @@ export const deleteVoucher = async (id: string) => {
       cursor.continue();
     }
   };
+
+  const isElectron = (window as any).require;
+  if (isElectron) {
+     sql.deleteRecord('ledger_entries', 'transaction_id', id).catch(e => console.error("SQL Delete Ledger Entries Failed", e));
+  }
 
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => {
@@ -4125,9 +4210,6 @@ export const exportDatabase = async () => {
     users: await getAllFromStore('users'),
     financial_vouchers: await getAllFromStore('financial_vouchers'),
     brands: await getAllFromStore('brands'),
-    customer_claims: await getAllFromStore('customer_claims'),
-    company_claims: await getAllFromStore('company_claims'), 
-    company_received: await getAllFromStore('company_received'),
     audit_log: await getAllFromStore('audit_log'),
     exported_at: new Date().toISOString()
   };
@@ -4141,7 +4223,7 @@ export const downloadBackup = async () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pasha_erp_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `scrap_erp_backup_${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -4170,7 +4252,7 @@ export const importDatabase = async (jsonString: string) => {
   // Define mapping of keys to store names
   const stores = [
     'accounts', 'entities', 'products', 'invoices', 
-    'ledger_entries', 'company_profile', 'users', 'financial_vouchers', 'brands', 'customer_claims', 'company_claims', 'company_received', 'audit_log'
+    'ledger_entries', 'company_profile', 'users', 'financial_vouchers', 'brands', 'audit_log'
   ];
 
   const tx = db.transaction(stores, 'readwrite');

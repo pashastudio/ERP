@@ -28,8 +28,7 @@ let syncStatus: SyncStatus = {
 
 const STORES_TO_SYNC = [
   'accounts', 'entities', 'products', 'invoices', 
-  'ledger_entries', 'brands', 'users', 'company_profile',
-  'customer_claims', 'company_claims', 'company_received'
+  'ledger_entries', 'brands', 'users', 'company_profile'
 ];
 
 export const getSyncConfig = () => currentConfig;

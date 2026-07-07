@@ -284,7 +284,6 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
     const tableData = filtered.map(item => [
       item.sku,
       item.name,
-      item.brand,
       item.purchasePrice.toLocaleString(),
       item.salesPrice.toLocaleString(),
       item.stockQuantity.toString(),
@@ -293,7 +292,7 @@ const InventoryReport = ({ products, onBack }: { products: Product[], onBack: ()
 
     autoTable(doc, {
       startY: 55,
-      head: [['Code', 'Item Name', 'Brand', 'Cost', 'Sale', 'Stock', 'Value']],
+      head: [['Code', 'Scrap Item', 'Buy Rate', 'Sell Rate', 'Stock (KG)', 'Value (Rs.)']],
       body: tableData,
       headStyles: { fillColor: [145, 70, 255] }
     });
@@ -831,9 +830,7 @@ const InventoryList = ({
                   <td className="px-1 md:px-6 py-2 md:py-4 font-mono font-bold text-indigo-600 truncate max-w-[40px] md:max-w-none" data-label="Code">{p.sku}</td>
                   <td className="px-1 md:px-6 py-2 md:py-4 font-medium text-gray-800" data-label="Item">
                     <div className="truncate max-w-[100px] md:max-w-none">{p.name}</div>
-                    <div className="text-[7px] text-gray-400 sm:hidden">{p.brand}</div>
                   </td>
-                  <td className="px-1 md:px-6 py-2 md:py-4 text-gray-600 hidden sm:table-cell" data-label="Brand">{p.brand || '-'}</td>
                   <td className="px-1 md:px-6 py-2 md:py-4 text-right font-mono text-slate-500" data-label="Cost">{p.purchasePrice.toLocaleString()}</td>
                   <td className="px-1 md:px-6 py-2 md:py-4 text-right font-medium text-gray-900" data-label="Sale">{p.salesPrice.toLocaleString()}</td>
                   <td className="px-1 md:px-6 py-2 md:py-4 text-center" data-label="Stock">
@@ -983,10 +980,6 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
       showNotification("Item Name is mandatory", 'ERROR');
       return;
     }
-    if (!form.brand) {
-      showNotification("Company (Brand) is mandatory", 'ERROR');
-      return;
-    }
     if ((form.salesPrice || 0) <= 0) {
       showNotification("Sale Price must be greater than zero", 'ERROR');
       return;
@@ -1093,30 +1086,6 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                   />
                 </div>
 
-                <div className="group">
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5 group-focus-within:text-indigo-600 transition-colors">
-                    Company (Brand) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={form.brand}
-                      onChange={e => handleChange('brand', e.target.value)}
-                      className="w-full border border-gray-300 rounded-3xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all appearance-none"
-                    >
-                      <option value="" disabled>-- Select Brand --</option>
-                      {brands.length > 0 ? (
-                        brands.map(b => (
-                          <option key={b.id} value={b.name}>{b.name}</option>
-                        ))
-                      ) : (
-                        <option value="Local Brand">Local Brand (Default)</option>
-                      )}
-                    </select>
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
-                      <ChevronDown size={14} />
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -1184,27 +1153,15 @@ const ItemForm = ({ onBack, onSave, initialData, setIsDirty }: { onBack: () => v
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="group">
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Series</label>
-                    <input
-                      type="text"
-                      value={form.series}
-                      onChange={e => handleChange('series', e.target.value)}
-                      className="erp-input text-sm font-medium"
-                      placeholder="NS40"
-                    />
-                  </div>
-                  <div className="group">
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Plates</label>
-                    <input
-                      type="number"
-                      value={form.plates}
-                      onChange={e => handleChange('plates', e.target.value)}
-                      className="erp-input text-sm"
-                      placeholder="17"
-                    />
-                  </div>
+                <div className="group">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Series / Type</label>
+                  <input
+                    type="text"
+                    value={form.series}
+                    onChange={e => handleChange('series', e.target.value)}
+                    className="erp-input text-sm font-medium"
+                    placeholder="e.g. N100, NS40, 6-FM-100"
+                  />
                 </div>
 
                 <div className="group">
@@ -1628,7 +1585,7 @@ const PriceForm = ({ onBack, initialProducts }: { onBack: () => void, initialPro
  
             <div className="bg-slate-50 p-6 px-10 border-t border-slate-100 flex justify-end items-center gap-6">
                <div className="mr-auto text-[10px] font-black text-slate-400 uppercase tracking-widest bg-white px-4 py-2 rounded-full border border-slate-100">
-                  Ref: {matrixItem.sku} | Generated by Pasha AI Valuation Layer
+                  Ref: {matrixItem.sku} | Generated by SCRAP ERP
                </div>
                <button
                  onClick={() => setMatrixItem(null)}

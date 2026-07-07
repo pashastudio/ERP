@@ -32,16 +32,7 @@ const MODULE_STRUCTURE = [
       { id: 'PURCHASE_DAILY_REPORT', label: 'Daily Purchase Report' }
     ]
   },
-  {
-    id: 'CLAIM',
-    label: 'Claims',
-    subModules: [
-      { id: 'CLAIM_ACCOUNTS', label: 'Claim Accounts' },
-      { id: 'CLAIM_CUSTOMER', label: 'Customer Claims' },
-      { id: 'CLAIM_RECEIVED', label: 'Company Received' },
-      { id: 'CLAIM_REPORT', label: 'Reports' }
-    ]
-  },
+
   {
     id: 'INVENTORY',
     label: 'Inventory',

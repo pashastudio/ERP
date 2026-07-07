@@ -135,20 +135,7 @@ export const initDB = (): Promise<void> => {
          database.createObjectStore('brands', { keyPath: 'id' });
       }
 
-      // 10. Customer Claims
-      if (!database.objectStoreNames.contains('customer_claims')) {
-         database.createObjectStore('customer_claims', { keyPath: 'id' });
-      }
 
-      // 11. Company Claims
-      if (!database.objectStoreNames.contains('company_claims')) {
-         database.createObjectStore('company_claims', { keyPath: 'id' });
-      }
-
-      // 12. Company Received (NEW)
-      if (!database.objectStoreNames.contains('company_received')) {
-         database.createObjectStore('company_received', { keyPath: 'id' });
-      }
 
       // 13. Audit Log
       if (!database.objectStoreNames.contains('audit_log')) {

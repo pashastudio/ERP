@@ -1,596 +1,437 @@
-
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import {
-  TrendingUp, TrendingDown, DollarSign, Briefcase,
-  ArrowUpRight, ArrowDownRight, ChevronRight, Wallet, Users, ArrowRight
+  Battery, TrendingUp, TrendingDown, Scale, ShoppingCart, Briefcase,
+  ArrowUpRight, ArrowDownRight, Users, Package, Zap, ChevronRight,
+  BarChart3, Target, Layers
 } from 'lucide-react';
 import Chart from 'react-apexcharts';
 import {
-  getInvoices, getAccountBalance, getPartners, getAccounts, getPartnerBalance, getCompanyProfile, getLedgerEntries
+  getInvoices, getPartners, getCompanyProfile, getPartnerBalance, getAccountBalance
 } from '../services/erpService';
-
-import { ModuleType } from '../types';
+import { Invoice, ModuleType } from '../types';
 
 interface DashboardProps {
   onNavigate: (page: ModuleType, params?: any) => void;
 }
 
-// PREMIUM GLASS CARD COMPONENT
-const KPICard = ({ title, amount, trendValue, onClick, icon: Icon, colorClass, bgClass, subtitle }: any) => {
-  const isUp = trendValue > 0;
-  const isDown = trendValue < 0;
-  const trend = isUp ? 'up' : isDown ? 'down' : 'neutral';
+const fmt   = (n: number) => n.toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmtD  = (n: number) => n.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtRs = (n: number) => `Rs. ${fmt(n)}`;
+const fmtKg = (n: number) => `${fmtD(n)} kg`;
 
-  return (
-    <div
-      onClick={onClick}
-      className={`erp-card p-4 md:p-6 cursor-pointer flex flex-col justify-between group overflow-hidden relative ${bgClass} bg-opacity-5 hover:bg-opacity-10`}
-    >
-      <div className={`absolute top-0 right-0 p-12 md:p-16 rounded-full opacity-5 group-hover:opacity-10 transition-opacity -mr-6 -mt-6 ${bgClass}`}></div>
+const FILTERS = ['Today', 'This Week', 'This Month', 'Last 3 Months', 'All Time'];
+const COLORS  = ['#9146ff','#10b981','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#06b6d4','#f97316'];
 
-      <div className="flex justify-between items-start mb-4 md:mb-5 relative z-10">
-        <div className={`p-2.5 md:p-3.5 rounded-2xl ${bgClass} ${colorClass} shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}>
-          <Icon className="w-5 h-5 md:w-6 md:h-6" strokeWidth={2.5} />
-        </div>
-        <div className={`flex items-center text-[9px] md:text-xs font-bold px-2 py-1 md:px-2.5 md:py-1 rounded-xl border ${
-          trend === 'up' ? 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800' :
-          trend === 'down' ? 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-800' :
-          'bg-slate-100 text-black border-slate-200 dark:bg-slate-800 dark:text-white dark:border-slate-700'
-        }`}>
-          {trend === 'up' ? <ArrowUpRight size={12} className="mr-0.5" /> :
-            trend === 'down' ? <ArrowDownRight size={12} className="mr-0.5" /> : null}
-          {trendValue === 0 ? '0%' : `${isUp ? '+' : ''}${trendValue.toFixed(1)}%`}
-        </div>
-      </div>
-      <div className="relative z-10 mt-auto">
-        <p className="text-black dark:text-slate-400 text-[10px] md:text-sm font-bold tracking-wider uppercase mb-0.5">{title}</p>
-        <h3 className={`text-xl md:text-3xl font-heading font-extrabold tracking-tight group-hover:text-primary transition-colors truncate ${amount > 0 ? 'amount-positive' : amount < 0 ? 'amount-negative' : 'amount-zero'}`}>
-          {amount.toLocaleString()}
-        </h3>
-        {subtitle && <p className="text-[9px] md:text-xs text-black/70 dark:text-slate-500 mt-1 md:mt-2 font-medium truncate">{subtitle}</p>}
-      </div>
+function getWeight(inv: Invoice): number {
+  if (inv.totalWeight && inv.totalWeight > 0) return inv.totalWeight;
+  return inv.items.reduce((s, it) => {
+    if (it.totalWeight && it.totalWeight > 0) return s + it.totalWeight;
+    if (it.itemWeight && it.itemWeight > 0) return s + it.itemWeight * it.quantity;
+    return s;
+  }, 0);
+}
+
+function cutoff(filter: string): Date {
+  const d = new Date();
+  if (filter === 'Today')         { d.setHours(0,0,0,0); return d; }
+  if (filter === 'This Week')     { d.setDate(d.getDate()-7); return d; }
+  if (filter === 'This Month')    { return new Date(d.getFullYear(), d.getMonth(), 1); }
+  if (filter === 'Last 3 Months') { d.setMonth(d.getMonth()-3); return d; }
+  return new Date(0); // All Time
+}
+
+// ── Stat Card ────────────────────────────────────────────────────────────────
+const StatCard = ({ label, value, sub, icon: Icon, gradient, onClick, badge }: any) => (
+  <div onClick={onClick} className={`relative overflow-hidden rounded-3xl p-5 md:p-6 text-white shadow-xl cursor-pointer group transition-transform hover:scale-[1.02] active:scale-[0.98] ${gradient}`}>
+    <div className="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700" />
+    <div className="flex justify-between items-start mb-4">
+      <div className="p-2.5 bg-white/15 rounded-2xl backdrop-blur-sm"><Icon size={20} /></div>
+      {badge && <div className="flex items-center gap-1 bg-white/20 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider">{badge}</div>}
     </div>
-  );
-};
-
-export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
-  const company = getCompanyProfile();
-  const [isDarkMode, setIsDarkMode] = useState(document.documentElement.classList.contains('dark'));
-  const [activeFilter, setActiveFilter] = useState('This Month');
-  const [stats, setStats] = useState({
-    revenue: 0,
-    operatingExpense: 0,
-    cogs: 0,
-    profit: 0,
-    capital: 0,
-    receivables: [] as { name: string, amount: number }[],
-    payables: [] as { name: string, amount: number }[],
-    topCustomers: [] as any[],
-    topItems: [] as any[],
-    cashPosition: [] as { name: string, value: number }[],
-    trends: {
-      revenue: 0,
-      expense: 0,
-      profit: 0
-    }
-  });
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const loadStats = () => {
-      try {
-        // 1. DATE RANGE LOGIC
-        const now = new Date();
-        const today = now.toISOString().split('T')[0];
-        let startDate = today;
-        let endDate = today;
-
-        if (activeFilter === 'Today') {
-          startDate = today;
-          endDate = today;
-        } else if (activeFilter === 'This Month') {
-          const start = new Date(now.getFullYear(), now.getMonth(), 1);
-          startDate = start.toISOString().split('T')[0];
-        } else if (activeFilter === 'Last Quarter') {
-          // Changed to "Last 3 Months" rolling window as per user request
-          const start = new Date(now);
-          start.setMonth(now.getMonth() - 3);
-          startDate = start.toISOString().split('T')[0];
-          endDate = today;
-        } else if (activeFilter === 'YTD') {
-          const start = new Date(now.getFullYear(), 0, 1);
-          startDate = start.toISOString().split('T')[0];
-        }
-
-        // 2. FETCH & FILTER DATA
-        const allLedger = getLedgerEntries();
-        const allInvoices = getInvoices();
-        const allAccounts = getAccounts();
-
-        // Filter Entries for P&L (Revenue, Expense, Profit)
-        const periodEntries = allLedger.filter(e => e.date >= startDate && e.date <= endDate);
-
-        // Revenue (4000)
-        const revenueEntries = periodEntries.filter(e => e.accountId === '4000');
-        const totalRevenue = revenueEntries.reduce((sum, e) => sum + (e.credit - e.debit), 0);
-
-        // COGS (5000)
-        const cogsEntries = periodEntries.filter(e => e.accountId === '5000');
-        const totalCogs = cogsEntries.reduce((sum, e) => sum + (e.debit - e.credit), 0);
-
-        // Operating Expenses (All EXPENSE types excluding 5000)
-        const expenseAccountIds = allAccounts
-          .filter(a => a.type === 'EXPENSE' && a.id !== '5000')
-          .map(a => a.id);
-        const expenseEntries = periodEntries.filter(e => expenseAccountIds.includes(e.accountId));
-        const totalOpExpense = expenseEntries.reduce((sum, e) => sum + (e.debit - e.credit), 0);
-
-        const profit = totalRevenue - (totalCogs + totalOpExpense);
-
-        // Capital (Position - Total)
-        const capital = getAccountBalance('3000') + getAccountBalance('3100');
-
-        // Receivables/Payables (Position - Total)
-        const allPartners = getPartners();
-        const receivablesList: { name: string, amount: number }[] = [];
-        const payablesList: { name: string, amount: number }[] = [];
-
-        allPartners.forEach(p => {
-          const balance = getPartnerBalance(p.id);
-          if (p.type === 'CUSTOMER' && balance > 0) receivablesList.push({ name: p.name, amount: balance });
-          else if (p.type === 'SUPPLIER' && balance > 0) payablesList.push({ name: p.name, amount: balance });
-        });
-
-        // 3. TOP CUSTOMERS (Filtered by Period)
-        const periodInvoices = allInvoices.filter(inv => inv.type === 'SALES' && inv.date >= startDate && inv.date <= endDate);
-        const custMap = new Map<string, { name: string, value: number, id: string }>();
-
-        periodInvoices.forEach(inv => {
-          const pid = inv.partnerId;
-          const current = custMap.get(pid) || { name: inv.partnerName || 'Unknown', value: 0, id: pid };
-          current.value += inv.grandTotal;
-          custMap.set(pid, current);
-        });
-
-        const topCustomers = Array.from(custMap.values())
-          .sort((a, b) => b.value - a.value)
-          .slice(0, 10);
-
-        // 4. TOP ITEMS (Filtered by Period)
-        const itemMap = new Map<string, { name: string, quantity: number, id: string }>();
-
-        periodInvoices.forEach(inv => {
-          inv.items.forEach(item => {
-            const current = itemMap.get(item.productId) || { name: item.productName, quantity: 0, id: item.productId };
-            current.quantity += item.quantity;
-            itemMap.set(item.productId, current);
-          });
-        });
-
-        const topItems = Array.from(itemMap.values())
-          .sort((a, b) => b.quantity - a.quantity)
-          .slice(0, 10);
-
-        // 5. CASH POSITION (Position - Total)
-        const cashInHand = getAccountBalance('1001');
-        const bankAccts = allAccounts.filter(a => a.isBank);
-
-        const cashPosition = [
-          { name: 'Cash in Hand', value: cashInHand },
-          ...bankAccts.map(a => ({ name: a.name, value: getAccountBalance(a.id) }))
-        ].filter(i => i.value > 0);
-
-        // Calculate Trends (Period over Period)
-        const startObj = new Date(startDate);
-        const endObj = new Date(endDate);
-        const diffDays = Math.ceil((endObj.getTime() - startObj.getTime()) / (1000 * 60 * 60 * 24)) || 30;
-        const prevStart = new Date(startObj);
-        prevStart.setDate(startObj.getDate() - diffDays);
-        const pDate = prevStart.toISOString().split('T')[0];
-        
-        const prevEntries = allLedger.filter(e => e.date >= pDate && e.date < startDate);
-        const pRev = prevEntries.filter(e => e.accountId === '4000').reduce((sum, e) => sum + (e.credit - e.debit), 0);
-        const pExp = prevEntries.filter(e => expenseAccountIds.includes(e.accountId)).reduce((sum, e) => sum + (e.debit - e.credit), 0);
-        const pProf = pRev - pExp;
-
-        const calcTrend = (curr: number, prev: number) => {
-          if (prev <= 0) return curr > 0 ? 100 : 0;
-          return ((curr - prev) / prev) * 100;
-        };
-
-        setStats({
-          revenue: totalRevenue,
-          operatingExpense: totalOpExpense,
-          cogs: totalCogs,
-          profit,
-          capital,
-          receivables: receivablesList.sort((a, b) => b.amount - a.amount),
-          payables: payablesList.sort((a, b) => b.amount - a.amount),
-          topCustomers,
-          topItems,
-          cashPosition,
-          trends: {
-            revenue: calcTrend(totalRevenue, pRev),
-            expense: calcTrend(totalOpExpense, pExp),
-            profit: calcTrend(profit, pProf)
-          }
-        });
-      } catch (err) {
-        console.error("Error in Dashboard stats preparation:", err);
-      }
-    };
-
-    loadStats();
-    window.addEventListener('erp-data-updated', loadStats);
-    return () => {
-      window.removeEventListener('erp-data-updated', loadStats);
-    };
-  }, [activeFilter]);
-
-  const COLORS = ['#9146ff', '#a855f7', '#c084fc', '#d8b4fe', '#7c3aed', '#6d28d9', '#a78bfa', '#8b5cf6'];
-
-  const totalReceivableAmount = stats.receivables.reduce((acc, curr) => acc + curr.amount, 0);
-  const totalPayableAmount = stats.payables.reduce((acc, curr) => acc + curr.amount, 0);
-  const totalVolume = stats.topCustomers.reduce((acc, curr) => acc + curr.value, 0);
-
-  return (
-    <div className="space-y-8 pb-12">
-      {/* HEADER */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-8 border-b border-slate-200/60 gap-6">
-        <div className="flex items-center gap-5">
-          {company.logoUrl ? (
-            <div className="relative group">
-              <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-              <img
-                src={company.logoUrl}
-                alt="Logo"
-                className="h-12 md:h-16 w-auto object-contain drop-shadow-md relative z-10 hover:scale-105 transition-transform duration-500"
-                onError={(e: any) => e.target.style.display = 'none'}
-              />
-            </div>
-          ) : (
-            <div className="h-12 w-12 md:h-16 md:w-16 bg-[#9146ff] rounded-full flex items-center justify-center text-white shadow-2xl shadow-[#9146ff]/20 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              <Briefcase size={28} strokeWidth={2.5} className="relative z-10" />
-            </div>
-          )}
-          <div>
-            <h1 className="text-2xl md:text-4xl font-heading font-black text-slate-900 tracking-tight leading-none">Executive Dashboard</h1>
-            <p className="text-[10px] md:text-sm text-slate-500 font-bold uppercase tracking-[0.2em] mt-1.5 opacity-70">Asset Intelligence Hub &bull; Live Network</p>
-          </div>
-        </div>
-        
-        <div className="flex w-full lg:w-auto bg-slate-100/80 dark:bg-[#222]/80 backdrop-blur-md p-1 rounded-[1.5rem] border border-slate-200 dark:border-neutral-800 shadow-inner shrink-0 mt-2 lg:mt-0 overflow-hidden">
-          <div className="flex w-full md:w-auto gap-0.5 overflow-x-auto hide-scrollbar">
-            {['Today', 'This Month', 'Last Quarter', 'YTD'].map((t) => (
-              <button
-                key={t}
-                onClick={() => setActiveFilter(t)}
-                className={`flex-1 md:flex-none px-3 md:px-6 py-2.5 rounded-[1.25rem] text-[9px] md:text-xs font-black uppercase tracking-wider transition-all duration-500 active:scale-95 flex items-center justify-center text-center whitespace-nowrap shrink-0 ${activeFilter === t
-                  ? 'bg-[#9146ff] !text-white shadow-lg shadow-[#9146ff]/30'
-                  : 'text-slate-400 hover:text-slate-900 hover:bg-white/40 dark:hover:text-white'
-                  }`}
-              >
-                <span>{t}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* KPI CARDS */}
-      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-        <KPICard
-          title="Revenue" amount={stats.revenue} trendValue={stats.trends.revenue} onClick={() => onNavigate('SALES')}
-          icon={TrendingUp} colorClass="text-emerald-600" bgClass="bg-emerald-100"
-          subtitle={activeFilter}
-        />
-        <KPICard
-          title="Op. Expenses" amount={stats.operatingExpense} trendValue={stats.trends.expense} onClick={() => onNavigate('REPORTS')}
-          icon={TrendingDown} colorClass="text-rose-600" bgClass="bg-rose-100" subtitle={`Excl. COGS (${activeFilter})`}
-        />
-        <KPICard
-          title="Net Profit" amount={stats.profit} trendValue={stats.trends.profit} onClick={() => onNavigate('REPORTS')}
-          icon={DollarSign} colorClass="text-black" bgClass="bg-purple-100" subtitle={`After COGS (${activeFilter})`}
-        />
-        <KPICard
-          title="Owner Capital" amount={stats.capital} trendValue={0} onClick={() => onNavigate('ACCOUNTING')}
-          icon={Briefcase} colorClass="text-black" bgClass="bg-indigo-100" subtitle="Total Equity"
-        />
-      </div>
-
-      {/* CHARTS ROW */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-        {/* TOP CUSTOMERS (DONUT CHART) */}
-        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
-          <div className="w-full flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
-              <Users className="mr-2 text-[#9146ff]" size={20} />
-              Top Customers
-            </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">By Sales ({activeFilter})</span>
-          </div>
-
-          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
-            {stats.topCustomers.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center">
-                <Users size={48} className="text-slate-200 mb-2" />
-                <h2 className="text-xl font-bold text-slate-300 italic uppercase tracking-widest">No Sales Data</h2>
-                <p className="text-xs text-slate-400 mt-1">for {activeFilter}</p>
-              </div>
-            ) : (
-              <Chart
-                options={{
-                  chart: {
-                    type: 'donut',
-                    fontFamily: 'inherit',
-                    events: {
-                      dataPointSelection: (event, chartContext, config) => {
-                        const customer = stats.topCustomers[config.dataPointIndex];
-                        if (customer && customer.id) {
-                          onNavigate('SALES', { tab: 'LEDGER', entityId: customer.id });
-                        }
-                      }
-                    }
-                  },
-                  theme: {
-                    mode: isDarkMode ? 'dark' : 'light'
-                  },
-                  labels: stats.topCustomers.map(c => c.name),
-                  colors: COLORS,
-                  legend: {
-                    position: 'bottom',
-                    horizontalAlign: 'center',
-                  },
-                  plotOptions: {
-                    pie: {
-                      donut: {
-                        size: '65%',
-                        labels: {
-                          show: true,
-                          total: {
-                            show: true,
-                            label: 'Total',
-                            fontSize: '12px',
-                            formatter: () => `Rs. ${totalVolume.toLocaleString()}`
-                          }
-                        }
-                      }
-                    }
-                  },
-                  tooltip: {
-                    y: {
-                      formatter: (val) => `Rs. ${val.toLocaleString()}`
-                    }
-                  },
-                  dataLabels: { enabled: false }
-                }}
-                series={stats.topCustomers.map(c => c.value)}
-                type="donut"
-                width="100%"
-                height="100%"
-              />
-            )}
-          </div>
-        </div>
-
-        {/* CASH & BANK POSITION (POLAR AREA CHART) */}
-        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
-          <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
-              <Wallet className="mr-2 text-[#9146ff]" size={20} />
-              Cash Position
-            </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">Current Balance</span>
-          </div>
-          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
-            {stats.cashPosition.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center">
-                <Wallet size={48} className="text-slate-200 mb-2" />
-                <h2 className="text-xl font-bold text-slate-300 italic uppercase tracking-widest">No Cash Data</h2>
-              </div>
-            ) : (
-              <Chart
-                options={{
-                  chart: {
-                    type: 'polarArea',
-                    fontFamily: 'inherit',
-                    events: {
-                      dataPointSelection: (event, chartContext, config) => {
-                        const account = stats.cashPosition[config.dataPointIndex];
-                        if (account && account.name) {
-                          // Find the account ID by name since we only have names in the chart
-                          const accounts = getAccounts();
-                          const fullAccount = accounts.find(a => a.name === account.name);
-                          if (fullAccount) {
-                            onNavigate('ACCOUNTING', { tab: 'LEDGER', entityId: fullAccount.id });
-                          }
-                        }
-                      }
-                    }
-                  },
-                  theme: {
-                    mode: isDarkMode ? 'dark' : 'light',
-                    monochrome: {
-                      enabled: false,
-                      shadeTo: 'light',
-                      shadeIntensity: 0.6
-                    }
-                  },
-                  colors: ['#9146ff', '#a855f7', '#c084fc', '#d8b4fe', '#7c3aed'],
-                  tooltip: {
-                    y: {
-                      formatter: (val) => `Rs. ${val.toLocaleString()}`
-                    }
-                  }
-                }}
-                series={stats.cashPosition.map(c => c.value)}
-                type="polarArea"
-                width="100%"
-                height="100%"
-              />
-            )}
-          </div>
-        </div>
-
-        {/* TOP SELLING ITEMS (COLUMN CHART) */}
-        <div className="erp-card p-5 md:p-6 flex flex-col min-h-[400px] md:min-h-[500px]">
-          <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-2">
-            <h3 className="text-sm md:text-lg font-bold text-slate-800 dark:text-white flex items-center">
-              <Briefcase className="mr-2 text-[#9146ff]" size={20} />
-              Top Items
-            </h3>
-            <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">By Quantity ({activeFilter})</span>
-          </div>
-          <div style={{ width: '100%', height: '350px' }} className="bg-white dark:bg-[#1a1a1a] rounded-xl relative">
-            {stats.topItems.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center">
-                <Briefcase size={48} className="text-slate-200 mb-2" />
-                <h2 className="text-xl font-bold text-slate-300 italic uppercase tracking-widest">No Item Data</h2>
-                <p className="text-xs text-slate-400 mt-1">for {activeFilter}</p>
-              </div>
-            ) : (
-              <Chart
-                options={{
-                  chart: {
-                    type: 'bar',
-                    height: 350,
-                    toolbar: { show: false },
-                    fontFamily: 'inherit',
-                    events: {
-                      dataPointSelection: (event, chartContext, config) => {
-                        const item = stats.topItems[config.dataPointIndex];
-                        if (item && item.id) {
-                          onNavigate('INVENTORY', { tab: 'LEDGER', entityId: item.id });
-                        }
-                      }
-                    }
-                  },
-                  theme: {
-                    mode: isDarkMode ? 'dark' : 'light'
-                  },
-                  plotOptions: {
-                    bar: {
-                      borderRadius: 8,
-                      dataLabels: {
-                        position: 'top', // top, center, bottom
-                      },
-                      columnWidth: '55%',
-                      distributed: true,
-                    }
-                  },
-                  dataLabels: {
-                    enabled: true,
-                    formatter: function (val) {
-                      return val.toString();
-                    },
-                    offsetY: -20,
-                    style: {
-                      fontSize: '12px',
-                      colors: [isDarkMode ? "#cbd5e1" : "#304758"],
-                      fontWeight: 'bold'
-                    }
-                  },
-                  colors: COLORS,
-                  xaxis: {
-                    categories: stats.topItems.map(item => item.name.length > 12 ? item.name.substring(0, 10) + '...' : item.name),
-                    position: 'bottom',
-                    axisBorder: { show: false },
-                    axisTicks: { show: false },
-                    tooltip: { enabled: true },
-                    labels: {
-                      style: {
-                        colors: isDarkMode ? "#94a3b8" : "#64748b"
-                      }
-                    }
-                  },
-                  yaxis: {
-                    axisBorder: { show: false },
-                    axisTicks: { show: false },
-                    labels: {
-                      show: true,
-                      style: {
-                        colors: isDarkMode ? "#94a3b8" : "#64748b"
-                      }
-                    }
-                  },
-                  grid: {
-                    borderColor: isDarkMode ? '#334155' : '#f1f5f9',
-                  },
-                  tooltip: {
-                    y: {
-                      formatter: (val) => `${val} units`
-                    }
-                  },
-                  legend: { show: false }
-                }}
-                series={[{
-                  name: 'Quantity Sold',
-                  data: stats.topItems.map(item => item.quantity)
-                }]}
-                type="bar"
-                width="100%"
-                height="100%"
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-8">
-        <SummaryPanel
-          title="Receivables (In)"
-          amount={totalReceivableAmount}
-          color="emerald"
-          onClick={() => onNavigate('SALES', { tab: 'PARTNERS' })}
-          label="View All Customers"
-        />
-        <SummaryPanel
-          title="Payables (Out)"
-          amount={totalPayableAmount}
-          color="rose"
-          onClick={() => onNavigate('PURCHASE', { tab: 'PARTNERS' })}
-          label="View All Suppliers"
-        />
-      </div>
-
-    </div>
-  );
-};
-
-const SummaryPanel = ({ title, amount, color, onClick, label }: any) => (
-  <div
-    onClick={onClick}
-    className="erp-card p-4 md:p-8 cursor-pointer group relative overflow-hidden flex flex-col justify-between"
-  >
-    <div className={`absolute -right-6 md:-right-12 -top-6 md:-top-12 w-32 h-32 md:w-48 md:h-48 bg-${color}-500/10 rounded-full opacity-30 group-hover:scale-125 transition-transform duration-500 blur-2xl`}></div>
-    <div className="relative z-10 flex flex-col h-full justify-between">
-      <div className="flex justify-between items-center mb-4 md:mb-6">
-        <h3 className="font-bold text-slate-800 dark:text-white text-xs md:text-lg flex items-center shrink-0">
-          <div className={`w-2 md:w-3 h-6 md:h-8 bg-${color}-500 rounded-full mr-1.5 md:mr-3 shadow-lg`}></div> {title}
-        </h3>
-        <div className={`hidden md:block p-2 rounded-full bg-${color}-50 dark:bg-${color}-900/20 text-${color}-600 dark:text-${color}-400 group-hover:scale-110 transition-transform`}>
-          <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-        </div>
-      </div>
-      <div>
-        <p className="text-slate-400 dark:text-slate-500 text-[9px] md:text-sm font-bold uppercase tracking-wider mb-0.5 md:mb-1">Total Outstanding</p>
-        <div className={`text-xl md:text-4xl font-extrabold text-${color}-600 dark:text-${color}-400 tracking-tight truncate`}>
-          {amount.toLocaleString()}
-        </div>
-      </div>
-      <div className="mt-4 md:mt-6 pt-3 md:pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-slate-500 dark:text-slate-400 font-medium text-[9px] md:text-sm group-hover:text-primary transition-colors">
-        <span className="truncate">{label}</span>
-        <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform shrink-0 hidden md:block" />
-      </div>
+    <p className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] opacity-80 mb-0.5">{label}</p>
+    <h3 className="text-xl md:text-2xl font-black tabular-nums leading-tight tracking-tight">{value}</h3>
+    {sub && <p className="text-[10px] font-semibold mt-1.5 opacity-70">{sub}</p>}
+    <div className="absolute bottom-3 right-4 opacity-20 group-hover:opacity-40 transition-opacity">
+      <Icon size={40} />
     </div>
   </div>
 );
+
+// ── Card Shell ───────────────────────────────────────────────────────────────
+const Card = ({ children, className = '' }: any) => (
+  <div className={`bg-white dark:bg-[#1a1a1a] border border-slate-100 dark:border-neutral-800 rounded-3xl shadow-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ icon: Icon, title, badge }: any) => (
+  <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-neutral-800">
+    <div className="flex items-center gap-3">
+      <div className="p-2 bg-[#9146ff]/10 rounded-xl text-[#9146ff]"><Icon size={16} /></div>
+      <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{title}</h3>
+    </div>
+    {badge && <span className="text-[9px] font-black text-slate-400 bg-slate-100 dark:bg-neutral-800 px-2.5 py-1 rounded-full uppercase tracking-wider">{badge}</span>}
+  </div>
+);
+
+// ── Main Dashboard ───────────────────────────────────────────────────────────
+export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
+  const company  = getCompanyProfile();
+  const [filter, setFilter]   = useState('This Month');
+  const [isDark, setIsDark]   = useState(document.documentElement.classList.contains('dark'));
+
+  useEffect(() => {
+    const obs = new MutationObserver(() => setIsDark(document.documentElement.classList.contains('dark')));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
+
+  // ── Raw data ──
+  const [allSales, allPurchase, allPartners] = useMemo(() => [
+    getInvoices('SALES').filter((i: Invoice) => i.type === 'SALES'),
+    getInvoices('PURCHASE').filter((i: Invoice) => i.type === 'PURCHASE'),
+    getPartners()
+  ], []);
+
+  // Listen for data changes
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const h = () => setTick(t => t + 1);
+    window.addEventListener('erp-data-updated', h);
+    return () => window.removeEventListener('erp-data-updated', h);
+  }, []);
+
+  // ── Filtered data ──
+  const { sales, purchases } = useMemo(() => {
+    const c = cutoff(filter);
+    return {
+      sales:     allSales.filter((i: Invoice) => new Date(i.date) >= c),
+      purchases: allPurchase.filter((i: Invoice) => new Date(i.date) >= c),
+    };
+  }, [filter, allSales, allPurchase, tick]);
+
+  // ── KPIs ──
+  const totalSold   = sales.reduce((s: number, i: Invoice) => s + i.grandTotal, 0);
+  const totalBought = purchases.reduce((s: number, i: Invoice) => s + i.grandTotal, 0);
+  const grossProfit = totalSold - totalBought;
+  const soldWeight  = sales.reduce((s: number, i: Invoice) => s + getWeight(i), 0);
+  const boughtWeight= purchases.reduce((s: number, i: Invoice) => s + getWeight(i), 0);
+  const avgSellRate = soldWeight > 0 ? totalSold / soldWeight : 0;
+  const avgBuyRate  = boughtWeight > 0 ? totalBought / boughtWeight : 0;
+  const profitPerKg = avgSellRate - avgBuyRate;
+  const cashPos     = getAccountBalance('1001');
+  const receivables = allPartners.filter((p: any) => p.type === 'CUSTOMER')
+    .map((p: any) => ({ name: p.name, id: p.id, bal: getPartnerBalance(p.id) }))
+    .filter((p: any) => p.bal > 0).sort((a: any, b: any) => b.bal - a.bal);
+  const payables    = allPartners.filter((p: any) => p.type === 'SUPPLIER')
+    .map((p: any) => ({ name: p.name, id: p.id, bal: getPartnerBalance(p.id) }))
+    .filter((p: any) => p.bal > 0).sort((a: any, b: any) => b.bal - a.bal);
+
+  // ── 14-Day timeline ──
+  const daily = useMemo(() => {
+    const days: { label: string; sold: number; bought: number; profit: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const iso = d.toISOString().split('T')[0];
+      const label = d.toLocaleDateString('en-PK', { day: '2-digit', month: 'short' });
+      const sold   = allSales.filter((inv: Invoice) => inv.date.startsWith(iso)).reduce((s: number, inv: Invoice) => s + inv.grandTotal, 0);
+      const bought = allPurchase.filter((inv: Invoice) => inv.date.startsWith(iso)).reduce((s: number, inv: Invoice) => s + inv.grandTotal, 0);
+      days.push({ label, sold, bought, profit: sold - bought });
+    }
+    return days;
+  }, [allSales, allPurchase, tick]);
+
+  // ── Top buyers (donut) ──
+  const topBuyers = useMemo(() => {
+    const map: Record<string, { name: string; val: number; id: string }> = {};
+    sales.forEach((inv: Invoice) => {
+      const k = inv.partnerId || inv.partnerName;
+      const p = allPartners.find((p: any) => p.id === inv.partnerId);
+      const name = (p as any)?.name || inv.partnerName || 'Unknown';
+      if (!map[k]) map[k] = { name, val: 0, id: inv.partnerId };
+      map[k].val += inv.grandTotal;
+    });
+    return Object.values(map).sort((a, b) => b.val - a.val).slice(0, 8);
+  }, [sales, allPartners]);
+
+  // ── Top battery items (bar) ──
+  const topItems = useMemo(() => {
+    const map: Record<string, { name: string; weight: number; amount: number; id: string }> = {};
+    sales.forEach((inv: Invoice) => {
+      inv.items.forEach((item: any) => {
+        const k = item.productId || item.productName;
+        const kg = item.totalWeight || (item.itemWeight ? item.itemWeight * item.quantity : 0);
+        if (!map[k]) map[k] = { name: item.productName, weight: 0, amount: 0, id: item.productId };
+        map[k].weight += kg;
+        map[k].amount += item.total;
+      });
+    });
+    return Object.values(map).sort((a, b) => b.amount - a.amount).slice(0, 8);
+  }, [sales]);
+
+  const chartBase = {
+    chart: { toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
+    theme: { mode: (isDark ? 'dark' : 'light') as 'dark' | 'light' },
+    grid: { borderColor: isDark ? '#1e293b' : '#f1f5f9', strokeDashArray: 4 },
+  };
+
+  return (
+    <div className="space-y-6 pb-24 px-1">
+
+      {/* ── HEADER ── */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-6 border-b border-slate-200/60 dark:border-neutral-800">
+        <div className="flex items-center gap-4">
+          {company.logoUrl ? (
+            <img src={company.logoUrl} alt="Logo" className="h-12 md:h-14 w-auto object-contain drop-shadow-md" onError={(e: any) => e.target.style.display='none'} />
+          ) : (
+            <div className="h-12 w-12 bg-[#9146ff] rounded-2xl flex items-center justify-center shadow-lg shadow-[#9146ff]/30">
+              <Battery size={24} className="text-white" />
+            </div>
+          )}
+          <div>
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              🔋 Battery Scrap Dashboard
+            </h1>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">{company.name} · Live Analytics</p>
+          </div>
+        </div>
+
+        {/* Period Filter */}
+        <div className="flex bg-slate-100/80 dark:bg-[#222] p-1 rounded-2xl border border-slate-200 dark:border-neutral-800 gap-0.5 flex-wrap">
+          {FILTERS.map(f => (
+            <button key={f} onClick={() => setFilter(f)}
+              className={`px-3 md:px-4 py-2 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${filter === f ? 'bg-[#9146ff] text-white shadow-md shadow-[#9146ff]/30' : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'}`}>
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── TOP KPI CARDS ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <StatCard label="Scrap Sold" value={fmtRs(totalSold)} sub={`${fmtKg(soldWeight)} · ${sales.length} invoices`}
+          icon={ShoppingCart} gradient="bg-gradient-to-br from-emerald-500 to-teal-600"
+          onClick={() => onNavigate('SALES')} badge={`${sales.length} txns`} />
+        <StatCard label="Scrap Bought" value={fmtRs(totalBought)} sub={`${fmtKg(boughtWeight)} · ${purchases.length} bills`}
+          icon={Briefcase} gradient="bg-gradient-to-br from-amber-500 to-orange-600"
+          onClick={() => onNavigate('PURCHASE')} badge={`${purchases.length} txns`} />
+        <StatCard label="Gross Profit" value={fmtRs(Math.abs(grossProfit))}
+          sub={`Rs. ${fmtD(Math.abs(profitPerKg))} / kg`}
+          icon={grossProfit >= 0 ? TrendingUp : TrendingDown}
+          gradient={grossProfit >= 0 ? 'bg-gradient-to-br from-[#9146ff] to-indigo-600' : 'bg-gradient-to-br from-rose-500 to-red-600'}
+          onClick={() => onNavigate('SCRAP_REPORT')} badge={grossProfit >= 0 ? '↑ Profit' : '↓ Loss'} />
+        <StatCard label="Cash in Hand" value={fmtRs(cashPos)} sub={`Receivable: ${fmtRs(receivables.reduce((s: number, p: any) => s + p.bal, 0))}`}
+          icon={Zap} gradient="bg-gradient-to-br from-slate-700 to-slate-900"
+          onClick={() => onNavigate('FINANCIAL', { tab: 'CASH' })} />
+      </div>
+
+      {/* ── RATE PILLS ── */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        {[
+          { label: 'Avg Sell Rate / KG', val: `Rs. ${fmtD(avgSellRate)}`, color: 'text-emerald-600', bg: 'border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/50 dark:bg-emerald-900/10', icon: TrendingUp },
+          { label: 'Avg Buy Rate / KG',  val: `Rs. ${fmtD(avgBuyRate)}`,  color: 'text-amber-600',   bg: 'border-amber-100 dark:border-amber-900/30 bg-amber-50/50 dark:bg-amber-900/10',   icon: TrendingDown },
+          { label: 'Profit / KG',        val: `Rs. ${fmtD(profitPerKg)}`, color: profitPerKg>=0 ? 'text-[#9146ff]' : 'text-rose-600', bg: 'border-purple-100 dark:border-purple-900/30 bg-purple-50/50 dark:bg-purple-900/10', icon: Target },
+        ].map(k => (
+          <div key={k.label} className={`border rounded-2xl p-4 flex items-center gap-3 ${k.bg}`}>
+            <div className="p-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm"><k.icon size={16} className={k.color} /></div>
+            <div>
+              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{k.label}</p>
+              <p className={`text-base font-black ${k.color} tabular-nums`}>{k.val}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── CHARTS ROW ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+
+        {/* 14-Day Activity Area Chart */}
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader icon={BarChart3} title="14-Day Buy vs Sell Activity" badge={filter} />
+            <div className="p-4">
+              {daily.every(d => d.sold === 0 && d.bought === 0) ? (
+                <div className="h-56 flex flex-col items-center justify-center text-slate-300">
+                  <BarChart3 size={40} className="mb-2" />
+                  <p className="text-xs font-bold uppercase">No transactions yet</p>
+                </div>
+              ) : (
+                <Chart
+                  options={{
+                    ...chartBase,
+                    chart: { ...chartBase.chart, type: 'area', id: 'activity' },
+                    colors: ['#10b981', '#f59e0b'],
+                    stroke: { curve: 'smooth', width: 2.5 },
+                    fill: { type: 'gradient', gradient: { opacityFrom: 0.3, opacityTo: 0.05 } },
+                    xaxis: { categories: daily.map(d => d.label), labels: { style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px', fontWeight: '700' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                    yaxis: { labels: { formatter: (v: number) => `Rs.${fmt(v)}`, style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px' } } },
+                    tooltip: { y: { formatter: (v: number) => fmtRs(v) } },
+                    legend: { labels: { colors: isDark ? '#cbd5e1' : '#475569' }, fontWeight: 700 },
+                    dataLabels: { enabled: false },
+                  }}
+                  series={[
+                    { name: 'Scrap Sold', data: daily.map(d => d.sold) },
+                    { name: 'Scrap Bought', data: daily.map(d => d.bought) }
+                  ]}
+                  type="area" width="100%" height={220}
+                />
+              )}
+            </div>
+          </Card>
+        </div>
+
+        {/* Top Buyers Donut */}
+        <div>
+          <Card className="h-full">
+            <CardHeader icon={Users} title="Top Scrap Buyers" badge="By value" />
+            <div className="p-4">
+              {topBuyers.length === 0 ? (
+                <div className="h-52 flex flex-col items-center justify-center text-slate-300">
+                  <Users size={36} className="mb-2" />
+                  <p className="text-xs font-bold uppercase">No buyers yet</p>
+                </div>
+              ) : (
+                <Chart
+                  options={{
+                    ...chartBase,
+                    chart: { ...chartBase.chart, type: 'donut', events: {
+                      dataPointSelection: (_: any, __: any, config: any) => {
+                        const b = topBuyers[config.dataPointIndex];
+                        if (b?.id) onNavigate('SALES', { tab: 'LEDGER', entityId: b.id });
+                      }
+                    }},
+                    labels: topBuyers.map(b => b.name),
+                    colors: COLORS,
+                    legend: { position: 'bottom', horizontalAlign: 'center', fontSize: '10px', fontWeight: 700, labels: { colors: isDark ? '#94a3b8' : '#64748b' } },
+                    plotOptions: { pie: { donut: { size: '60%', labels: { show: true, total: { show: true, label: 'Total Sales', fontSize: '11px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', formatter: () => fmtRs(topBuyers.reduce((s, b) => s + b.val, 0)) } } } } },
+                    tooltip: { y: { formatter: (v: number) => fmtRs(v) } },
+                    dataLabels: { enabled: false },
+                  }}
+                  series={topBuyers.map(b => b.val)}
+                  type="donut" width="100%" height={220}
+                />
+              )}
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* ── TOP ITEMS + RECEIVABLES/PAYABLES ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+
+        {/* Top Battery Items Bar Chart */}
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader icon={Battery} title="Top Battery Items Sold" badge="By amount" />
+            <div className="p-4">
+              {topItems.length === 0 ? (
+                <div className="h-52 flex flex-col items-center justify-center text-slate-300">
+                  <Battery size={36} className="mb-2" />
+                  <p className="text-xs font-bold uppercase">No items sold yet</p>
+                </div>
+              ) : (
+                <Chart
+                  options={{
+                    ...chartBase,
+                    chart: { ...chartBase.chart, type: 'bar', events: {
+                      dataPointSelection: (_: any, __: any, config: any) => {
+                        const item = topItems[config.dataPointIndex];
+                        if (item?.id) onNavigate('INVENTORY', { tab: 'LEDGER', entityId: item.id });
+                      }
+                    }},
+                    colors: COLORS,
+                    plotOptions: { bar: { borderRadius: 6, columnWidth: '50%', distributed: true } },
+                    xaxis: { categories: topItems.map(i => i.name.length > 10 ? i.name.slice(0,9)+'…' : i.name), labels: { style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px', fontWeight: '700' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                    yaxis: { labels: { formatter: (v: number) => `Rs.${fmt(v)}`, style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px' } } },
+                    tooltip: { y: { formatter: (v: number) => fmtRs(v) } },
+                    dataLabels: { enabled: false },
+                    legend: { show: false },
+                  }}
+                  series={[{ name: 'Sales Amount', data: topItems.map(i => i.amount) }]}
+                  type="bar" width="100%" height={220}
+                />
+              )}
+            </div>
+          </Card>
+        </div>
+
+        {/* Receivables + Payables */}
+        <div className="flex flex-col gap-4">
+          {/* Receivables */}
+          <Card className="flex-1 cursor-pointer group" onClick={() => onNavigate('SALES', { tab: 'PARTNERS' })}>
+            <div className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg text-emerald-600"><TrendingUp size={14} /></div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">Receivables</span>
+                </div>
+                <ChevronRight size={14} className="text-slate-300 group-hover:text-[#9146ff] group-hover:translate-x-0.5 transition-all" />
+              </div>
+              <p className="text-2xl font-black text-emerald-600 tabular-nums">{fmtRs(receivables.reduce((s: number, p: any) => s + p.bal, 0))}</p>
+              <p className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-wider">{receivables.length} customers owe you</p>
+              <div className="mt-3 space-y-1">
+                {receivables.slice(0,3).map((p: any, i: number) => (
+                  <div key={i} className="flex justify-between text-[10px]">
+                    <span className="text-slate-500 truncate max-w-[60%]">{p.name}</span>
+                    <span className="font-black text-emerald-600 tabular-nums">{fmtRs(p.bal)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+          {/* Payables */}
+          <Card className="flex-1 cursor-pointer group" onClick={() => onNavigate('PURCHASE', { tab: 'PARTNERS' })}>
+            <div className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 bg-rose-100 dark:bg-rose-900/30 rounded-lg text-rose-600"><TrendingDown size={14} /></div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">Payables</span>
+                </div>
+                <ChevronRight size={14} className="text-slate-300 group-hover:text-[#9146ff] group-hover:translate-x-0.5 transition-all" />
+              </div>
+              <p className="text-2xl font-black text-rose-600 tabular-nums">{fmtRs(payables.reduce((s: number, p: any) => s + p.bal, 0))}</p>
+              <p className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-wider">{payables.length} suppliers to pay</p>
+              <div className="mt-3 space-y-1">
+                {payables.slice(0,3).map((p: any, i: number) => (
+                  <div key={i} className="flex justify-between text-[10px]">
+                    <span className="text-slate-500 truncate max-w-[60%]">{p.name}</span>
+                    <span className="font-black text-rose-600 tabular-nums">{fmtRs(p.bal)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* ── DAILY PROFIT BARS ── */}
+      <Card>
+        <CardHeader icon={Layers} title="Daily Profit / Loss (14 Days)" badge="Net" />
+        <div className="p-4">
+          {daily.every(d => d.profit === 0) ? (
+            <div className="h-32 flex items-center justify-center text-slate-300">
+              <p className="text-xs font-bold uppercase">No profit data yet</p>
+            </div>
+          ) : (
+            <Chart
+              options={{
+                ...chartBase,
+                chart: { ...chartBase.chart, type: 'bar' },
+                colors: daily.map(d => d.profit >= 0 ? '#9146ff' : '#ef4444'),
+                plotOptions: { bar: { borderRadius: 4, columnWidth: '55%', distributed: true } },
+                xaxis: { categories: daily.map(d => d.label), labels: { style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px', fontWeight: '700' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                yaxis: { labels: { formatter: (v: number) => `Rs.${fmt(v)}`, style: { colors: isDark ? '#94a3b8' : '#64748b', fontSize: '9px' } } },
+                tooltip: { y: { formatter: (v: number) => (v >= 0 ? '+' : '') + fmtRs(v) } },
+                dataLabels: { enabled: false },
+                legend: { show: false },
+              }}
+              series={[{ name: 'Daily Profit', data: daily.map(d => d.profit) }]}
+              type="bar" width="100%" height={160}
+            />
+          )}
+        </div>
+      </Card>
+
+    </div>
+  );
+};

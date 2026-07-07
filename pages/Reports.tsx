@@ -462,18 +462,15 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
    const displayTotalAssets = data.totalAssets || 0;
    const displayTotalLiabilities = data.totalLiabilities || 0;
    const displayTotalEquity = data.totalEquity || 0;
-   const totalClaimReceivable = data.totalClaimReceivable || 0;
-   const totalClaimPayable = data.totalClaimPayable || 0;
    const difference = data.suspenseAmount || 0;
 
    const fmt = (n: number) => Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2 });
 
-   const SectionHeader = ({ title, type }: { title: string, type: 'asset' | 'liab' | 'equity' | 'claim' }) => {
+   const SectionHeader = ({ title, type }: { title: string, type: 'asset' | 'liab' | 'equity' }) => {
       const colors = {
          asset: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 ring-emerald-500/20',
          liab: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 ring-amber-500/20',
-         equity: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 ring-purple-500/20',
-         claim: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 ring-blue-500/20'
+         equity: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 ring-purple-500/20'
       };
 
       return (
@@ -573,27 +570,11 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                   <div className="animate-in fade-in slide-in-from-left-2 duration-700">
                      <SectionHeader title="Fixed & Other Assets" type="asset" />
                      <div className="space-y-1">
-                        {data.assets.filter((a: any) => a.accountId !== 'ar_claim_main').map((item: any, i: number) => (
+                        {data.assets.map((item: any, i: number) => (
                            <RowItem key={i} name={item.accountName} amount={item.amount} />
                         ))}
                      </div>
                   </div>
-
-                  {/* Claim Receivables - Standardized */}
-                  {data.claimReceivables && data.claimReceivables.length > 0 && (
-                     <div className="animate-in fade-in slide-in-from-left-2 duration-700">
-                        <SectionHeader title="Accounts Receivable (Claims)" type="claim" />
-                        <div className="space-y-1">
-                           {data.claimReceivables.map((item: any, i: number) => (
-                              <RowItem key={i} name={item.accountName} amount={item.amount} />
-                           ))}
-                           <div className="pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">
-                              <span>Total Receivables</span>
-                              <span className="font-mono">{data.totalClaimReceivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                           </div>
-                        </div>
-                     </div>
-                  )}
                </div>
 
                {/* ASSET TOTAL CHUNK */}
@@ -628,27 +609,11 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                      <div>
                         <SectionHeader title="Current & Long-Term Liabilities" type="liab" />
                         <div className="space-y-1">
-                           {data.liabilities.filter((l: any) => l.accountId !== 'ap_claim_main').map((item: any, i: number) => (
+                           {data.liabilities.map((item: any, i: number) => (
                               <RowItem key={i} name={item.accountName} amount={item.amount} />
                            ))}
                         </div>
                      </div>
-
-                     {/* Claim Payables Standardized */}
-                     {data.claimPayables && data.claimPayables.length > 0 && (
-                        <div>
-                           <SectionHeader title="Accounts Payable (Claims)" type="claim" />
-                           <div className="space-y-1">
-                              {data.claimPayables.map((item: any, i: number) => (
-                                 <RowItem key={i} name={item.accountName} amount={item.amount} />
-                              ))}
-                              <div className="pt-2 mt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest">
-                                 <span>Total Payables</span>
-                                 <span className="font-mono">{data.totalClaimPayable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                              </div>
-                           </div>
-                        </div>
-                     )}
                   </div>
 
                   <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">

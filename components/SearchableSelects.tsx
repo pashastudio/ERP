@@ -9,13 +9,15 @@ export const ItemSearchSelect = ({
   value, 
   onChange, 
   placeholder = "Select Item...", 
-  disabled = false 
+  disabled = false,
+  plain = false
 }: { 
   products: Product[], 
   value: string, 
   onChange: (val: string) => void, 
   placeholder?: string, 
-  disabled?: boolean 
+  disabled?: boolean,
+  plain?: boolean
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
@@ -87,10 +89,13 @@ export const ItemSearchSelect = ({
    return (
       <div className="relative w-full h-full" ref={wrapperRef}>
          <div 
-           className={`flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''}`}
-           onClick={handleOpen}
+            className={plain 
+              ? `flex items-center w-full h-full bg-transparent px-3 transition-all ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`
+              : `flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''} ${disabled ? 'opacity-80 bg-slate-50' : ''}`
+            }
+            onClick={handleOpen}
          >
-            <Search size={16} className="text-slate-400 mr-2" />
+            <Search size={16} className="text-slate-400 mr-2 shrink-0" />
             <input
                ref={inputRef}
                type="text"
@@ -100,7 +105,7 @@ export const ItemSearchSelect = ({
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
                readOnly={disabled}
             />
-            <ChevronDown size={14} className={`text-slate-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown size={14} className={`text-slate-300 transition-transform shrink-0 ml-1 ${isOpen ? 'rotate-180' : ''}`} />
          </div>
 
          {isOpen && createPortal(
@@ -139,13 +144,15 @@ export const PartnerSearchSelect = ({
   value, 
   onChange, 
   placeholder = "Select Partner...", 
-  disabled = false 
+  disabled = false,
+  plain = false
 }: { 
   partners: BusinessPartner[], 
   value: string, 
   onChange: (val: string) => void, 
   placeholder?: string, 
-  disabled?: boolean 
+  disabled?: boolean,
+  plain?: boolean
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
@@ -217,10 +224,13 @@ export const PartnerSearchSelect = ({
    return (
       <div className="relative w-full h-full" ref={wrapperRef}>
          <div 
-           className={`flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''}`}
-           onClick={handleOpen}
+            className={plain 
+              ? `flex items-center w-full h-full bg-transparent px-3 transition-all ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`
+              : `flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''} ${disabled ? 'opacity-80 bg-slate-50' : ''}`
+            }
+            onClick={handleOpen}
          >
-            <User size={16} className="text-slate-400 mr-2" />
+            <User size={16} className="text-slate-400 mr-2 shrink-0" />
             <input
                ref={inputRef}
                type="text"
@@ -230,7 +240,7 @@ export const PartnerSearchSelect = ({
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
                readOnly={disabled}
             />
-            <ChevronDown size={14} className={`text-slate-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown size={14} className={`text-slate-300 transition-transform shrink-0 ml-1 ${isOpen ? 'rotate-180' : ''}`} />
          </div>
 
          {isOpen && createPortal(
@@ -267,7 +277,8 @@ export const GenericSearchSelect = ({
   placeholder = "Select Option...", 
   label,
   icon: Icon,
-  disabled = false 
+  disabled = false,
+  plain = false
 }: { 
   options: { id: string, name: string, type?: string }[], 
   value: string, 
@@ -275,7 +286,8 @@ export const GenericSearchSelect = ({
   placeholder?: string, 
   label?: string,
   icon?: any,
-  disabled?: boolean 
+  disabled?: boolean,
+  plain?: boolean
 }) => {
    const [isOpen, setIsOpen] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
@@ -348,10 +360,13 @@ export const GenericSearchSelect = ({
       <div className="relative w-full h-full" ref={wrapperRef}>
          {label && <label className="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">{label}</label>}
          <div 
-           className={`flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''}`}
-           onClick={handleOpen}
+            className={plain 
+              ? `flex items-center w-full h-full bg-transparent px-3 transition-all ${disabled ? 'cursor-default opacity-80' : 'cursor-pointer'}`
+              : `flex items-center bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-inner transition-all ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''} ${disabled ? 'opacity-80 bg-slate-50' : ''}`
+            }
+            onClick={handleOpen}
          >
-            {Icon ? <Icon size={16} className="text-slate-400 mr-2" /> : <Search size={16} className="text-slate-400 mr-2" />}
+            {Icon ? <Icon size={16} className="text-slate-400 mr-2 shrink-0" /> : <Search size={16} className="text-slate-400 mr-2 shrink-0" />}
             <input
                ref={inputRef}
                type="text"
@@ -361,7 +376,7 @@ export const GenericSearchSelect = ({
                onChange={e => { setSearchTerm(e.target.value); if (!isOpen) handleOpen(); }}
                readOnly={disabled}
             />
-            <ChevronDown size={14} className={`text-slate-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown size={14} className={`text-slate-300 transition-transform shrink-0 ml-1 ${isOpen ? 'rotate-180' : ''}`} />
          </div>
 
          {isOpen && createPortal(

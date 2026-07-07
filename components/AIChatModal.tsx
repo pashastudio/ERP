@@ -20,7 +20,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
     {
       id: '1',
       role: 'assistant',
-      content: 'Hello! I am your Pasha ERP AI Assistant. How can I help you today?',
+      content: 'Hello! I am your Scrap ERP AI Assistant. How can I help you today?',
       timestamp: Date.now()
     }
   ]);
@@ -30,9 +30,9 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const ACCOUNTING_BATTERY_QUESTIONS = [
-    "How to account for battery warranty claims?",
-    "What is the correct accounting entry for battery replacement under warranty?",
-    "How to handle dead-on-arrival (DOA) battery claims in accounts?",
+    "What is the double entry for cash battery sale?",
+    "What is the correct accounting entry for purchasing batteries from a supplier?",
+    "How to view customer ledger statement?",
     "How to record battery scrap or damaged stock in accounting?",
     "How GST applies on battery sales and replacements?",
     "How to manage battery stock loss in ERP accounting?",
@@ -107,7 +107,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({ isOpen, onClose }) => 
                 <img src="/BOT.png" alt="AI Bot" className="w-8 h-8 object-contain" style={{filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.25))'}} />
             </div>
             <div>
-                <h3 className="font-extrabold text-sm uppercase tracking-tight">Pasha AI Assistant</h3>
+                <h3 className="font-extrabold text-sm uppercase tracking-tight">Scrap ERP AI Assistant</h3>
                 <p className="text-[9px] font-bold text-white/60 flex items-center gap-1 uppercase">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     Powered by OpenAI

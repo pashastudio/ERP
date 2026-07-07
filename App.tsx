@@ -41,8 +41,8 @@ import Reports from './pages/Reports';
 import UserManagement from './pages/UserManagement';
 import CompanySettings from './pages/CompanySettings';
 import Login from './pages/Login';
-import Claim from './pages/Claim';
 import SyncSettings from './pages/SyncSettings';
+import ScrapReport from './pages/ScrapReport';
 import { AIChatModal } from './components/AIChatModal';
 
 import { User, ModuleType } from './types';
@@ -94,17 +94,7 @@ const AppContent = () => {
     if (saved) { try { return JSON.parse(saved).reportTab || 'BS'; } catch { return 'BS'; } }
     return 'BS';
   });
-  const [claimTab, setClaimTab] = useState<'ACCOUNTS' | 'CUSTOMER' | 'COMPANY' | 'RECEIVED' | 'REPORT'>(() => {
-    const saved = localStorage.getItem('erp_reload_tabs');
-    if (saved) {
-      try {
-        const t = JSON.parse(saved).claimTab || 'CUSTOMER';
-        localStorage.removeItem('erp_reload_tabs'); // Clean up after restoring
-        return t;
-      } catch { return 'CUSTOMER'; }
-    }
-    return 'CUSTOMER';
-  });
+
   const [salesReportEntityId, setSalesReportEntityId] = useState<string | null>(null);
   const [initialFilter, setInitialFilter] = useState<string | undefined>(undefined);
   const [companyProfile, setCompanyProfile] = useState(getCompanyProfile());
@@ -157,8 +147,7 @@ const AppContent = () => {
       financialTab,
       salesTab,
       inventoryTab,
-      reportTab,
-      claimTab
+      reportTab
     }));
     window.location.reload();
   };
@@ -499,7 +488,6 @@ const AppContent = () => {
       if (page === 'FINANCIAL') return financialTab;
       if (page === 'INVENTORY') return inventoryTab;
       if (page === 'REPORTS') return reportTab;
-      if (page === 'CLAIM') return claimTab;
       if (['SALES', 'PURCHASE', 'ACCOUNTING'].includes(page)) return salesTab;
       return undefined;
     };
@@ -541,9 +529,7 @@ const AppContent = () => {
       setReportTab(params.tab);
     }
 
-    if (page === 'CLAIM' && params?.tab) {
-      setClaimTab(params.tab);
-    }
+
 
     if (page === 'SALES' || page === 'PURCHASE' || page === 'ACCOUNTING' || page === 'INVENTORY') {
       if (params?.tab) {
@@ -591,7 +577,6 @@ const AppContent = () => {
       if (previousState.page === 'FINANCIAL' && previousState.params?.tab) setFinancialTab(previousState.params.tab);
       if (previousState.page === 'INVENTORY') setInventoryTab(previousState.params?.tab || 'LIST');
       if (previousState.page === 'REPORTS' && previousState.params?.tab) setReportTab(previousState.params.tab);
-      if (previousState.page === 'CLAIM' && previousState.params?.tab) setClaimTab(previousState.params.tab);
       if (['SALES', 'PURCHASE', 'ACCOUNTING'].includes(previousState.page)) {
         setSalesTab(previousState.params?.tab || 'INVOICES');
         setSalesReportEntityId(previousState.params?.entityId || null);
@@ -620,14 +605,14 @@ const AppContent = () => {
       'DASHBOARD': <Dashboard onNavigate={navigateTo} />,
       'SALES': <div key={`SALES-${navigationCounter}`} className="h-full"><Sales setIsDirty={setIsDirty} type="SALES" initialTab={salesTab} initialPartnerId={salesReportEntityId} initialFilter={initialFilter} /></div>,
       'PURCHASE': <div key={`PURCHASE-${navigationCounter}`} className="h-full"><Sales setIsDirty={setIsDirty} type="PURCHASE" initialTab={salesTab} initialFilter={initialFilter} /></div>,
-      'CLAIM': <div key={`CLAIM-${navigationCounter}`} className="h-full"><Claim setIsDirty={setIsDirty} activeTab={claimTab} /></div>,
       'INVENTORY': <div key={`INVENTORY-${navigationCounter}`} className="h-full"><Inventory setIsDirty={setIsDirty} initialTab={inventoryTab} initialFilter={initialFilter} initialEntityId={salesReportEntityId || undefined} /></div>,
       'ACCOUNTING': <div key={`ACCOUNTING-${navigationCounter}`} className="h-full"><Accounting setIsDirty={setIsDirty} initialTab={currentPage === 'ACCOUNTING' ? (salesTab as any) : undefined} initialEntityId={salesReportEntityId || undefined} /></div>,
       'FINANCIAL': <div key={`FINANCIAL-${navigationCounter}`} className="h-full"><Financial setIsDirty={setIsDirty} initialTab={financialTab} /></div>,
       'REPORTS': <div key={`REPORTS-${navigationCounter}`} className="h-full"><Reports initialTab={reportTab} /></div>,
       'USERS': <UserManagement />,
       'COMPANY_PROFILE': <CompanySettings onUpdate={refreshProfile} />,
-      'SYNC_SETTINGS': <SyncSettings />
+      'SYNC_SETTINGS': <SyncSettings />,
+      'SCRAP_REPORT': <div key={`SCRAP_REPORT-${navigationCounter}`} className="h-full"><ScrapReport /></div>,
     };
 
     return PageMap[currentPage] || <Dashboard onNavigate={navigateTo} />;
@@ -722,13 +707,14 @@ const AppContent = () => {
               )}
             </div>
             <div className="hidden md:block">
-              <h1 className="text-lg font-extrabold font-heading text-slate-800 dark:text-white leading-tight">
+              <h1 className="text-[15px] font-black font-heading text-slate-800 dark:text-white leading-tight tracking-tight">
                 {currentPage === 'DASHBOARD' ? companyProfile.name : 
                   (currentPage === 'COMPANY_PROFILE' ? 'User Settings' : 
                    currentPage === 'SYNC_SETTINGS' ? 'Cloud Sync' : 
                    currentPage.charAt(0).toUpperCase() + currentPage.slice(1).toLowerCase().replace('_', ' '))
                 }
               </h1>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#9146ff]/60 leading-none mt-0.5">🔋 Battery Scrap ERP</p>
             </div>
           </div>
 
@@ -798,30 +784,22 @@ const AppContent = () => {
             <NavItem label="Dashboard" page="DASHBOARD" icon={LayoutDashboard} />
             <NavItem label="Sales" page="SALES" icon={ShoppingCart} subItems={[
               { label: 'Customers', onClick: () => navigateTo('SALES', { tab: 'PARTNERS' }) },
-              { label: 'Invoices', onClick: () => navigateTo('SALES', { tab: 'INVOICES' }) },
+              { label: 'Scrap Invoices', onClick: () => navigateTo('SALES', { tab: 'INVOICES' }) },
               { label: 'Quotations', onClick: () => navigateTo('SALES', { tab: 'QUOTATIONS' }) },
               { label: 'Customer Ledger', onClick: () => navigateTo('SALES', { tab: 'LEDGER' }) },
-              { label: 'Daily Sales Report', onClick: () => navigateTo('SALES', { tab: 'DAILY_REPORT' }) }
+              { label: 'Daily Scrap Sale Report', onClick: () => navigateTo('SALES', { tab: 'DAILY_REPORT' }) }
             ]} />
             <NavItem label="Purchase" page="PURCHASE" icon={Briefcase} subItems={[
               { label: 'Suppliers', onClick: () => navigateTo('PURCHASE', { tab: 'PARTNERS' }) },
-              { label: 'Bills', onClick: () => navigateTo('PURCHASE', { tab: 'INVOICES' }) },
+              { label: 'Scrap Bills', onClick: () => navigateTo('PURCHASE', { tab: 'INVOICES' }) },
               { label: 'Supplier Ledger', onClick: () => navigateTo('PURCHASE', { tab: 'LEDGER' }) },
-              { label: 'Daily Purchase Report', onClick: () => navigateTo('PURCHASE', { tab: 'DAILY_REPORT' }) }
-            ]} />
-
-            <NavItem label="Claim" page="CLAIM" icon={ClipboardList} subItems={[
-              { label: 'Claim Accounts', onClick: () => navigateTo('CLAIM', { tab: 'ACCOUNTS' }) },
-              { label: 'Customer Claim', onClick: () => navigateTo('CLAIM', { tab: 'CUSTOMER' }) },
-              { label: 'Company Received', onClick: () => navigateTo('CLAIM', { tab: 'RECEIVED' }) },
-              { label: 'Reports', onClick: () => navigateTo('CLAIM', { tab: 'REPORT' }) }
+              { label: 'Daily Scrap Purchase Report', onClick: () => navigateTo('PURCHASE', { tab: 'DAILY_REPORT' }) }
             ]} />
 
             <NavItem label="Inventory" page="INVENTORY" icon={Package} subItems={[
               { label: 'Stock Management', onClick: () => navigateTo('INVENTORY', { tab: 'LIST' }) },
               { label: 'Inventory Reports', onClick: () => navigateTo('INVENTORY', { tab: 'REPORT' }) },
               { label: 'Item Ledger', onClick: () => navigateTo('INVENTORY', { tab: 'LEDGER' }) },
-              { label: 'Brands', onClick: () => navigateTo('INVENTORY', { tab: 'BRANDS' }) }
             ]} />
             <NavItem
               label="Accounting"
@@ -837,7 +815,8 @@ const AppContent = () => {
             <NavItem label="Reports" page="REPORTS" icon={FileBarChart} subItems={[
               { label: 'Balance Sheet', onClick: () => navigateTo('REPORTS', { tab: 'BS' }) },
               { label: 'Profit & Loss', onClick: () => navigateTo('REPORTS', { tab: 'PL' }) },
-              { label: 'Reconciliation', onClick: () => navigateTo('REPORTS', { tab: 'RECONCILIATION' }) }
+              { label: 'Reconciliation', onClick: () => navigateTo('REPORTS', { tab: 'RECONCILIATION' }) },
+              { label: '🔋 Battery Scrap Report', onClick: () => navigateTo('SCRAP_REPORT') }
             ]} />
 
             {currentUser.role === 'ADMIN' && (
@@ -1116,31 +1095,25 @@ const AppContent = () => {
 
             <MobileFolder label="Sales" icon={ShoppingCart} active={currentPage === 'SALES'}>
               <MobileNavItem label="Customers" onClick={() => navigateTo('SALES', { tab: 'PARTNERS' })} />
-              <MobileNavItem label="Invoices" onClick={() => navigateTo('SALES', { tab: 'INVOICES' })} />
+              <MobileNavItem label="Scrap Invoices" onClick={() => navigateTo('SALES', { tab: 'INVOICES' })} />
               <MobileNavItem label="Quotations" onClick={() => navigateTo('SALES', { tab: 'QUOTATIONS' })} />
               <MobileNavItem label="Customer Ledger" onClick={() => navigateTo('SALES', { tab: 'LEDGER' })} />
-              <MobileNavItem label="Daily Sales Report" onClick={() => navigateTo('SALES', { tab: 'DAILY_REPORT' })} />
+              <MobileNavItem label="Daily Scrap Sale Report" onClick={() => navigateTo('SALES', { tab: 'DAILY_REPORT' })} />
             </MobileFolder>
 
             <MobileFolder label="Purchase" icon={Briefcase} active={currentPage === 'PURCHASE'}>
               <MobileNavItem label="Suppliers" onClick={() => navigateTo('PURCHASE', { tab: 'PARTNERS' })} />
-              <MobileNavItem label="Bills" onClick={() => navigateTo('PURCHASE', { tab: 'INVOICES' })} />
+              <MobileNavItem label="Scrap Bills" onClick={() => navigateTo('PURCHASE', { tab: 'INVOICES' })} />
               <MobileNavItem label="Supplier Ledger" onClick={() => navigateTo('PURCHASE', { tab: 'LEDGER' })} />
-              <MobileNavItem label="Daily Purchase Report" onClick={() => navigateTo('PURCHASE', { tab: 'DAILY_REPORT' })} />
+              <MobileNavItem label="Daily Scrap Purchase Report" onClick={() => navigateTo('PURCHASE', { tab: 'DAILY_REPORT' })} />
             </MobileFolder>
 
-            <MobileFolder label="Claim" icon={ClipboardList} active={currentPage === 'CLAIM'}>
-              <MobileNavItem label="Accounts" onClick={() => navigateTo('CLAIM', { tab: 'ACCOUNTS' })} />
-              <MobileNavItem label="Customer Claim" onClick={() => navigateTo('CLAIM', { tab: 'CUSTOMER' })} />
-              <MobileNavItem label="Company Received" onClick={() => navigateTo('CLAIM', { tab: 'RECEIVED' })} />
-              <MobileNavItem label="Claim Reports" onClick={() => navigateTo('CLAIM', { tab: 'REPORT' })} />
-            </MobileFolder>
+
 
             <MobileFolder label="Inventory" icon={Package} active={currentPage === 'INVENTORY'}>
               <MobileNavItem label="Stock Management" onClick={() => navigateTo('INVENTORY', { tab: 'LIST' })} />
               <MobileNavItem label="Inventory Reports" onClick={() => navigateTo('INVENTORY', { tab: 'REPORT' })} />
               <MobileNavItem label="Item Ledger" onClick={() => navigateTo('INVENTORY', { tab: 'LEDGER' })} />
-              <MobileNavItem label="Brands" onClick={() => navigateTo('INVENTORY', { tab: 'BRANDS' })} />
             </MobileFolder>
 
             <MobileFolder label="Accounting" icon={Calculator} active={currentPage === 'ACCOUNTING' || currentPage === 'FINANCIAL'}>
@@ -1149,10 +1122,11 @@ const AppContent = () => {
               <MobileNavItem label="Bank Book" onClick={() => navigateTo('FINANCIAL', { tab: 'BANK' })} />
             </MobileFolder>
 
-            <MobileFolder label="Reports" icon={FileBarChart} active={currentPage === 'REPORTS'}>
+            <MobileFolder label="Reports" icon={FileBarChart} active={currentPage === 'REPORTS' || currentPage === 'SCRAP_REPORT'}>
               <MobileNavItem label="Balance Sheet" onClick={() => navigateTo('REPORTS', { tab: 'BS' })} />
               <MobileNavItem label="Profit & Loss" onClick={() => navigateTo('REPORTS', { tab: 'PL' })} />
               <MobileNavItem label="Reconciliation" onClick={() => navigateTo('REPORTS', { tab: 'RECONCILIATION' })} />
+              <MobileNavItem label="🔋 Battery Scrap Report" onClick={() => navigateTo('SCRAP_REPORT')} />
             </MobileFolder>
 
             {currentUser.role === 'ADMIN' && (
@@ -1189,13 +1163,13 @@ const AppContent = () => {
         {currentPage === 'DASHBOARD' && (
           <div className="text-center py-5 mt-auto opacity-55 hover:opacity-100 transition-opacity no-print">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              DEVELOPED BY PASHA ERP
+              DEVELOPED BY AWAIS PASHA
             </p>
             <p className="text-[9px] font-bold text-slate-400 mt-1">
               +92-3119212031
             </p>
             <p className="text-[8px] text-slate-400 mt-1 uppercase tracking-wider">
-              © 2025–2026 PASHA ERP. All rights reserved.
+              © 2025–2026 SCRAP ERP. All rights reserved.
             </p>
           </div>
         )}
