@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Battery, TrendingUp, TrendingDown, Scale, ShoppingCart, Briefcase,
   ArrowUpRight, ArrowDownRight, Users, Package, Zap, ChevronRight,
@@ -218,7 +218,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <StatCard label="Gross Profit" value={fmtRs(Math.abs(grossProfit))}
           sub={`Rs. ${fmtD(Math.abs(profitPerKg))} / kg`}
           icon={grossProfit >= 0 ? TrendingUp : TrendingDown}
-          gradient={grossProfit >= 0 ? 'bg-gradient-to-br from-[#9146ff] to-indigo-600' : 'bg-gradient-to-br from-rose-500 to-red-600'}
+          gradient={grossProfit >= 0 ? 'bg-gradient-to-br from-violet-600 to-indigo-600' : 'bg-gradient-to-br from-rose-500 to-red-600'}
           onClick={() => onNavigate('SCRAP_REPORT')} badge={grossProfit >= 0 ? '↑ Profit' : '↓ Loss'} />
         <StatCard label="Cash in Hand" value={fmtRs(cashPos)} sub={`Receivable: ${fmtRs(receivables.reduce((s: number, p: any) => s + p.bal, 0))}`}
           icon={Zap} gradient="bg-gradient-to-br from-slate-700 to-slate-900"

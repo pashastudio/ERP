@@ -235,59 +235,59 @@ const Reports = ({ initialTab }: { initialTab?: 'BS' | 'PL' | 'RECONCILIATION' }
                </div>
             </div>
             <p className="hidden md:block text-slate-500 text-xs font-bold uppercase tracking-wider ml-14">Standard accounting statements & Reconciliation</p>
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-4 lg:space-y-0 lg:space-x-4 mt-6 lg:mt-0 w-full lg:w-auto">
-               <div className="flex bg-slate-100/80 p-0.5 md:p-1 rounded-full border border-slate-200 shrink-0 mx-auto lg:mx-0">
-                  <div className="flex items-center gap-0.5 md:gap-1">
-                     <button
-                        onClick={() => setActiveTab('BS')}
-                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'BS'
-                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
-                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
-                           }`}
-                     >
-                        <Scale size={14} className="shrink-0" />
-                        <span>Balance Sheet</span>
-                     </button>
-                     <button
-                        onClick={() => setActiveTab('PL')}
-                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'PL'
-                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
-                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
-                           }`}
-                     >
-                        <TrendingUp size={14} className="shrink-0" />
-                        <span>Profit & Loss</span>
-                     </button>
-                     <button
-                        onClick={() => setActiveTab('RECONCILIATION')}
-                        className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'RECONCILIATION'
-                           ? 'bg-purple-100 !text-black border-purple-300 shadow-sm'
-                           : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400'
-                           }`}
-                     >
-                        <ArrowLeftRight size={14} className="shrink-0" />
-                        <span>Reconciliation</span>
-                     </button>
-                  </div>
-               </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                   {activeTab !== 'RECONCILIATION' && (
-                      <>
-                         <button
-                            onClick={handleDownloadPDF}
-                            className="h-10 px-4 flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-full border border-emerald-200 transition-all active:scale-95 shadow-sm gap-2"
-                            title="Save PDF"
-                         >
-                            <Download size={18} />
-                         </button>
-                         <button
-                            onClick={() => window.print()}
-                            className="h-10 px-4 flex items-center justify-center bg-purple-100 hover:bg-purple-200 text-[#9146ff] rounded-full border border-purple-200 transition-all active:scale-95 shadow-sm gap-2"
-                            title="Print Statement"
-                         >
-                            <Printer size={18} />
-                         </button>
-                      </>
+             <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-4 lg:space-y-0 lg:space-x-4 mt-6 lg:mt-0 w-full lg:w-auto">
+                <div className="flex bg-slate-100/80 dark:bg-neutral-900 p-0.5 md:p-1 rounded-full border border-slate-200 dark:border-neutral-800 shrink-0 mx-auto lg:mx-0">
+                   <div className="flex items-center gap-0.5 md:gap-1">
+                      <button
+                         onClick={() => setActiveTab('BS')}
+                         className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'BS'
+                            ? 'bg-slate-900 text-white dark:bg-white dark:text-black border-slate-900 dark:border-white shadow-sm'
+                            : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-neutral-850'
+                            }`}
+                      >
+                         <Scale size={14} className="shrink-0" />
+                         <span>Balance Sheet</span>
+                      </button>
+                      <button
+                         onClick={() => setActiveTab('PL')}
+                         className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'PL'
+                            ? 'bg-slate-900 text-white dark:bg-white dark:text-black border-slate-900 dark:border-white shadow-sm'
+                            : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-neutral-850'
+                            }`}
+                      >
+                         <TrendingUp size={14} className="shrink-0" />
+                         <span>Profit & Loss</span>
+                      </button>
+                      <button
+                         onClick={() => setActiveTab('RECONCILIATION')}
+                         className={`px-3 md:px-6 py-2 rounded-full text-[10px] md:text-sm font-black transition-all duration-300 flex items-center whitespace-nowrap gap-1 border ${activeTab === 'RECONCILIATION'
+                            ? 'bg-slate-900 text-white dark:bg-white dark:text-black border-slate-900 dark:border-white shadow-sm'
+                            : 'text-slate-500 border-transparent hover:text-slate-900 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-neutral-850'
+                            }`}
+                      >
+                         <ArrowLeftRight size={14} className="shrink-0" />
+                         <span>Reconciliation</span>
+                      </button>
+                   </div>
+                </div>
+                 <div className="flex items-center gap-1.5 shrink-0">
+                    {activeTab !== 'RECONCILIATION' && (
+                       <>
+                          <button
+                             onClick={handleDownloadPDF}
+                             className="h-10 px-4 flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 rounded-full border border-emerald-200 dark:border-emerald-900/30 transition-all active:scale-95 shadow-sm gap-2"
+                             title="Save PDF"
+                          >
+                             <Download size={18} />
+                          </button>
+                          <button
+                             onClick={() => window.print()}
+                             className="h-10 px-4 flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-700 dark:text-slate-200 rounded-full border border-slate-200 dark:border-neutral-700 transition-all active:scale-95 shadow-sm gap-2"
+                             title="Print Statement"
+                          >
+                             <Printer size={18} />
+                          </button>
+                       </>
                    )}
                    {activeTab === 'BS' && (
                       <button
@@ -505,12 +505,12 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                </div>
             </div>
 
-            <div className="min-w-[280px] md:min-w-0 bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-3xl p-6 shadow-xl shadow-slate-900/20 relative overflow-hidden group">
+            <div className="min-w-[280px] md:min-w-0 bg-slate-900 dark:bg-slate-800 text-white rounded-3xl p-6 shadow-xl shadow-slate-900/20 relative overflow-hidden group">
                <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all duration-700"></div>
                <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Liabilities + Equity</p>
                <h3 className="text-2xl md:text-3xl font-black tabular-nums tracking-tighter">{fmt(displayTotalLiabilities + displayTotalEquity)}</h3>
                <div className="mt-4 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/20 flex items-center justify-center"><TrendingDown size={14} /></div>
+                  <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center"><TrendingDown size={14} /></div>
                   <span className="text-[10px] font-bold opacity-70 uppercase tracking-wider">{Math.abs(difference) < 0.01 ? '✓ Balanced' : '⚠ Out of Balance'}</span>
                </div>
             </div>
@@ -532,7 +532,7 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
             <div className="flex flex-col h-full bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
                <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
                   <div>
-                     <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500">Assets</h3>
+                     <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300">Assets</h3>
                      <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Resources Owned (Dr)</p>
                   </div>
                   <div className="h-10 w-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -597,7 +597,7 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                <div className="flex flex-col bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
                   <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
                      <div>
-                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-500">Liabilities</h3>
+                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-500 dark:from-amber-400 dark:to-orange-300">Liabilities</h3>
                         <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">External Obligations (Cr)</p>
                      </div>
                      <div className="h-10 w-10 rounded-2xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
@@ -626,7 +626,7 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                <div className="flex flex-col bg-slate-50/50 dark:bg-[#151515] rounded-3xl p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)]">
                   <div className="flex justify-between items-end mb-8 border-b-2 border-slate-200 dark:border-slate-800 pb-4">
                      <div>
-                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-indigo-500">Equity</h3>
+                        <h3 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-indigo-500 dark:from-purple-300 dark:to-pink-300">Equity</h3>
                         <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Ownership Interest</p>
                      </div>
                      <div className="h-10 w-10 rounded-2xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600 dark:text-purple-400">
@@ -647,7 +647,7 @@ const ProfessionalBalanceSheet = ({ data, onRepair }: { data: any, onRepair: () 
                </div>
 
                {/* L + E GRAND TOTAL */}
-               <div className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-3xl p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl translate-y-2">
+               <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-3xl p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl translate-y-2">
                   <div className="flex items-center gap-3 w-full sm:w-auto">
                      <div className="w-2 h-12 bg-emerald-400 rounded-full hidden sm:block"></div>
                      <div className="flex flex-col">

@@ -98,8 +98,9 @@ const ScrapReport: React.FC = () => {
     const map: Record<string, any> = {};
     const process = (inv: Invoice, isSale: boolean) => {
       inv.items.forEach((item: any) => {
-        const key = item.productId || item.productName || 'unknown';
-        const name = item.productName || 'Unknown Item';
+        const cond = item.scrapType === 'REPAIR' ? 'Repair' : 'Genuine';
+        const key = `${item.productId || 'unknown'}_${cond}`;
+        const name = `${item.productName || 'Unknown Item'} (${cond})`;
         const kg = item.totalWeight || (item.itemWeight ? item.itemWeight * item.quantity : 0);
         if (!map[key]) map[key] = { name, soldKg: 0, boughtKg: 0, soldAmt: 0, boughtAmt: 0, soldQty: 0, boughtQty: 0 };
         if (isSale) { map[key].soldKg += kg; map[key].soldAmt += item.total; map[key].soldQty += item.quantity; }
@@ -175,7 +176,7 @@ const ScrapReport: React.FC = () => {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
         <StatCard label="Total Scrap Sold" value={fmtRs(totalSalesAmt)} sub={`${fmtKg(totalSalesWeight)} - ${sales.length} invoices`} icon={ShoppingCart} color="bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700" trend="up" trendLabel={`${fmt(sales.length)} txns`} />
         <StatCard label="Total Scrap Bought" value={fmtRs(totalPurchaseAmt)} sub={`${fmtKg(totalPurchaseWeight)} - ${purchases.length} bills`} icon={Briefcase} color="bg-gradient-to-br from-amber-500 via-orange-500 to-orange-700" trend="down" trendLabel={`${fmt(purchases.length)} txns`} />
-        <StatCard label="Gross Profit" value={fmtRs(Math.abs(grossProfit))} sub={`${fmtDec(Math.abs(profitMarginPct))}% margin`} icon={TrendingUp} color={grossProfit >= 0 ? "bg-gradient-to-br from-[#9146ff] via-violet-600 to-indigo-700" : "bg-gradient-to-br from-rose-500 via-rose-600 to-red-700"} trend={grossProfit >= 0 ? 'up' : 'down'} trendLabel={grossProfit >= 0 ? 'Profitable' : 'Loss'} />
+        <StatCard label="Gross Profit" value={fmtRs(Math.abs(grossProfit))} sub={`${fmtDec(Math.abs(profitMarginPct))}% margin`} icon={TrendingUp} color={grossProfit >= 0 ? "bg-gradient-to-br from-violet-600 via-indigo-600 to-indigo-800" : "bg-gradient-to-br from-rose-500 via-rose-600 to-red-700"} trend={grossProfit >= 0 ? 'up' : 'down'} trendLabel={grossProfit >= 0 ? 'Profitable' : 'Loss'} />
         <StatCard label="Est. Stock Weight" value={fmtKg(Math.abs(totalPurchaseWeight - totalSalesWeight))} sub={`Bought ${fmtKg(totalPurchaseWeight)}`} icon={Scale} color="bg-gradient-to-br from-slate-600 via-slate-700 to-slate-900" trend="neutral" trendLabel="In Stock" />
       </div>
 

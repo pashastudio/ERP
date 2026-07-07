@@ -165,7 +165,7 @@ const generateInvoicePDF = (invoice: Invoice, company: any, action: 'download' |
    // 4. Table
    const tableData = invoice.items.map((item, index) => [
       index + 1,
-      item.productName || '-',
+      item.productName ? `${item.productName} (${item.scrapType === 'REPAIR' ? 'Repair' : 'Genuine'})` : '-',
       (item.quantity || 0).toFixed(2) + ' KG',
       (item.rate || 0).toLocaleString(),
       item.total?.toLocaleString() || '0'
@@ -1938,7 +1938,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
             row.plates = p.plates;
             row.itemWeight = p.weight;
             row.discountPercent = 0;
-            row.quantity = 1;
+            row.quantity = 0;
             row.scrapType = '';
 
             // Low Stock Alert for Sales
@@ -1994,7 +1994,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
    };
 
    const totalAmount = rows.reduce((s, r) => s + (r.grossAmount || 0), 0);
-   const totalQuantity = rows.reduce((s, r) => s + (r.quantity || 0), 0);
+   const totalQuantity = rows.reduce((s, r) => s + (Number(r.quantity) || 0), 0);
    const totalWeight = rows.reduce((s, r) => s + (r.totalWeight || 0), 0);
 
    const handleSave = async () => {
@@ -2345,7 +2345,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-4">
                      <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase block mb-1.5 pl-1">Customer / Supplier</label>
-                     <div className="h-11 rounded-2xl bg-white dark:bg-neutral-900 border border-[#e3d7ff] dark:border-[#443a60] shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-[#9146ff]/25">
+                     <div className="h-11 rounded-2xl bg-white dark:bg-neutral-900 border border-[#e3d7ff] dark:border-[#443a60] shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-[#9146ff]/25 flex items-center">
                         <PartnerSearchSelect
                            partners={partners}
                            value={header.partnerId}
@@ -2355,6 +2355,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                            }}
                            disabled={readOnly}
                            placeholder={isSales ? "Select Customer..." : "Select Supplier..."}
+                           plain={true}
                         />
                      </div>
                   </div>
@@ -2572,10 +2573,11 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                   <thead className="sticky top-0 z-20 bg-[#f0e8ff] dark:bg-[#2a2340] shadow-sm border-b border-[#d8c7ff] dark:border-[#3f355f]">
                      <tr>
                         <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-12 text-center border-r border-slate-300/50 dark:border-neutral-700/50">#</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase border-r border-slate-300/50 dark:border-neutral-700/50">Scrap Item</th>
-                        <th className="py-3 px-4 text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase w-36 text-right border-r border-slate-300/50 dark:border-neutral-700/50">⚖ QTY (KG)</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-36 text-right border-r border-slate-300/50 dark:border-neutral-700/50">Rate / KG</th>
-                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-44 text-right">Total (Rs.)</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-[22%] border-r border-slate-300/50 dark:border-neutral-700/50">Scrap Item</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-[16%] border-r border-slate-300/50 dark:border-neutral-700/50">Condition</th>
+                        <th className="py-3 px-4 text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase w-[18%] text-right border-r border-slate-300/50 dark:border-neutral-700/50">⚖ QTY (KG)</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-[18%] text-right border-r border-slate-300/50 dark:border-neutral-700/50">Rate / KG</th>
+                        <th className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase w-[20%] text-right">Total (Rs.)</th>
                         <th className="py-3 px-4 w-12 text-center print-hide"></th>
                      </tr>
                   </thead>
@@ -2591,14 +2593,27 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                     value={row.productId || ''}
                                     onChange={(val) => updateRow(i, 'productId', val)}
                                     disabled={readOnly}
+                                    plain={true}
                                  />
                               </td>
-                              <td className="p-0 bg-emerald-50/50 dark:bg-emerald-900/10">
+                              <td className="p-0 border-r border-slate-100 dark:border-neutral-800">
+                                 <select
+                                    disabled={readOnly || !row.productId}
+                                    className="w-full h-12 px-3 bg-transparent outline-none font-bold text-sm text-slate-700 dark:text-slate-200 cursor-pointer"
+                                    value={row.scrapType || ''}
+                                    onChange={e => updateRow(i, 'scrapType', e.target.value)}
+                                 >
+                                    <option value="" disabled className="dark:bg-neutral-900">Select Condition...</option>
+                                    <option value="GENUINE" className="dark:bg-neutral-900">🔋 Genuine</option>
+                                    <option value="REPAIR" className="dark:bg-neutral-900">🔧 Repair</option>
+                                 </select>
+                              </td>
+                              <td className="p-0 bg-emerald-50/50 dark:bg-emerald-900/10 border-r border-slate-100 dark:border-neutral-800">
                                  <div className="flex items-center h-12">
                                     <input
-                                       disabled={readOnly}
+                                       disabled={readOnly || !row.productId}
                                        type="number"
-                                       className={`excel-input w-full h-12 px-3 text-right bg-transparent outline-none font-mono text-emerald-700 dark:text-emerald-300 font-black text-sm ${readOnly ? 'cursor-default' : ''}`}
+                                       className={`excel-input w-full h-12 px-3 text-right bg-transparent outline-none font-mono text-emerald-700 dark:text-emerald-300 font-black text-sm ${(readOnly || !row.productId) ? 'cursor-default opacity-40' : ''}`}
                                        value={row.quantity || ''}
                                        placeholder="0.00"
                                        onChange={e => updateRow(i, 'quantity', e.target.value)}
@@ -2606,13 +2621,13 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                                     <span className="pr-3 text-[10px] font-black text-emerald-500 shrink-0">KG</span>
                                  </div>
                               </td>
-                              <td className="p-0">
+                              <td className="p-0 border-r border-slate-100 dark:border-neutral-800">
                                  <div className="flex items-center h-12">
                                     <span className="pl-3 text-[10px] font-black text-slate-400 shrink-0">Rs.</span>
                                     <input
-                                       disabled={readOnly}
+                                       disabled={readOnly || !row.productId}
                                        type="number"
-                                       className={`excel-input w-full h-12 px-2 text-right bg-transparent outline-none font-mono text-slate-800 dark:text-white font-black ${readOnly ? 'cursor-default' : ''}`}
+                                       className={`excel-input w-full h-12 px-2 text-right bg-transparent outline-none font-mono text-slate-800 dark:text-white font-black ${(readOnly || !row.productId) ? 'cursor-default opacity-40' : ''}`}
                                        value={row.rate || ''}
                                        placeholder="0.00"
                                        onChange={e => updateRow(i, 'rate', e.target.value)}
@@ -2630,7 +2645,7 @@ const InvoiceForm = ({ type, editId, onCancel, onSuccess, readOnly, setIsDirty }
                      })}
                      {!readOnly && (
                         <tr className="print-hide">
-                           <td colSpan={6} className="p-2 bg-[#f7f1ff] dark:bg-[#211a34] border-t border-[#e3d7ff] dark:border-[#40345f]">
+                           <td colSpan={7} className="p-2 bg-[#f7f1ff] dark:bg-[#211a34] border-t border-[#e3d7ff] dark:border-[#40345f]">
                               <button onClick={addRow} className="flex items-center text-xs font-bold text-[#7b46db] hover:text-[#6d28d9] px-3 py-1.5 rounded-full hover:bg-[#ede2ff] dark:hover:bg-[#312650] transition-colors">
                                  <Plus size={14} className="mr-1" /> Add Scrap Item
                               </button>

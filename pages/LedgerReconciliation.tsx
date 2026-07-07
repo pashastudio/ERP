@@ -469,14 +469,14 @@ const LedgerReconciliation = () => {
                    <div className="space-y-6">
                       <div>
                          <label className="block text-[10px] font-black text-slate-500 uppercase mb-3 ml-1 tracking-[0.2em]">Source Domain Type</label>
-                         <div className="flex bg-slate-100 p-1.5 rounded-2xl shadow-inner">
+                         <div className="flex bg-slate-100 dark:bg-neutral-900 p-1.5 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-inner">
                             {['BANK', 'SUPPLIER', 'CUSTOMER'].map(t => (
                                <button
                                   key={t}
                                   onClick={() => { setAccountType(t as any); setSelectedEntityId(''); }}
                                   className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${accountType === t
-                                     ? 'bg-white text-primary shadow-md scale-[1.02]'
-                                     : 'bg-transparent text-slate-500 hover:text-slate-700'
+                                     ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-md scale-[1.02]'
+                                     : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white'
                                      }`}
                                >
                                   {t}

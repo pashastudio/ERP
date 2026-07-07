@@ -10,25 +10,26 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   font-variant-numeric: tabular-nums;
   
-  /* Lavender Brand System */
-  --primary: #9146ff;
-  --primary-hover: #7c3ae2;
-  --primary-soft: #a97cff;
-  --primary-deep: #6d28d9;
-  --primary-mist: #f4edff;
-  --primary-glow: rgba(145, 70, 255, 0.4);
-  --secondary: #e9ddff;
-  --accent-lavender: #c4a3ff;
-  --accent-lilac: #d7c1ff;
+  /* Black & White Monochrome Brand System */
+  --primary: #000000;
+  --primary-hover: #1f1f1f;
+  --primary-soft: #404040;
+  --primary-deep: #000000;
+  --primary-mist: #f5f5f5;
+  --primary-glow: rgba(0, 0, 0, 0.08);
+  --secondary: #e5e5e5;
+  --accent-lavender: #737373;
+  --accent-lilac: #a3a3a3;
+  --text-primary-btn: #ffffff;
   
   /* Functional Colors */
-  --bg-app: #f1f5f9;
+  --bg-app: #fcfcfc;
   --bg-card: #ffffff;
-  --bg-elevated: #fcfaff;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --border-color: #e2e8f0;
-  --border-soft: #eee6ff;
+  --bg-elevated: #f5f5f5;
+  --text-main: #000000;
+  --text-muted: #666666;
+  --border-color: #e5e5e5;
+  --border-soft: #f0f0f0;
   
   /* Typography Rhythm */
   --text-hero: clamp(1.9rem, 3vw, 2.8rem);
@@ -54,15 +55,24 @@
 }
 
 .dark {
-  --bg-app: #0f1016;
-  --bg-card: #1a1a1a;
-  --bg-elevated: #1d1c2a;
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border-color: #262626;
-  --border-soft: #3a334a;
-  --primary-mist: rgba(145, 70, 255, 0.14);
-  --primary-glow: rgba(145, 70, 255, 0.2);
+  --primary: #ffffff;
+  --primary-hover: #e5e5e5;
+  --primary-soft: #a3a3a3;
+  --primary-deep: #ffffff;
+  --primary-mist: #171717;
+  --primary-glow: rgba(255, 255, 255, 0.1);
+  --secondary: #262626;
+  --accent-lavender: #a3a3a3;
+  --accent-lilac: #737373;
+  --text-primary-btn: #000000;
+
+  --bg-app: #000000;
+  --bg-card: #0a0a0a;
+  --bg-elevated: #121212;
+  --text-main: #ffffff;
+  --text-muted: #a3a3a3;
+  --border-color: #1f1f1f;
+  --border-soft: #262626;
 }
 
 html, body {
@@ -96,10 +106,10 @@ html, body {
 body {
   font-family: var(--font-sans);
   background:
-    radial-gradient(circle at 5% 0%, rgba(145, 70, 255, 0.13), transparent 32%),
-    radial-gradient(circle at 95% 0%, rgba(167, 139, 250, 0.1), transparent 30%),
-    linear-gradient(180deg, #f8f6ff 0%, #f3f4f8 46%, #f1f5f9 100%);
-  color: #0f172a;
+    radial-gradient(circle at 5% 0%, rgba(145, 70, 255, 0.04), transparent 32%),
+    radial-gradient(circle at 95% 0%, rgba(145, 70, 255, 0.03), transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #fcfcfc 46%, #f5f5f5 100%);
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -111,10 +121,10 @@ body {
 /* GLOBAL DARK MODE OVERRIDES */
 .dark body {
   background:
-    radial-gradient(circle at 8% 0%, rgba(145, 70, 255, 0.24), transparent 30%),
-    radial-gradient(circle at 90% 8%, rgba(88, 28, 135, 0.28), transparent 28%),
-    linear-gradient(180deg, #0d0f14 0%, #11131a 46%, #0f1115 100%);
-  color: #f1f5f9;
+    radial-gradient(circle at 8% 0%, rgba(145, 70, 255, 0.08), transparent 35%),
+    radial-gradient(circle at 90% 8%, rgba(88, 28, 135, 0.06), transparent 30%),
+    linear-gradient(180deg, #000000 0%, #0a0a0a 46%, #121212 100%);
+  color: var(--text-main);
 }
 
 .dark .bg-white, 
@@ -162,9 +172,23 @@ body {
   color: #ffffff !important;
 }
 
-.dark .bg-indigo-50, .dark .bg-blue-50, .dark .bg-violet-50, .dark .bg-emerald-50, .dark .bg-rose-50, .dark .bg-purple-50, .dark .bg-amber-50,
-.dark .bg-indigo-100, .dark .bg-blue-100, .dark .bg-violet-100, .dark .bg-emerald-100, .dark .bg-rose-100, .dark .bg-purple-100, .dark .bg-amber-100 {
-  background-color: rgba(145, 70, 255, 0.1) !important;
+.dark .bg-emerald-50, .dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+}
+.dark .bg-rose-50, .dark .bg-rose-100 {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+}
+.dark .bg-amber-50, .dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+  color: #fbbf24 !important;
+}
+.dark .bg-indigo-50, .dark .bg-indigo-100,
+.dark .bg-blue-50, .dark .bg-blue-100,
+.dark .bg-violet-50, .dark .bg-violet-100,
+.dark .bg-purple-50, .dark .bg-purple-100 {
+  background-color: rgba(145, 70, 255, 0.08) !important;
   color: #c4b5fd !important;
 }
 
@@ -426,7 +450,7 @@ p, span, label, td, li, input, select, textarea, button {
 /* GLOBAL TRENDY BUTTON OVERRIDES (LAVENDER) */
 /* ========================================= */
 
-/* Convert Legacy Blue & Violet Primary Buttons to Custom Lavender (#9146ff) Pill shapes */
+/* Convert Legacy Blue & Violet Primary Buttons to Custom Monochrome Pill shapes */
 button.bg-blue-600,
 button.bg-violet-600,
 .bg-blue-600,
@@ -438,13 +462,13 @@ button.bg-orange-600,
 button.bg-rose-600,
 button.bg-violet-500,
 button.bg-indigo-500 {
-  background-color: #9146ff !important;
-  color: #ffffff !important;
+  background-color: var(--primary) !important;
+  color: var(--text-primary-btn) !important;
   border-radius: 9999px !important; 
   font-weight: 900 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.025em !important;
-  box-shadow: 0 4px 14px 0 rgba(145, 70, 255, 0.4) !important;
+  box-shadow: 0 4px 14px 0 var(--primary-glow) !important;
   border: 2px solid rgba(255, 255, 255, 0.2) !important; 
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
@@ -459,33 +483,33 @@ button.hover\:bg-indigo-700:hover,
 button.hover\:bg-orange-700:hover,
 button.hover\:bg-rose-700:hover,
 button.hover\:bg-violet-600:hover {
-  background-color: #7c3ae2 !important;
-  color: #ffffff !important;
+  background-color: var(--primary-hover) !important;
+  color: var(--text-primary-btn) !important;
   transform: translateY(-2px) scale(1.02) !important;
-  box-shadow: 0 8px 25px rgba(145, 70, 255, 0.7) !important;
+  box-shadow: 0 8px 25px var(--primary-glow) !important;
   border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 /* Secondary Actions / Pale Defaults */
 button.bg-blue-500,
 button.bg-blue-50 {
-  background-color: #e2d3f7 !important; /* Pale lavender tint */
-  color: #4a2b85 !important; /* Deep lavender text for contrast */
+  background-color: var(--secondary) !important;
+  color: var(--text-main) !important;
   border-radius: 9999px !important;
   font-weight: 700 !important;
 }
 
 button.hover\:bg-blue-600:hover,
 button.hover\:bg-blue-100:hover {
-  background-color: #9146ff !important;
-  color: #ffffff !important;
+  background-color: var(--primary-hover) !important;
+  color: var(--text-primary-btn) !important;
 }
 
 /* ============================================ */
-/* FORCE WHITE TEXT ON ALL LAVENDER ELEMENTS    */
+/* FORCE TEXT CONTRAST ON ALL OVERLAY ELEMENTS  */
 /* ============================================ */
 
-/* Any element with lavender background = white text */
+/* Any element with primary background = primary button text color */
 .bg-\[\#9146ff\],
 .bg-\[\#7c3ae2\],
 button.bg-\[\#9146ff\],
@@ -501,10 +525,10 @@ button.bg-orange-600,
 button.bg-rose-600,
 button.bg-slate-800,
 button.bg-slate-900 {
-  color: #ffffff !important;
+  color: var(--text-primary-btn) !important;
 }
 
-/* Force white on all children inside lavender buttons */
+/* Force text primary color on all children inside primary buttons */
 .bg-\[\#9146ff\] *,
 .bg-\[\#7c3ae2\] *,
 button.bg-\[\#9146ff\] *,
@@ -518,8 +542,8 @@ button.bg-purple-600 *,
 button.bg-indigo-600 *,
 button.bg-orange-600 *,
 button.bg-rose-600 * {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: var(--text-primary-btn) !important;
+  stroke: var(--text-primary-btn) !important;
 }
 
 /* Secondary Actions - Ensure they don't merge with background */
@@ -1137,12 +1161,13 @@ input[type=number]::-webkit-outer-spin-button {
 input[type=number] { -moz-appearance: textfield; }
 
 /* Section title with line */
+/* Section title with line */
 .section-title {
   font-size: 0.65rem;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  color: #9146ff;
+  color: var(--primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1151,7 +1176,7 @@ input[type=number] { -moz-appearance: textfield; }
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, #e9d8ff, transparent);
+  background: linear-gradient(90deg, var(--secondary), transparent);
 }
 
 /* KG input glow */
@@ -1164,3 +1189,138 @@ input[type=number] { -moz-appearance: textfield; }
 .balance-owe { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 .balance-due { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
 .balance-zero { background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b; }
+
+/* ========================================================================== */
+/* BLACK & WHITE MONOCHROME TAILWIND OVERRIDES                                */
+/* ========================================================================== */
+
+/* BACKGROUNDS */
+.bg-\[\#9146ff\],
+.bg-\[\#7b46db\],
+.bg-\[\#7c3ae2\],
+.bg-\[\#6d28d9\],
+.bg-primary {
+  background-color: var(--primary) !important;
+  background-image: none !important;
+}
+.hover\:bg-\[\#9146ff\]:hover,
+.hover\:bg-\[\#7b46db\]:hover,
+.hover\:bg-\[\#7c3ae2\]:hover,
+.hover\:bg-primary:hover {
+  background-color: var(--primary-hover) !important;
+}
+.bg-\[\#ede2ff\],
+.bg-\[\#f7f1ff\],
+.bg-\[\#f0e8ff\],
+.bg-\[\#f5efff\] {
+  background-color: var(--primary-mist) !important;
+}
+.dark .bg-\[\#ede2ff\],
+.dark .bg-\[\#f7f1ff\],
+.dark .bg-\[\#f0e8ff\],
+.dark .bg-\[\#f5efff\] {
+  background-color: var(--bg-elevated) !important;
+}
+.bg-\[\#9146ff\]\/10,
+.bg-\[\#9146ff\]\/20,
+.bg-\[\#9146ff\]\/15 {
+  background-color: var(--primary-glow) !important;
+}
+
+/* TEXT */
+.text-\[\#9146ff\],
+.text-\[\#7b46db\],
+.text-primary,
+.text-[#9146ff],
+.text-[#7b46db] {
+  color: var(--primary) !important;
+}
+.dark .text-\[\#9146ff\],
+.dark .text-\[\#7b46db\],
+.dark .text-\[\#a97cff\],
+.dark .text-primary {
+  color: var(--primary) !important;
+}
+.text-indigo-600,
+.text-blue-600 {
+  color: var(--primary) !important;
+}
+.dark .text-indigo-600,
+.dark .text-blue-600 {
+  color: var(--primary) !important;
+}
+.group:hover .group-hover\:text-\[\#9146ff\],
+.group:hover .group-hover\:text-primary {
+  color: var(--primary) !important;
+}
+
+/* BORDERS */
+.border-\[\#e3d7ff\],
+.border-\[\#e7ddff\],
+.border-\[\#d8c7ff\],
+.border-\[\#dcccff\],
+.border-primary {
+  border-color: var(--border-color) !important;
+}
+.dark .border-\[\#e3d7ff\],
+.dark .border-\[\#e7ddff\],
+.dark .border-\[\#d8c7ff\],
+.dark .border-primary {
+  border-color: var(--border-color) !important;
+}
+.border-\[\#9146ff\]\/20,
+.border-\[\#9146ff\]\/15 {
+  border-color: var(--border-soft) !important;
+}
+
+/* FOCUS STATE */
+.focus-within\:border-\[\#9146ff\]:focus-within,
+.focus\:border-\[\#9146ff\]:focus {
+  border-color: var(--primary) !important;
+}
+.focus-within\:ring-\[\#9146ff\]\/10:focus-within,
+.focus-within\:ring-\[\#9146ff\]\/25:focus-within,
+.focus\:ring-\[\#9146ff\]\/20:focus {
+  --tw-ring-color: var(--primary-glow) !important;
+}
+
+/* SHADOWS */
+.shadow-\[\#9146ff\]\/30,
+.shadow-\[\#9146ff\]\/20,
+.shadow-\[\#9146ff\]\/50,
+.hover\:shadow-\[\#9146ff\]\/30:hover,
+.hover\:shadow-\[\#9146ff\]\/50:hover {
+  box-shadow: 0 4px 14px 0 var(--primary-glow) !important;
+}
+
+/* GRADIENTS */
+.bg-gradient-to-r.from-\[\#9146ff\].to-indigo-600,
+.bg-gradient-to-r.from-\[\#9146ff\].to-indigo-500,
+.bg-gradient-to-r.from-\[\#9146ff\].to-\[\#7c3ae2\],
+.bg-gradient-to-r.from-\[\#9146ff\].to-\[\#7b46db\] {
+  background-image: linear-gradient(to right, var(--primary), var(--primary-soft)) !important;
+}
+.bg-gradient-to-br.from-\[\#9146ff\].to-indigo-600,
+.bg-gradient-to-br.from-\[\#9146ff\].via-violet-600.to-indigo-700,
+.bg-gradient-to-br.from-\[\#9146ff\].to-\[\#7b46db\] {
+  background-image: linear-gradient(to bottom right, var(--primary), var(--primary-soft)) !important;
+}
+
+/* ADDITIONAL DARK MODE REFINEMENTS */
+.dark .bg-white, 
+.dark .bg-slate-50, 
+.dark .bg-gray-50, 
+.dark .bg-slate-100, 
+.dark .bg-gray-100,
+.dark .glass-panel {
+  background-color: #0f0f15 !important;
+  border-color: #1a1a24 !important;
+}
+.dark .bg-slate-200, .dark .bg-gray-200, .dark .bg-slate-300 {
+  background-color: #1a1a24 !important;
+  border-color: #262635 !important;
+}
+.dark input, .dark select, .dark textarea {
+  background-color: #0d0d12 !important;
+  border-color: #1a1a24 !important;
+}

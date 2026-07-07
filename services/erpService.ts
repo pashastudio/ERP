@@ -55,7 +55,7 @@ const defaultUsers: User[] = [
   {
     id: 'user_001',
     username: 'User',
-    password: hashPassword('321'),
+    password: hashPassword('123321'),
     role: 'USER',
     permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'REPORTS']
   }
@@ -403,30 +403,29 @@ const loadDataFromDB = async () => {
           users[adminIndex] = admin;
        }
      }
-  }
-
-  // ENSURE 'User' (Standard Account) Exists with specific settings
-  const standardUserIndex = users.findIndex(u => u.username === 'User');
-  if (standardUserIndex === -1) {
-     const standardUser: User = {
-        id: 'user_std_001',
-        username: 'User',
-        password: hashPassword('321'), // Password: 321
-        role: 'USER',
-        permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'],
-     };
-     await addToStore('users', standardUser);
-     users.push(standardUser);
-  } else {
-     // If 'User' exists, force update its password to 321
-     const existingUser = users[standardUserIndex];
-     const newHash = hashPassword('321');
-     
-     if (existingUser.password !== newHash) {
-        existingUser.password = newHash;
-        existingUser.validUntil = undefined;
-        await updateInStore('users', existingUser);
-        users[standardUserIndex] = existingUser;
+     // ENSURE 'User' (Standard Account) Exists with specific settings
+     const standardUserIndex = users.findIndex(u => u.username === 'User');
+     if (standardUserIndex === -1) {
+        const standardUser: User = {
+           id: 'user_std_001',
+           username: 'User',
+           password: hashPassword('123321'), // Password: 123321
+           role: 'USER',
+           permissions: ['DASHBOARD', 'SALES', 'PURCHASE', 'INVENTORY', 'ACCOUNTING', 'FINANCIAL', 'REPORTS'],
+        };
+        await addToStore('users', standardUser);
+        users.push(standardUser);
+     } else {
+        // If 'User' exists, force update its password to 123321
+        const existingUser = users[standardUserIndex];
+        const newHash = hashPassword('123321');
+        
+        if (existingUser.password !== newHash) {
+           existingUser.password = newHash;
+           existingUser.validUntil = undefined;
+           await updateInStore('users', existingUser);
+           users[standardUserIndex] = existingUser;
+        }
      }
   }
 
@@ -1713,6 +1712,7 @@ export const getPartnerBalance = (partnerId: string): number => {
 
 // UPDATED: Create Product with Opening Stock Ledger Entry
 export const createProduct = async (product: Omit<Product, 'id'>) => {
+  const isElectron = (window as any).require;
   const newProduct = { 
     ...product, 
     id: generateId(),
